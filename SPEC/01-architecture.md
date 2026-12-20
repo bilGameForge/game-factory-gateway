@@ -24,7 +24,7 @@ flowchart LR
     DLG[dialects/*<br/>gf gp ab aa bare]
     EMIT[flx-emit.mjs<br/>FLX events]
     PLAN[plan.mjs<br/>topo order + verdicts]
-    ORC[orchestrator P2]:::p
+    ORC[orchestrate.mjs<br/>gw run, cancel, lock]
   end
   subgraph Subsystems
     S1[game-factory CLI]
@@ -41,7 +41,9 @@ flowchart LR
   CLI --> GWY
   HTTP --> GWY
   MCP --> GWY
-  ORC -.-> GWY
+  ORC --> GWY
+  CLI --> ORC
+  HTTP --> ORC
   PLAN --> REG
   PLAN --> POL
   GWY --> REG
@@ -58,7 +60,7 @@ flowchart LR
   classDef c fill:#eef;
 ```
 
-Dashed boxes are specified but not built yet.
+Dashed boxes are specified but not built yet (none at present; the orchestrator is built).
 
 ### Responsibilities
 

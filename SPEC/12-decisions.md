@@ -173,3 +173,31 @@ declare no modes, as is).
 **Alternatives.** `offline` default (can still be slow or write files); no default (annoying for read calls).
 
 **Consequences.** Agents must opt in to spending, and policy can pin the default.
+
+## ADR-015: the orchestrator owns station states; the run lock proves identity, not just liveness
+
+**Context.** `gw run` ([05](05-orchestration.md)) must produce per-station state sequences that pass the canonical FLX
+transition check, survive `kill -9`, and be cancellable from another process, with zero runtime dependencies.
+
+**Decision.**
+* During a run the orchestrator is the only writer of `flx:station.state` (`gateway.call` gets `stationState: false`
+  and an `onStart` hook). `running` is written when the call is actually dispatched, after policy passed, so a policy
+  denial is `queued -> blocked` and a budget denial `queued -> skipped`. A cache hit is `running -> queued -> cached`
+  because the canonical table has no `running -> cached`. Run ids are `run-<lowercase ulid>` because the schema's
+  entity-id pattern rejects a bare ULID.
+* State is derived from the event log (resume, `GET /v1/runs/{id}`, explicit idempotency keys). An explicit
+  `--idempotency-key` is stored in `flx:run.started` with a hash of the request; there is no separate key store.
+* The lock is `.flx/run-<factory>.lock`, created with `O_EXCL`, holding `{run, pid, start}`. `start` is the process
+  start identity (Linux boot id and start tick, else `ps` start time). A lock is stale only when its pid is gone or its
+  identity differs. `gw cancel` signals only a verified pid (SIGTERM; the foreground run turns it into the abort of
+  SPEC/05) and refuses otherwise.
+
+**Alternatives.** `flock` (not available from Node without a native addon or a child process, and not portable);
+trusting `kill(pid, 0)` (kills a stranger after pid reuse); a pid file plus a control socket (more moving parts, a
+listener to secure); keeping station states in the gateway (the orchestrator then cannot express retries, cache hits
+and blocked propagation as legal transitions).
+
+**Consequences.** The lock-takeover race between two processes that both see the same stale lock is narrowed (the file
+content is re-checked before removal) but not closed. The lock file should be git-ignored in game repositories.
+Billable stations are serialised when any budget is configured, because budgets are read from events and concurrent
+calls would otherwise all pass the same check.

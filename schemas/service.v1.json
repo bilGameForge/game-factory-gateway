@@ -145,6 +145,11 @@
           "type": "integer",
           "minimum": 1024,
           "maximum": 268435456
+        },
+        "maxConcurrent": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Most calls to this service that gw run keeps in flight at once (protects rate-limited providers)."
         }
       }
     },

@@ -1,8 +1,9 @@
 # 07 Interfaces
 
 The gateway mirrors game-factory: **one registry, three surfaces** (CLI, local HTTP, MCP), one envelope, one set of
-exit codes. Status: **CLI, HTTP and MCP built** (`gw serve`: GW-HTTP-001..008; `gw mcp`: GW-MCP-001..007;
-usage errors and a clean serve start/stop: GW-CLI-010). `/v1/runs*` stays 501 until `gw run` (P2).
+exit codes. Status: **CLI, HTTP and MCP built** (`gw serve`: GW-HTTP-001..009; `gw mcp`: GW-MCP-001..007;
+usage errors and a clean serve start/stop: GW-CLI-010; `gw run` / `gw cancel` and `/v1/runs*`: GW-CLI-016/017,
+GW-HTTP-009, [05](05-orchestration.md)).
 
 ## The envelope
 
@@ -24,10 +25,10 @@ Every surface returns the same object:
 | Exit | Meaning | HTTP status | MCP |
 |---|---|---|---|
 | 0 | ok | 200 | `isError: false` |
-| 1 | failed (includes policy denials other than below) | 500 for subsystem failures, 403 for `FORBIDDEN` / `APPROVAL_REQUIRED` / `LOOP_DETECTED`, 402 for `BUDGET_EXCEEDED`, 504 for `TIMEOUT` | `isError: true` |
+| 1 | failed (includes policy denials other than below, `RUN_FAILED`, `CANCELLED`, `CANCEL_REFUSED`) | 500 for subsystem failures, 403 for `FORBIDDEN` / `APPROVAL_REQUIRED` / `LOOP_DETECTED`, 402 for `BUDGET_EXCEEDED`, 504 for `TIMEOUT` | `isError: true` |
 | 2 | usage / bad input | 400 (`UNSUPPORTED` 501) | `isError: true` |
 | 3 | not found | 404 | `isError: true` |
-| 4 | conflict | 409 | `isError: true` |
+| 4 | conflict (`LOCKED`, `IDEMPOTENCY_CONFLICT`, `CONFLICT`) | 409 | `isError: true` |
 
 The HTTP body is always the envelope; the status line is a convenience derived from `error.code`.
 
@@ -44,7 +45,9 @@ gw health [<service>] [--timeout-ms N]
 gw plan <factory.json> [--mode M] [--max-cost USD] [--approve ...]
 gw serve [--port N] [--bind ADDR]                 # default 127.0.0.1:7878; --port 0 = free port
 gw mcp                                             # MCP over stdio
-gw run <factory.json> | gw cancel <run>            # P2
+gw run <factory.json> [--mode M] [--max-cost USD] [--approve ...] [--concurrency N] [--keep-going] [--dry-run]
+        [--resume <run-id>] [--idempotency-key K] [--timeout-ms N]   # execute the graph; run id on stderr; Ctrl-C cancels
+gw cancel <run-id> [--timeout-ms N]                # SIGTERM the run's process after proving the lock identity
 Global: --json  --policy FILE  --services-dir DIR  --flx-dir DIR  --trust-project  --help  --version
 ```
 
@@ -76,7 +79,9 @@ Global: --json  --policy FILE  --services-dir DIR  --flx-dir DIR  --trust-projec
 | `GET /v1/mechanics` and `/v1/mechanics/{concept}` | routing by concept | |
 | `POST /v1/call/{service}/{capability}` | body `{input, mode?, maxCostUsd?, run?, station?}` | returns the envelope |
 | `POST /v1/plan` | body is an `flx.factory` | verdicts only |
-| `POST /v1/runs` , `GET /v1/runs/{id}` , `DELETE /v1/runs/{id}` | start, inspect, cancel an orchestrated run (P2 dependency) | 501 `UNSUPPORTED` until `gw run` exists |
+| `POST /v1/runs` | body is an `flx.factory` or `{factory, mode?, maxCostUsd?, concurrency?, keepGoing?, dryRun?}`; starts a run in the background | 200 envelope `{run, factory, state: "running", status, events}`; approvals in the body are ignored; denied stations, `surfaceRisks` and the run lock (409 `LOCKED`) apply as on the CLI |
+| `GET /v1/runs/{id}` | run state derived from the event log (`running`, `succeeded`, `failed`, `cancelled`, `interrupted`), per-station state, attempts, cost | 404 for an unknown run |
+| `DELETE /v1/runs/{id}` | cancel a run (in this server, else through the lock file) | 404 when not active |
 | `GET /v1/events` | server-sent events tailing `gateway.jsonl` (`?run=`) | |
 | `GET /v1/health` | `gw health` | |
 | `GET /openapi.json` | generated OpenAPI 3.1 | the raw document, not an envelope |

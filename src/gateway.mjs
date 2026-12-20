@@ -39,7 +39,7 @@ export function createGateway({ registry, policyDoc = {}, cwd = process.cwd(), e
     const estInput = Object.fromEntries(Object.entries(est.input ?? {}).filter(([, src]) => input[src] !== undefined).map(([dst, src]) => [dst, input[src]]));
     const ecap = service.capabilities.find((c) => c.name === est.capability);
     const em = ecap?.modes?.includes(mode) ? mode : undefined;
-    const r = await callResolved(service, ecap, estInput, { ...o, mode: em, internal: true });
+    const r = await callResolved(service, ecap, estInput, { ...o, mode: em, internal: true, onStart: undefined });
     const usd = r.envelope.ok ? dig(r.envelope.data?.result, est.usdPath.replace(/^data\./, '')) : undefined;
     return typeof usd === 'number' ? usd : undefined;
   }
@@ -47,7 +47,9 @@ export function createGateway({ registry, policyDoc = {}, cwd = process.cwd(), e
   async function callResolved(service, cap, input, o = {}) {
     const corr = o.correlationId ?? ulid();
     const qn = `${service.id}.${cap.name}`;
-    const ev = (f) => { if (!o.internal) emitter.emit({ run: o.run, line: o.line, station: o.station, refs: [`gw:cap.${qn}`], ...f, data: { correlationId: corr, service: service.id, capability: cap.name, ...(f.data ?? {}) } }); };
+    // o.stationState === false: the orchestrator (orchestrate.mjs) owns every station state transition; no state is emitted here.
+    const own = o.station && o.stationState !== false;
+    const ev = (f) => { if (!o.internal) emitter.emit({ run: o.run, line: o.line, station: o.station, refs: [`gw:cap.${qn}`], ...f, ...(o.stationState === false ? { state: undefined } : {}), data: { correlationId: corr, service: service.id, capability: cap.name, ...(o.eventData ?? {}), ...(f.data ?? {}) } }); };
     if (cap.availability === 'proposed') return result(fail('UNSUPPORTED', `${qn} is a proposed capability (not available yet)`, { availability: 'proposed' }, ['gw describe ' + qn]));
     const errs = validate(cap.inputSchema, input);
     if (errs.length) return result(fail('BAD_INPUT', `invalid input for ${qn}`, errs, [`gw describe ${qn}`]));
@@ -84,6 +86,7 @@ export function createGateway({ registry, policyDoc = {}, cwd = process.cwd(), e
       extra: { GW_CORRELATION_ID: corr, GW_DEPTH: String(hop + 1), GW_FACTORY: factoryId, ...(o.run ? { GW_RUN: o.run } : {}) },
     });
     const timeoutMs = o.timeoutMs ?? cap.timeoutMs ?? service.defaults?.timeoutMs ?? 600_000;
+    o.onStart?.();
     ev({ type: 'gw:job.dispatched', ...(o.station ? { state: 'running' } : {}), msg: `${qn} started`, data: { mode: mode ?? 'n/a', risk: eff.risk, via: o.via } });
     const raw = await runCommand({ argv, cwd, env: childEnv, timeoutMs, maxBytes: service.defaults?.maxOutputBytes, signal: o.signal });
     const n = normalise(service.dialect, raw, { service: service.id, exitCodes: service.exitCodes, redactOpts: { env }, timeoutMs });
@@ -94,16 +97,18 @@ export function createGateway({ registry, policyDoc = {}, cwd = process.cwd(), e
     if (envelope.ok) envelope = ok({ result: envelope.data, call: redactDeep(call, { env }) }, envelope.next);
     else envelope.error.details = { ...(envelope.error.details ?? {}), call: redactDeep(call, { env }) };
     ev({ type: 'gw:job.completed', state: o.station ? n.state : undefined, msg: envelope.ok ? `${qn} ok` : `${qn} failed: ${envelope.error.code}`, data: { ok: envelope.ok, exit: n.exit, native: n.native, durationMs: raw.durationMs, ...(envelope.ok ? {} : { code: envelope.error.code, retryable: n.retryable }) } });
-    if (o.station) ev({ type: 'flx:station.state', state: n.state, msg: `${qn} ${n.state}`, data: { states: n.states } });
-    if (eff.billable) {
+    if (own) ev({ type: 'flx:station.state', state: n.state, msg: `${qn} ${n.state}`, data: { states: n.states } });
+    if (eff.billable && n.state !== 'cached') { // a subsystem cache hit costs nothing
       const usd = spent ?? eff.reserveUsd;
       if (typeof usd === 'number') ev({ type: 'flx:cost.incurred', cost: { usd }, msg: `${qn} ${spent !== null ? 'reported' : 'reserved'} $${usd}`, data: { source: spent !== null ? 'reported' : 'reserved', mode } });
     }
-    return { envelope, exit: n.exit, retryable: n.retryable, state: n.state };
+    return { envelope, exit: n.exit, retryable: n.retryable, mayBill: n.mayBill, state: n.state, states: n.states };
   }
 
   return {
-    policy, emitter, registry, cwd, factory: factoryId, surface, approvals: [...approvals],
+    policy, emitter, registry, cwd, factory: factoryId, surface, approvals: [...approvals], flxDir: fx,
+    /** Same gateway (registry, policy, grants, surface) writing events for another factory id; `gw run` uses the factory document's id. */
+    fork: (over = {}) => createGateway({ registry, policyDoc, cwd, env, flxDir: fx, events, factory: factoryId, now, root, surface, approvals, depth, keepEvents, ...over }),
     async call(name, input = {}, o = {}) {
       const r = registry.resolve(name, { routes });
       if (r.error) return result(r.error);

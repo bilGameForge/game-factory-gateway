@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `gw run <factory.json>` and `gw cancel <run-id>` (P2, `src/orchestrate.mjs`): schedule an `flx.factory` graph through
+  `gateway.call` with `--concurrency` (and per-service `defaults.maxConcurrent`), retries with full-jitter backoff under
+  the billing-safety rule, run-scoped idempotency (replay of identical dispatches, `--idempotency-key` with
+  `IDEMPOTENCY_CONFLICT`), delegated `cached` states, budgets re-checked before every dispatch, `--keep-going`,
+  `--dry-run` (same verdicts as `gw plan`), `--resume <run-id>` with orphan recovery, and a per-factory run lock
+  (`.flx/run-<factory>.lock`, `LOCKED` exit 4). Station states follow the FLX transition table exactly; run ids are
+  `run-<lowercase ulid>`. New codes `RUN_FAILED`, `CANCELLED`, `CANCEL_REFUSED`. GW-ORC-001..017, GW-CLI-016/017.
+- `POST /v1/runs`, `GET /v1/runs/{id}`, `DELETE /v1/runs/{id}` (replacing the 501): background runs over HTTP, state derived from
+  events, `surfaceRisks` and the run lock apply. GW-HTTP-009.
+- Optional descriptor field `defaults.maxConcurrent` in `schemas/service.v1.json`.
 - `gw serve [--port N] [--bind ADDR]`: local HTTP surface (loopback by default, bearer token via `GW_HTTP_TOKEN`), a generated
   OpenAPI 3.1 document at `/openapi.json`, and a server-sent events stream at `/v1/events`. GW-HTTP-001..008.
 - `gw mcp`: MCP over stdio (newline-delimited JSON-RPC 2.0), one tool per capability the `mcp` surface allows plus
@@ -14,12 +24,17 @@ All notable changes to this project are documented here. The format follows
 - Shared surface operations module `src/surface.mjs` used by both servers.
 - New env var `GW_HTTP_TOKEN`; new flags `--port`, `--bind`.
 
+### Changed
+- `gateway.call` accepts `stationState: false`, `onStart` and `eventData` (used by the orchestrator), returns `mayBill` and `states`,
+  and books no `flx:cost.incurred` when the subsystem reports a cache hit (`cached`). `createGateway` gains `fork()` and `flxDir`.
+- `gw plan` `next` now reads `gw run <factory.json> executes this plan`.
+
 ### Removed
 - The `NOT_IMPLEMENTED` error code is no longer produced.
 
 ### Docs
 - User and system documentation suite under `docs/`: getting started, purpose, architecture, CLI reference, how-to recipes,
-  a seven-chapter user manual, and a diagram gallery. `gw run` is documented as planned.
+  a seven-chapter user manual, and a diagram gallery.
 - Diagrams as code (`docs/diagrams/`, `render.sh`): system context, mesh view, components, request lifecycle sequence,
   policy pipeline, dialect normalisation, plan waves, mechanics routing.
 - Brand kit (`tools/brand/gen.mjs`, `docs/assets/`, `assets/`): sky-blue mesh-router emblem, hero, icon, social card, subsystem icons.
@@ -47,4 +62,4 @@ First release: **P0**, the registry, dialects, policy and single calls.
 - `npm run verify`: static checks plus the `node --test` suite.
 
 ### Not yet built
-- `gw run` orchestration; non-CLI service kinds. See `SPEC/11-roadmap.md`.
+- `sync-capabilities`; non-CLI service kinds. See `SPEC/11-roadmap.md`.

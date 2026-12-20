@@ -7,7 +7,12 @@
 | You see | Exit | Cause | Fix |
 |---|---|---|---|
 | `UNKNOWN_SERVICE: no service "x"` | 3 | typo or descriptor not loaded | `gw services`; check `GW_SERVICES_DIR`; project descriptors need `--trust-project` |
-| `UNKNOWN_COMMAND: unknown command "run"` | 2 | `gw run` is not built | use `gw plan` and `gw call` |
+| `LOCKED` | 4 | another `gw run` holds `.flx/run-<factory>.lock` | `gw cancel <run>` (the message names it); if no run is active and the message says the holder cannot be verified, remove the lock file |
+| `CANCELLED` | 1 | the run was cancelled (Ctrl-C or `gw cancel`) | `mayBill: true` means a provider call may have completed; check, then `gw run ... --resume <run-id>` |
+| `IDEMPOTENCY_CONFLICT` | 4 | `--idempotency-key` was used before with a different factory, mode or cap | use a new key |
+| `RUN_FAILED` | 1 | a station failed; dependants are `blocked` | `error.details.stations` has each state and code; fix, then `--resume <run-id>` |
+| station `failed` with `reason: orphaned` | | the process running it died (crash, `kill -9`) | `gw run ... --resume <run-id>` re-runs it; the call may have billed |
+| `CANCEL_REFUSED` | 1 | `gw cancel` cannot prove the lock's pid is the run's process | stop the process yourself, remove the lock |
 | `HOST_DENIED` (HTTP 403) | 1 | request `Host` header is not a loopback name or the bound address (DNS rebinding defence) | call it as `127.0.0.1` or `localhost` |
 | `BAD_INPUT` on `gw serve --bind` | 2 | non-loopback bind without a token | set `GW_HTTP_TOKEN` (16+ characters) first |
 | `UNAUTHORIZED` (HTTP 401) | 1 | `GW_HTTP_TOKEN` is set and the request lacks `Authorization: Bearer <token>` | send the header |
@@ -33,7 +38,7 @@
 
 **Why is my call denied but nothing in the event log says "failed"?** Denials are events of their own: `gw:policy.denied`, `gw:budget.exceeded` or `gw:approval.requested`. Nothing was spawned, so there is no dispatched/completed pair.
 
-**Can `gw plan` run my factory?** No. It orders and checks; it executes nothing. `gw run` is planned.
+**Can `gw plan` run my factory?** No. It orders and checks; it executes nothing. `gw run` executes it (`gw run --dry-run` returns the plan).
 
 **Why do two stations in my plan show `MODE_UNSUPPORTED` with `--mode real`?** The plan applies one mode to every station. Read-only capabilities such as `audio-build.plan` have no modes, so `real` is unsupported for them.
 

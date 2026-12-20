@@ -35,7 +35,7 @@ Tests need no network and no Python. Put scratch output outside the repository.
 ## Docs, diagrams and brand
 
 - User and system docs: `docs/` (index `docs/README.md`, manual `docs/usermanual/`). Commands in docs were run for real;
-  re-run and re-paste when behaviour changes. `gw run` must stay documented as planned until built.
+  re-run and re-paste when behaviour changes. `gw run` is built (P2); keep its docs in step with SPEC/05 and re-run the smoke before editing them.
 - Diagrams (diagrams-as-code): `docs/diagrams/<area>/NN_name.py`, SVG + PNG beside each. Regenerate with
   `DIAGRAMS_AS_CODE=<checkout> docs/diagrams/render.sh`; `render.sh --lint` must report 0 findings.
 - Brand kit: `node tools/brand/gen.mjs` writes `docs/assets/*`, `docs/assets/icons/*` and `assets/logo.*` (PNG needs inkscape).

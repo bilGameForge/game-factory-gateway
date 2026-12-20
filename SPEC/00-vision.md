@@ -28,7 +28,7 @@ single developer machine:
   (`gw mechanics parry`), and the gateway finds the implementation.
 * **Policy:** one engine decides, before anything runs, whether a call is allowed: risk class, approvals, mode
   (`fake|offline|real`), cost caps and budgets, path confinement, secret handling.
-* **Orchestration** (proposed, P2): run an FLX factory graph across subsystems with concurrency, retries, resume
+* **Orchestration** (built, P2): run an FLX factory graph across subsystems with concurrency, retries, resume
   and cancel, and state names taken from the FLX canonical vocabulary.
 * **Observability:** every call emits FLX events (`flx.event` JSONL), so the visualizer, the tracker and the
   foreman's register all see the same story.
@@ -75,7 +75,7 @@ single developer machine:
 | Routing | route matching on host/path/header | `svc.cap`, logical names, concept routing | **yes**, name-based instead of URL-based |
 | Request/response transformation | Kong transformers, Envoy filters | dialect adapters | **yes**, the main value |
 | Timeouts | per-route timeouts | per-capability `timeoutMs`, process-group kill | **yes** |
-| Retries with backoff | Envoy retry policy | orchestrator retries only `retryable` failures (P2) | **yes**, with a safety rule: never retry a call that may have billed unless idempotent |
+| Retries with backoff | Envoy retry policy | orchestrator retries only `retryable` failures | **yes**, with a safety rule: never retry a call that may have billed unless idempotent |
 | Rate limiting / quotas | Kong rate-limiting | cost budgets per call/run/factory/day | **yes**, money is the scarce resource, not requests per second |
 | AuthN/AuthZ | Kong auth plugins, Istio AuthorizationPolicy | approvals, risk classes, surface restrictions | **yes**, in a local form: "may this caller do this risky thing?" |
 | Observability | access logs, traces, metrics | FLX events, correlation ids, CloudEvents/OTel mapping | **yes** |

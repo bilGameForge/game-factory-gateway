@@ -5,7 +5,7 @@ import { ok, fail, result } from './envelope.mjs';
 import { validate } from './schema.mjs';
 
 const EDGE_TYPES = new Set(['flx:dataflow', 'flx:feeds', 'flx:dependsOn']);
-const stationOf = (ref) => String(ref).split('.')[0];
+export const stationOf = (ref) => String(ref).split('.')[0];
 
 /** Kahn's algorithm. Returns {order, waves} or {cycle:[ids]}; deterministic (ids sorted within a wave). */
 export function topoSort(ids, deps) {
@@ -59,6 +59,6 @@ export function planFactory(doc, { registry, gateway, mode, approvals = [], maxC
     factory: doc.id, order: sorted.order, waves: sorted.waves, stations,
     totals: { stations: stations.length, runnable: stations.filter((s) => s.runnable).length, denied: denied.length, estimatedUsd: stations.reduce((a, s) => a + (s.estimatedUsd ?? 0), 0), unestimated: stations.filter((s) => s.billable && s.estimatedUsd === null).length },
   };
-  const next = denied.length ? denied.map((s) => `fix ${s.id}: ${s.verdict.code}`) : ['gw run (P2) executes this plan'];
+  const next = denied.length ? denied.map((s) => `fix ${s.id}: ${s.verdict.code}`) : ['gw run <factory.json> executes this plan'];
   return result(ok(data, next), 0);
 }
