@@ -1,0 +1,172 @@
+{
+  "flx": 1,
+  "kind": "flx.vocab",
+  "id": "gateway",
+  "title": "game-factory-gateway vocabulary",
+  "description": "Terms for the gateway: services, routes, policies, jobs, approvals, and gateway event types and exit/status mappings.",
+  "version": "1.0.0",
+  "prefix": "gw",
+  "iri": "https://bsommers.github.io/game-factory-lines/vocab/gw#",
+  "extends": [
+    {
+      "prefix": "flx",
+      "range": "^1.0.0"
+    }
+  ],
+  "classes": [
+    {
+      "id": "Service",
+      "label": "Service",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Machine"
+      ],
+      "description": "A registered factory subsystem behind the gateway."
+    },
+    {
+      "id": "Route",
+      "label": "Route",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Machine"
+      ],
+      "description": "A route from a station to a service capability."
+    },
+    {
+      "id": "Policy",
+      "label": "Policy",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "A risk/cost/budget/approval policy."
+    },
+    {
+      "id": "Job",
+      "label": "Job",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Run"
+      ],
+      "description": "A gateway-orchestrated unit of work spanning one or more stations."
+    },
+    {
+      "id": "Approval",
+      "label": "Approval",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "A recorded approval decision."
+    }
+  ],
+  "properties": [],
+  "schemes": [
+    {
+      "id": "StationType",
+      "label": "gateway station types",
+      "concepts": [
+        {
+          "id": "capability_call",
+          "label": "Gateway capability call",
+          "broader": [
+            "flx:station.task"
+          ],
+          "definition": "A station executed through a gateway route."
+        }
+      ]
+    },
+    {
+      "id": "EventType",
+      "label": "gateway event types",
+      "concepts": [
+        {
+          "id": "job.dispatched",
+          "label": "Job dispatched"
+        },
+        {
+          "id": "job.completed",
+          "label": "Job completed"
+        },
+        {
+          "id": "policy.denied",
+          "label": "Policy denied"
+        },
+        {
+          "id": "budget.exceeded",
+          "label": "Budget exceeded"
+        },
+        {
+          "id": "approval.requested",
+          "label": "Approval requested"
+        },
+        {
+          "id": "approval.granted",
+          "label": "Approval granted"
+        }
+      ]
+    }
+  ],
+  "stateMappings": [
+    {
+      "system": "gateway.exit",
+      "native": "0",
+      "canonical": "succeeded"
+    },
+    {
+      "system": "gateway.exit",
+      "native": "1",
+      "canonical": "failed"
+    },
+    {
+      "system": "gateway.exit",
+      "native": "2",
+      "canonical": "failed"
+    },
+    {
+      "system": "gateway.exit",
+      "native": "3",
+      "canonical": "failed"
+    },
+    {
+      "system": "gateway.exit",
+      "native": "4",
+      "canonical": "blocked"
+    },
+    {
+      "system": "gateway.job",
+      "native": "accepted",
+      "canonical": "queued"
+    },
+    {
+      "system": "gateway.job",
+      "native": "running",
+      "canonical": "running"
+    },
+    {
+      "system": "gateway.job",
+      "native": "done",
+      "canonical": "succeeded"
+    },
+    {
+      "system": "gateway.job",
+      "native": "failed",
+      "canonical": "failed"
+    },
+    {
+      "system": "gateway.job",
+      "native": "denied",
+      "canonical": "blocked"
+    },
+    {
+      "system": "gateway.job",
+      "native": "awaiting_approval",
+      "canonical": "blocked"
+    },
+    {
+      "system": "gateway.job",
+      "native": "cancelled",
+      "canonical": "cancelled"
+    }
+  ]
+}

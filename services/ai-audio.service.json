@@ -1,0 +1,133 @@
+{
+  "gw": 1,
+  "id": "ai-audio",
+  "title": "ai-audio-pipeline: Lyria music/stems for Godot 4 (the user's ai-audio-subsys)",
+  "description": "Python CLI `ai-audio <command> [--json] [--fake]`. Success: bare result JSON on stdout. Failure: {\"error\":{code,message,details}} on stderr; exits 0..10 by error class (UPPER_CASE codes). Command: $AI_AUDIO_CMD, else a sibling checkout via uv, else `ai-audio` on PATH. Only the music/stems/sync/crossfade commands are described here; the godot subcommands are roadmap P2.",
+  "version": "0.1.0",
+  "kind": "cli",
+  "prefix": "aa",
+  "dialect": "aa",
+  "priority": 40,
+  "command": {
+    "env": "AI_AUDIO_CMD",
+    "candidates": [
+      { "label": "sibling", "when": { "exists": "{root}/../ai-audio-pipeline/pyproject.toml" }, "argv": ["uv", "run", "--quiet", "--project", "{root}/../ai-audio-pipeline", "ai-audio"] },
+      { "label": "path", "argv": ["ai-audio"] }
+    ]
+  },
+  "env": {
+    "pass": ["UV_CACHE_DIR", "UV_PROJECT_ENVIRONMENT", "VIRTUAL_ENV"],
+    "secrets": ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
+    "secretsModes": ["real"]
+  },
+  "exitCodes": {
+    "exit:1": { "code": "FAILED" },
+    "exit:2": { "code": "BAD_INPUT" },
+    "exit:3": { "code": "PATH_DENIED" },
+    "exit:4": { "code": "BACKEND_UNAVAILABLE" },
+    "exit:5": { "code": "TIMEOUT", "retryable": true, "mayBill": true },
+    "exit:6": { "code": "PROVIDER_ERROR", "retryable": true, "mayBill": true },
+    "exit:7": { "code": "STEM_SYNC_ERROR" },
+    "exit:8": { "code": "POST_PROCESS_ERROR" },
+    "exit:9": { "code": "INTEGRATION_ERROR" },
+    "exit:10": { "code": "PLAYBACK_UNAVAILABLE" }
+  },
+  "health": { "argv": ["--help"], "expectExit": 0, "timeoutMs": 30000 },
+  "defaults": { "timeoutMs": 900000, "maxOutputBytes": 16777216 },
+  "capabilities": [
+    {
+      "name": "generate-music",
+      "summary": "Generate a BGM, loop or stinger with Lyria into a Godot project. mode fake is deterministic and free; real calls Lyria (paid, cost not known up front: --max-cost is reserved as spend).",
+      "risk": "write",
+      "riskByMode": { "real": "net" },
+      "approval": "real",
+      "idempotent": false,
+      "modes": ["fake", "real"],
+      "logical": ["audio.generate-music"],
+      "cost": { "model": "unknown", "billableModes": ["real"] },
+      "inputSchema": {
+        "type": "object", "additionalProperties": false, "required": ["prompt", "name", "projectRoot"],
+        "properties": {
+          "prompt": { "type": "string", "minLength": 1, "maxLength": 4000 },
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+          "kind": { "enum": ["bgm", "loop", "stinger"] },
+          "model": { "enum": ["lyria-3.5", "lyria-3-clip-preview", "lyria-4"] },
+          "audioFormat": { "enum": ["wav", "mp3"] },
+          "durationSeconds": { "type": "number", "minimum": 1, "maximum": 600 },
+          "crossfadeMs": { "type": "integer", "minimum": 0, "maximum": 30000 },
+          "overwrite": { "type": "boolean" },
+          "projectRoot": { "type": "string", "minLength": 1, "x-path": "dir" }
+        }
+      },
+      "argv": [
+        "generate-music",
+        { "flag": "--prompt", "from": "prompt", "join": "=" },
+        { "flag": "--name", "from": "name" },
+        { "flag": "--kind", "from": "kind" },
+        { "flag": "--model", "from": "model" },
+        { "flag": "--audio-format", "from": "audioFormat" },
+        { "flag": "--duration-seconds", "from": "durationSeconds" },
+        { "flag": "--crossfade-ms", "from": "crossfadeMs" },
+        { "switch": "--overwrite", "from": "overwrite" },
+        { "flag": "--project-root", "from": "projectRoot" },
+        { "modeMap": { "fake": ["--fake"], "real": [] } },
+        "--json"
+      ]
+    },
+    {
+      "name": "verify-sync",
+      "summary": "Verify exported stems are sample-rate/format/frame aligned (local, free).",
+      "risk": "read",
+      "idempotent": true,
+      "modes": ["fake", "real"],
+      "approval": "never",
+      "logical": ["audio.verify-sync"],
+      "inputSchema": {
+        "type": "object", "additionalProperties": false, "required": ["trackId", "projectRoot"],
+        "properties": {
+          "trackId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+          "expectedDurationSeconds": { "type": "number", "minimum": 0.1 },
+          "expectedSampleRate": { "type": "integer", "minimum": 8000, "maximum": 192000 },
+          "layers": { "type": "string", "pattern": "^[a-z0-9_,-]{1,200}$" },
+          "projectRoot": { "type": "string", "minLength": 1, "x-path": "dir" }
+        }
+      },
+      "argv": [
+        "verify-sync",
+        { "flag": "--track-id", "from": "trackId" },
+        { "flag": "--expected-duration-seconds", "from": "expectedDurationSeconds" },
+        { "flag": "--expected-sample-rate", "from": "expectedSampleRate" },
+        { "flag": "--layers", "from": "layers" },
+        { "flag": "--project-root", "from": "projectRoot" },
+        { "modeMap": { "fake": ["--fake"], "real": [] } },
+        "--json"
+      ]
+    },
+    {
+      "name": "crossfade-loop",
+      "summary": "Crossfade a track's loop point with FFmpeg (local, writes the output file).",
+      "risk": "write",
+      "idempotent": false,
+      "logical": ["audio.crossfade-loop"],
+      "inputSchema": {
+        "type": "object", "additionalProperties": false, "required": ["inputPath", "outputPath", "crossfadeMs"],
+        "properties": {
+          "inputPath": { "type": "string", "minLength": 1, "x-path": "file" },
+          "outputPath": { "type": "string", "minLength": 1, "x-path": "file" },
+          "crossfadeMs": { "type": "integer", "minimum": 1, "maximum": 30000 },
+          "targetDurationSeconds": { "type": "number", "minimum": 0.1 },
+          "overwrite": { "type": "boolean" }
+        }
+      },
+      "argv": [
+        "crossfade-loop",
+        { "flag": "--input-path", "from": "inputPath" },
+        { "flag": "--output-path", "from": "outputPath" },
+        { "flag": "--crossfade-ms", "from": "crossfadeMs" },
+        { "flag": "--target-duration-seconds", "from": "targetDurationSeconds" },
+        { "switch": "--overwrite", "from": "overwrite" },
+        "--json"
+      ]
+    }
+  ]
+}

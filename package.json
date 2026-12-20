@@ -1,0 +1,19 @@
+{
+  "name": "game-factory-gateway",
+  "version": "0.1.0",
+  "description": "Pipeline manager for game-factory subsystems: service registry, dialect normalisation, policy, and FLX event emission (API gateway / service mesh for a local factory).",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Bill Sommers",
+  "repository": { "type": "git", "url": "git+https://github.com/bsommers/game-factory-gateway.git" },
+  "bin": { "gw": "bin/gw" },
+  "engines": { "node": ">=20" },
+  "files": ["bin", "src", "services", "schemas", "scripts", "vendor", "SPEC", "README.md", "LICENSE", "CHANGELOG.md"],
+  "scripts": {
+    "test": "node --test test/",
+    "check": "node scripts/check.mjs",
+    "verify": "node scripts/check.mjs && node --test test/",
+    "sync-flx": "node scripts/sync-flx.mjs",
+    "sync-flx:check": "node scripts/sync-flx.mjs --check"
+  }
+}

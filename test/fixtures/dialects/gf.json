@@ -1,0 +1,13 @@
+[
+  { "name": "ok envelope", "raw": { "exitCode": 0, "stdout": "{\"ok\":true,\"data\":{\"x\":1},\"error\":null,\"next\":[\"factory help\"]}" }, "expect": { "ok": true, "exit": 0, "data": { "x": 1 }, "next": ["factory help"] } },
+  { "name": "noise before the envelope is tolerated", "raw": { "exitCode": 0, "stdout": "warming up...\n{\"ok\":true,\"data\":{\"x\":2},\"error\":null,\"next\":[]}\n" }, "expect": { "ok": true, "exit": 0, "data": { "x": 2 } } },
+  { "name": "BAD_INPUT exit 2", "raw": { "exitCode": 2, "stdout": "{\"ok\":false,\"data\":null,\"error\":{\"code\":\"BAD_INPUT\",\"message\":\"invalid\"},\"next\":[]}" }, "expect": { "ok": false, "exit": 2, "code": "BAD_INPUT", "nativeExit": 2, "nativeCode": "BAD_INPUT" } },
+  { "name": "UNKNOWN_CAPABILITY exit 3", "raw": { "exitCode": 3, "stdout": "{\"ok\":false,\"data\":null,\"error\":{\"code\":\"UNKNOWN_CAPABILITY\",\"message\":\"no capability\"},\"next\":[]}" }, "expect": { "ok": false, "exit": 3, "code": "UNKNOWN_CAPABILITY" } },
+  { "name": "EXISTS exit 4", "raw": { "exitCode": 4, "stdout": "{\"ok\":false,\"data\":null,\"error\":{\"code\":\"EXISTS\",\"message\":\"dir exists\"},\"next\":[]}" }, "expect": { "ok": false, "exit": 4, "code": "EXISTS" } },
+  { "name": "FORBIDDEN exit 1", "raw": { "exitCode": 1, "stdout": "{\"ok\":false,\"data\":null,\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"outside roots\"},\"next\":[]}" }, "expect": { "ok": false, "exit": 1, "code": "FORBIDDEN" } },
+  { "name": "unknown native code passes through, exit from native", "raw": { "exitCode": 1, "stdout": "{\"ok\":false,\"data\":null,\"error\":{\"code\":\"TRACKER_LOCKED\",\"message\":\"x\"},\"next\":[]}" }, "expect": { "ok": false, "exit": 1, "code": "TRACKER_LOCKED", "nativeCode": "TRACKER_LOCKED" } },
+  { "name": "exit 0 without an envelope", "raw": { "exitCode": 0, "stdout": "plain text" }, "expect": { "ok": false, "exit": 1, "code": "NO_ENVELOPE" } },
+  { "name": "exit 3 without an envelope maps by exit table", "raw": { "exitCode": 3, "stdout": "", "stderr": "boom" }, "expect": { "ok": false, "exit": 3, "code": "NOT_FOUND" } },
+  { "name": "envelope ok but exit 1 is a protocol mismatch", "raw": { "exitCode": 1, "stdout": "{\"ok\":true,\"data\":{},\"error\":null,\"next\":[]}" }, "expect": { "ok": false, "exit": 1, "code": "PROTOCOL_MISMATCH" } },
+  { "name": "envelope failed but exit 0 is a protocol mismatch", "raw": { "exitCode": 0, "stdout": "{\"ok\":false,\"data\":null,\"error\":{\"code\":\"X\",\"message\":\"m\"},\"next\":[]}" }, "expect": { "ok": false, "exit": 1, "code": "PROTOCOL_MISMATCH" } }
+]

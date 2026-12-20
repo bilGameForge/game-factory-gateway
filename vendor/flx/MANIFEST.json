@@ -1,0 +1,30 @@
+{
+  "source": "game-factory-lines",
+  "version": "0.1.0",
+  "commit": "f40eb36056d62af8e0c3f0134cd18afac4941770",
+  "files": {
+    "schemas/flx.context.jsonld": "5cbb5268f50a9990f0e31e33ae01ff318dfed689f898375c80998b41a0b32951",
+    "schemas/flx.event.v1.json": "e40cd099fdc95c69b798ae3df357c26d0a3c41f3f909cb456ab7ffda3931c5c2",
+    "schemas/flx.factory.v1.json": "a873445db93b0eab0a957f129e018a488987c5b6269f17d5610c5765b67983af",
+    "schemas/flx.game.v1.json": "81d750e6149fb39cde8c4b1813a4911ba34f433ee1accb469cfa06f55d382c54",
+    "schemas/flx.lock.v1.json": "a252a13671c8b91bc7223519ae58b955eb9fc61c13e086c3babe6364b56afb97",
+    "schemas/flx.record.v1.json": "5df2c32ece8000ca9855691f4367ced0cb0bad09a206f33ff129a3e0c07f0393",
+    "schemas/flx.state.v1.json": "89074d36a2a7dc653fd964907b8c43defa3c5ac4bdca80103d23b502faf126d5",
+    "schemas/flx.vocab.v1.json": "66a8a080d4188282983c2c11d2e18078da6fea61f6593a2682d1cf7aa18c00f0",
+    "vocab/aa.vocab.json": "42b2b17bb648801960f3666ea2058695ae2bd4564a48081dead1bbd82281129d",
+    "vocab/ab.vocab.json": "d99ee103012b90b992cf2ab43f7ec4201d8675f358a68ca4c82e98643c4a014e",
+    "vocab/flx.vocab.json": "0027c3a91a5a5787263720620da17a588f027e63a65db2382d3ca42b1217935d",
+    "vocab/fm.vocab.json": "d63855bdb887f15b0395449f77bc0eedad63c1bd2e19713fba3fd6af61baf43c",
+    "vocab/gf.vocab.json": "1f620826fc3dcb5d3c65c13913df82a4f57da46956f30e7b371f97612bd4caa0",
+    "vocab/gm.vocab.json": "f3d36f9d0eb75aa80e90ccc63b4e01c2b6179772c8b30a29daa41c809f0845a1",
+    "vocab/gp.vocab.json": "d0fdd001c95ea1d67bcf0975626ea5225f605305d80e4f4144ea966284255393",
+    "vocab/gw.vocab.json": "7980985b88535d8689b1cf3e325310e3faa781e89086a7bdddc8773b66c59fc4",
+    "src/validate.mjs": "c7390726edd91174bcb24f83928ccd60ce22e3dfeaf6516e537a14bc544975fb",
+    "src/schema.mjs": "74e0db526c034ef3b12ada4bd89d83e6d208d802d8cb37e5eb1843d9d2402b68",
+    "src/states.mjs": "46efe80019393761a35e39f243a2d552e026e9d4af8423abcba8786dff70261b",
+    "src/vocab.mjs": "844944e4a339a83a376ab5e6331c7718f20dfe78dc06b87c32ce101f2de13669",
+    "src/semver.mjs": "814b6565eebe2d60a0324ab0516fe06d5bf497ddb9f7561b6b35e1d300d9e19b",
+    "src/ulid.mjs": "3722e79fff37d7b4f405801489802089e3010b2c453e69fea7b2120a5994245b",
+    "src/project.mjs": "1abdbb44864b4ef313139caa1862ee6ee2136debd2fed36651eaa6f524dbad43"
+  }
+}

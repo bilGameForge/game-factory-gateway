@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+// gw: game-factory gateway CLI launcher; the implementation is src/cli.mjs.
+import { main } from '../src/cli.mjs';
+
+main(process.argv.slice(2)).then((code) => { process.exitCode = code ?? 0; }, (e) => { console.error(e.stack || e.message); process.exitCode = 1; });

@@ -1,0 +1,1596 @@
+{
+  "flx": 1,
+  "kind": "flx.vocab",
+  "id": "game-mechanics",
+  "title": "Game mechanics ontology",
+  "description": "Cross-genre game mechanics ontology and taxonomies used to describe and track a game (flx.game). Concepts carry implementedBy refs to game-factory primitives.",
+  "version": "1.0.0",
+  "prefix": "gm",
+  "iri": "https://bsommers.github.io/game-factory-lines/vocab/gm#",
+  "extends": [
+    {
+      "prefix": "flx",
+      "range": "^1.0.0"
+    },
+    {
+      "prefix": "gf",
+      "range": "^1.0.0"
+    }
+  ],
+  "classes": [
+    {
+      "id": "Game",
+      "label": "Game",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "The game design as an information entity: modes, levels, entities, abilities, rules, objectives (a flx.game)."
+    },
+    {
+      "id": "Mode",
+      "label": "Mode",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "A play mode or ruleset (mission, versus, arcade climb)."
+    },
+    {
+      "id": "Level",
+      "label": "Level",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "A playable space or stage."
+    },
+    {
+      "id": "Entity",
+      "label": "Entity",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000004"
+      ],
+      "description": "Anything that exists in the game world."
+    },
+    {
+      "id": "Character",
+      "label": "Character",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Entity"
+      ],
+      "description": "An agent-like entity with resources and abilities."
+    },
+    {
+      "id": "PlayerCharacter",
+      "label": "Player character",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Character"
+      ],
+      "description": "A character controlled by the player."
+    },
+    {
+      "id": "NPC",
+      "label": "Non-player character",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Character"
+      ],
+      "description": "A non-hostile scripted character."
+    },
+    {
+      "id": "Enemy",
+      "label": "Enemy",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Character"
+      ],
+      "description": "A hostile character (guard, grunt, fighter)."
+    },
+    {
+      "id": "Boss",
+      "label": "Boss",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Enemy"
+      ],
+      "description": "A multi-phase or multi-part enemy."
+    },
+    {
+      "id": "Item",
+      "label": "Item",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Entity"
+      ],
+      "description": "Pickup, ingredient, potion, key, currency."
+    },
+    {
+      "id": "Hazard",
+      "label": "Hazard",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Entity"
+      ],
+      "description": "An environmental danger (rolling drum, spark, fall zone)."
+    },
+    {
+      "id": "Prop",
+      "label": "Prop",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Entity"
+      ],
+      "description": "Scenery with gameplay relevance (cover, alembic, ladder, platform)."
+    },
+    {
+      "id": "Projectile",
+      "label": "Projectile",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Entity"
+      ],
+      "description": "A spawned moving hit source (straight, arc, homing)."
+    },
+    {
+      "id": "Ability",
+      "label": "Ability",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000017"
+      ],
+      "description": "A realizable capability of an entity that realizes an action type (a move, a block, a dash). Carries effects, counters and implementation refs."
+    },
+    {
+      "id": "Action",
+      "label": "Action",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000015"
+      ],
+      "description": "An occurrence of an ability being performed; typed by gm:ActionType."
+    },
+    {
+      "id": "Effect",
+      "label": "Effect",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000015"
+      ],
+      "description": "A change an action causes: damage, stun, knockback, status. Typed by gm:EffectType."
+    },
+    {
+      "id": "Resource",
+      "label": "Resource",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000019"
+      ],
+      "description": "A quantity an entity holds: health, stamina, ammo, alert level, score."
+    },
+    {
+      "id": "Rule",
+      "label": "Rule",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "A normative constraint on play (fall below -10 m fails; ladder is a safe zone)."
+    },
+    {
+      "id": "Objective",
+      "label": "Objective",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "A goal the player pursues (gather, deliver, reach, survive, defeat)."
+    },
+    {
+      "id": "Outcome",
+      "label": "Outcome",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000003"
+      ],
+      "description": "How a play session or objective ends: won, lost, caught, fell."
+    },
+    {
+      "id": "GameplayEvent",
+      "label": "Gameplay event",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000015"
+      ],
+      "description": "A telemetry-worthy happening during play: hit, blocked, detected, mission_won. Reported as flx.event with type gm:<id>."
+    }
+  ],
+  "properties": [
+    {
+      "id": "hasAbility",
+      "label": "has ability",
+      "domain": "gm:Entity",
+      "range": "gm:Ability",
+      "description": "Entity can perform this ability."
+    },
+    {
+      "id": "realizesAction",
+      "label": "realizes action",
+      "domain": "gm:Ability",
+      "range": "gm:Action",
+      "description": "Ability type (gm:ActionType concept)."
+    },
+    {
+      "id": "hasEffect",
+      "label": "has effect",
+      "domain": "gm:Ability",
+      "range": "gm:Effect",
+      "description": "Effect the ability applies."
+    },
+    {
+      "id": "counteredBy",
+      "label": "countered by",
+      "domain": "gm:Ability",
+      "range": "gm:Ability",
+      "description": "Ability that beats this one."
+    },
+    {
+      "id": "consumes",
+      "label": "consumes",
+      "domain": "gm:Ability",
+      "range": "gm:Resource",
+      "description": "Resource spent when performing the ability."
+    },
+    {
+      "id": "holdsResource",
+      "label": "holds resource",
+      "domain": "gm:Entity",
+      "range": "gm:Resource",
+      "description": "Entity owns a resource pool."
+    },
+    {
+      "id": "pursues",
+      "label": "pursues",
+      "domain": "gm:Mode",
+      "range": "gm:Objective",
+      "description": "Objective of a mode."
+    },
+    {
+      "id": "implementedBy",
+      "label": "implemented by",
+      "domain": "gm:Ability",
+      "range": "flx:Machine",
+      "description": "Primitive module or code that implements the mechanic (gf:combat3d#block)."
+    }
+  ],
+  "schemes": [
+    {
+      "id": "ActionType",
+      "label": "Action type",
+      "description": "Tree of player and entity actions. Top-level branches: movement, offense, defense, stealth, interaction, traversal, narrative.",
+      "concepts": [
+        {
+          "id": "action.movement",
+          "label": "Movement",
+          "definition": "Moving or repositioning the entity."
+        },
+        {
+          "id": "action.offense",
+          "label": "Offense",
+          "definition": "Dealing harm or pressure."
+        },
+        {
+          "id": "action.defense",
+          "label": "Defense",
+          "definition": "Avoiding, absorbing or negating harm."
+        },
+        {
+          "id": "action.stealth",
+          "label": "Stealth",
+          "definition": "Avoiding detection, or exploiting it."
+        },
+        {
+          "id": "action.interaction",
+          "label": "Interaction",
+          "definition": "Acting on items, stations and characters."
+        },
+        {
+          "id": "action.traversal",
+          "label": "Traversal and environment",
+          "definition": "Dealing with the level itself: hazards, platforms, pushables."
+        },
+        {
+          "id": "action.narrative",
+          "label": "Social and narrative",
+          "definition": "Dialog, investigation, persuasion."
+        },
+        {
+          "id": "action.movement.walk",
+          "label": "Walk",
+          "broader": [
+            "gm:action.movement"
+          ],
+          "definition": "Slow ground movement.",
+          "aliases": [
+            "walking"
+          ],
+          "implementedBy": [
+            "gf:locomotion3d#walk",
+            "gf:fighter2d#walk"
+          ]
+        },
+        {
+          "id": "action.movement.run",
+          "label": "Run",
+          "broader": [
+            "gm:action.movement"
+          ],
+          "definition": "Standard ground speed.",
+          "aliases": [
+            "jog"
+          ],
+          "implementedBy": [
+            "gf:locomotion3d#run",
+            "gf:platformer_physics#run"
+          ]
+        },
+        {
+          "id": "action.movement.sprint",
+          "label": "Sprint",
+          "broader": [
+            "gm:action.movement"
+          ],
+          "definition": "Held faster movement.",
+          "aliases": [
+            "boost"
+          ],
+          "implementedBy": [
+            "gf:locomotion3d#sprint"
+          ]
+        },
+        {
+          "id": "action.movement.jump",
+          "label": "Jump",
+          "broader": [
+            "gm:action.movement"
+          ],
+          "definition": "Leave the ground; variable height with coyote time and buffering.",
+          "aliases": [
+            "hop"
+          ],
+          "implementedBy": [
+            "gf:locomotion3d#jump",
+            "gf:platformer_physics#jump",
+            "gf:fighter2d#jump"
+          ]
+        },
+        {
+          "id": "action.movement.double_jump",
+          "label": "Double jump",
+          "broader": [
+            "gm:action.movement"
+          ],
+          "definition": "Extra jump in the air.",
+          "aliases": [
+            "air jump",
+            "airJumps"
+          ],
+          "implementedBy": [
+            "gf:locomotion3d#airJumps"
+          ]
+        },
+        {
+          "id": "action.movement.climb",
+          "label": "Climb",
+          "broader": [
+            "gm:action.movement"
+          ],
+          "definition": "Ladders, ropes, ledges.",
+          "aliases": [
+            "ladder",
+            "rope"
+          ],
+          "implementedBy": [
+            "gf:platformer_physics#ladder",
+            "gf:platformer_physics#rope"
+          ]
+        },
+        {
+          "id": "action.movement.crouch",
+          "label": "Crouch",
+          "broader": [
+            "gm:action.movement"
+          ],
+          "definition": "Lower the body (low block, hide).",
+          "aliases": [
+            "duck"
+          ],
+          "implementedBy": [
+            "gf:fighter2d#crouch"
+          ]
+        },
+        {
+          "id": "action.movement.dodge_roll",
+          "label": "Dodge roll",
+          "broader": [
+            "gm:action.movement"
+          ],
+          "definition": "Ground dodge with distance and cooldown.",
+          "aliases": [
+            "roll",
+            "evade roll"
+          ],
+          "implementedBy": [
+            "gf:locomotion3d#dodge"
+          ]
+        },
+        {
+          "id": "action.movement.dash",
+          "label": "Dash",
+          "broader": [
+            "gm:action.movement"
+          ],
+          "definition": "Short burst of speed, ground or air.",
+          "aliases": [
+            "airDodge",
+            "step"
+          ],
+          "implementedBy": [
+            "gf:locomotion3d#dodge",
+            "gf:fighter2d#dash"
+          ]
+        },
+        {
+          "id": "action.movement.swim",
+          "label": "Swim",
+          "broader": [
+            "gm:action.movement"
+          ],
+          "definition": "Move through water.",
+          "aliases": [
+            "wade"
+          ],
+          "implementedBy": [
+            "gf:locomotion3d#swim"
+          ]
+        },
+        {
+          "id": "action.movement.glide",
+          "label": "Glide",
+          "broader": [
+            "gm:action.movement"
+          ],
+          "definition": "Slow descent with lateral control."
+        },
+        {
+          "id": "action.movement.mount",
+          "label": "Mount",
+          "broader": [
+            "gm:action.movement"
+          ],
+          "definition": "Ride a vehicle or creature.",
+          "aliases": [
+            "ride"
+          ]
+        },
+        {
+          "id": "action.offense.melee_strike",
+          "label": "Melee strike",
+          "broader": [
+            "gm:action.offense"
+          ],
+          "definition": "A close attack with a hitbox.",
+          "aliases": [
+            "normal",
+            "light attack",
+            "punch",
+            "kick"
+          ],
+          "implementedBy": [
+            "gf:combat3d#move",
+            "gf:fighter2d#normals"
+          ]
+        },
+        {
+          "id": "action.offense.combo",
+          "label": "Combo",
+          "broader": [
+            "gm:action.offense"
+          ],
+          "definition": "Chained attacks via cancels, with damage scaling.",
+          "aliases": [
+            "chain",
+            "string"
+          ],
+          "implementedBy": [
+            "gf:combat3d#cancels",
+            "gf:fighter2d#comboScale"
+          ]
+        },
+        {
+          "id": "action.offense.heavy_attack",
+          "label": "Heavy attack",
+          "broader": [
+            "gm:action.offense"
+          ],
+          "definition": "Slow, high-damage, high-poise-damage strike.",
+          "aliases": [
+            "strong"
+          ],
+          "implementedBy": [
+            "gf:combat3d#poiseDamage",
+            "gf:fighter2d#heavy"
+          ]
+        },
+        {
+          "id": "action.offense.charged_attack",
+          "label": "Charged attack",
+          "broader": [
+            "gm:action.offense"
+          ],
+          "definition": "Power scales with hold or charge time.",
+          "aliases": [
+            "charge",
+            "charge motion"
+          ],
+          "implementedBy": [
+            "gf:fighter2d#chargeMotion"
+          ]
+        },
+        {
+          "id": "action.offense.ranged_shot",
+          "label": "Ranged shot",
+          "broader": [
+            "gm:action.offense"
+          ],
+          "definition": "A fired projectile or hitscan.",
+          "aliases": [
+            "shoot",
+            "fire"
+          ],
+          "implementedBy": [
+            "gf:combat3d#projectile"
+          ]
+        },
+        {
+          "id": "action.offense.projectile_throw",
+          "label": "Projectile throw",
+          "broader": [
+            "gm:action.offense"
+          ],
+          "definition": "A thrown projectile (straight, arc, homing).",
+          "aliases": [
+            "throw item",
+            "fireball"
+          ],
+          "implementedBy": [
+            "gf:combat3d#projectile",
+            "gf:fighter2d#projectile"
+          ]
+        },
+        {
+          "id": "action.offense.grab_throw",
+          "label": "Grab and throw",
+          "broader": [
+            "gm:action.offense"
+          ],
+          "definition": "Unblockable grab; tech window.",
+          "aliases": [
+            "command grab",
+            "throw"
+          ],
+          "implementedBy": [
+            "gf:fighter2d#throw",
+            "gf:fighter2d#grab"
+          ]
+        },
+        {
+          "id": "action.offense.area_attack",
+          "label": "Area attack",
+          "broader": [
+            "gm:action.offense"
+          ],
+          "definition": "Zone-based attack (circle, cone, line).",
+          "aliases": [
+            "aoe",
+            "shockwave"
+          ],
+          "implementedBy": [
+            "gf:boss3d#zone"
+          ]
+        },
+        {
+          "id": "action.offense.special_move",
+          "label": "Special move",
+          "broader": [
+            "gm:action.offense"
+          ],
+          "definition": "Motion-input or resource-gated attack.",
+          "aliases": [
+            "special"
+          ],
+          "implementedBy": [
+            "gf:fighter2d#specials"
+          ]
+        },
+        {
+          "id": "action.offense.finisher",
+          "label": "Finisher",
+          "broader": [
+            "gm:action.offense"
+          ],
+          "definition": "Meter-spending or execution attack.",
+          "aliases": [
+            "super",
+            "execution"
+          ],
+          "implementedBy": [
+            "gf:fighter2d#super"
+          ]
+        },
+        {
+          "id": "action.offense.hazard_contact",
+          "label": "Hazard contact",
+          "broader": [
+            "gm:action.offense"
+          ],
+          "definition": "Environmental harm on contact (rolling drum, spark).",
+          "aliases": [
+            "contact damage"
+          ],
+          "implementedBy": [
+            "gf:hazard_kit#patroller",
+            "gf:hazard_kit#roller"
+          ]
+        },
+        {
+          "id": "action.defense.block",
+          "label": "Block",
+          "broader": [
+            "gm:action.defense"
+          ],
+          "definition": "Reduce or negate hits from a facing arc; chip damage and guard break.",
+          "aliases": [
+            "guard",
+            "blocking"
+          ],
+          "implementedBy": [
+            "gf:combat3d#block",
+            "gf:fighter2d#blockstun"
+          ]
+        },
+        {
+          "id": "action.defense.parry",
+          "label": "Parry",
+          "broader": [
+            "gm:action.defense"
+          ],
+          "definition": "Timed block that negates a hit and punishes.",
+          "aliases": [
+            "deflect"
+          ],
+          "implementedBy": [
+            "gf:combat3d#parryWindow"
+          ]
+        },
+        {
+          "id": "action.defense.dodge_iframes",
+          "label": "Dodge with invulnerability frames",
+          "broader": [
+            "gm:action.defense"
+          ],
+          "definition": "Avoid hits via i-frames.",
+          "aliases": [
+            "iframes",
+            "i-frames"
+          ],
+          "implementedBy": [
+            "gf:combat3d#iframes",
+            "gf:locomotion3d#dodge"
+          ]
+        },
+        {
+          "id": "action.defense.armor_superarmor",
+          "label": "Armor / super armor",
+          "broader": [
+            "gm:action.defense"
+          ],
+          "definition": "Absorb hits without being staggered.",
+          "aliases": [
+            "armor",
+            "poise armor"
+          ],
+          "implementedBy": [
+            "gf:combat3d#armor"
+          ]
+        },
+        {
+          "id": "action.defense.evade",
+          "label": "Evade",
+          "broader": [
+            "gm:action.defense"
+          ],
+          "definition": "Avoid a threat by positioning (spacing, jumping a pit).",
+          "aliases": [
+            "sidestep",
+            "spacing"
+          ],
+          "implementedBy": [
+            "gf:locomotion3d#dodge",
+            "gf:platformer_physics#jump"
+          ]
+        },
+        {
+          "id": "action.defense.guard_break_resist",
+          "label": "Guard-break resistance",
+          "broader": [
+            "gm:action.defense"
+          ],
+          "definition": "Resist being forced out of block.",
+          "aliases": [
+            "guardBreak"
+          ],
+          "implementedBy": [
+            "gf:combat3d#guardBreak"
+          ]
+        },
+        {
+          "id": "action.defense.counter",
+          "label": "Counter",
+          "broader": [
+            "gm:action.defense"
+          ],
+          "definition": "Respond to an incoming attack with an attack.",
+          "aliases": [
+            "riposte",
+            "counterattack"
+          ],
+          "implementedBy": [
+            "gf:combat3d#cancels"
+          ]
+        },
+        {
+          "id": "action.defense.shield",
+          "label": "Shield",
+          "broader": [
+            "gm:action.defense"
+          ],
+          "definition": "Equipment or ability that absorbs damage.",
+          "aliases": [
+            "barrier"
+          ]
+        },
+        {
+          "id": "action.defense.heal_self",
+          "label": "Heal self",
+          "broader": [
+            "gm:action.defense"
+          ],
+          "definition": "Restore own resources.",
+          "aliases": [
+            "heal",
+            "potion"
+          ]
+        },
+        {
+          "id": "action.defense.auto_smash",
+          "label": "Auto-smash",
+          "broader": [
+            "gm:action.defense"
+          ],
+          "definition": "Destroy a small hazard on contact harmlessly.",
+          "aliases": [
+            "smash"
+          ],
+          "implementedBy": [
+            "gf:hazard_kit#registry"
+          ]
+        },
+        {
+          "id": "action.defense.stun_charge",
+          "label": "Stun charge",
+          "broader": [
+            "gm:action.defense"
+          ],
+          "definition": "Absorb one lethal hit with a brief stun.",
+          "aliases": [
+            "stun absorb"
+          ]
+        },
+        {
+          "id": "action.stealth.hide_in_cover",
+          "label": "Hide in cover",
+          "broader": [
+            "gm:action.stealth"
+          ],
+          "definition": "Break line of sight using geometry.",
+          "aliases": [
+            "cover",
+            "occlusion"
+          ],
+          "implementedBy": [
+            "gf:ai3d#perception"
+          ]
+        },
+        {
+          "id": "action.stealth.sneak",
+          "label": "Sneak",
+          "broader": [
+            "gm:action.stealth"
+          ],
+          "definition": "Move quietly to reduce noise and detection.",
+          "aliases": [
+            "quiet walk"
+          ],
+          "implementedBy": [
+            "gf:ai3d#perception"
+          ]
+        },
+        {
+          "id": "action.stealth.distract",
+          "label": "Distract",
+          "broader": [
+            "gm:action.stealth"
+          ],
+          "definition": "Draw attention with noise or objects.",
+          "aliases": [
+            "lure",
+            "noise"
+          ],
+          "implementedBy": [
+            "gf:ai3d#perception"
+          ]
+        },
+        {
+          "id": "action.stealth.takedown",
+          "label": "Takedown",
+          "broader": [
+            "gm:action.stealth"
+          ],
+          "definition": "Silently remove an unaware enemy.",
+          "aliases": [
+            "assassinate",
+            "stealth kill"
+          ]
+        },
+        {
+          "id": "action.stealth.detection_alert",
+          "label": "Detection and alert",
+          "broader": [
+            "gm:action.stealth"
+          ],
+          "definition": "Enemy perception fills an alert meter and raises alarm.",
+          "aliases": [
+            "sight cone",
+            "alert meter"
+          ],
+          "implementedBy": [
+            "gf:ai3d#perception",
+            "gf:ai3d#threat"
+          ]
+        },
+        {
+          "id": "action.stealth.disguise",
+          "label": "Disguise",
+          "broader": [
+            "gm:action.stealth"
+          ],
+          "definition": "Blend in by appearance."
+        },
+        {
+          "id": "action.interaction.pickup",
+          "label": "Pick up",
+          "broader": [
+            "gm:action.interaction"
+          ],
+          "definition": "Collect an item.",
+          "aliases": [
+            "collect",
+            "loot"
+          ]
+        },
+        {
+          "id": "action.interaction.use_item",
+          "label": "Use item",
+          "broader": [
+            "gm:action.interaction"
+          ],
+          "definition": "Consume or apply an item.",
+          "aliases": [
+            "consume"
+          ]
+        },
+        {
+          "id": "action.interaction.craft",
+          "label": "Craft",
+          "broader": [
+            "gm:action.interaction"
+          ],
+          "definition": "Combine items at a station.",
+          "aliases": [
+            "brew",
+            "alembic"
+          ]
+        },
+        {
+          "id": "action.interaction.talk",
+          "label": "Talk",
+          "broader": [
+            "gm:action.interaction"
+          ],
+          "definition": "Converse with a character.",
+          "aliases": [
+            "converse"
+          ],
+          "implementedBy": [
+            "gf:dialog#tree"
+          ]
+        },
+        {
+          "id": "action.interaction.trade",
+          "label": "Trade",
+          "broader": [
+            "gm:action.interaction"
+          ],
+          "definition": "Exchange items or currency.",
+          "aliases": [
+            "buy",
+            "sell"
+          ]
+        },
+        {
+          "id": "action.interaction.deliver",
+          "label": "Deliver",
+          "broader": [
+            "gm:action.interaction"
+          ],
+          "definition": "Hand over items at a destination.",
+          "aliases": [
+            "extract",
+            "turn in"
+          ]
+        },
+        {
+          "id": "action.interaction.open",
+          "label": "Open",
+          "broader": [
+            "gm:action.interaction"
+          ],
+          "definition": "Open a door, chest or lock.",
+          "aliases": [
+            "unlock"
+          ]
+        },
+        {
+          "id": "action.interaction.activate",
+          "label": "Activate",
+          "broader": [
+            "gm:action.interaction"
+          ],
+          "definition": "Trigger a switch, lever or zone.",
+          "aliases": [
+            "press"
+          ],
+          "implementedBy": [
+            "gf:level3d#triggers"
+          ]
+        },
+        {
+          "id": "action.interaction.carry",
+          "label": "Carry",
+          "broader": [
+            "gm:action.interaction"
+          ],
+          "definition": "Hold and move an object.",
+          "aliases": [
+            "hold"
+          ]
+        },
+        {
+          "id": "action.traversal.push_pull",
+          "label": "Push and pull",
+          "broader": [
+            "gm:action.traversal"
+          ],
+          "definition": "Move physical objects.",
+          "aliases": [
+            "shove"
+          ]
+        },
+        {
+          "id": "action.traversal.hazard_avoid",
+          "label": "Hazard avoidance",
+          "broader": [
+            "gm:action.traversal"
+          ],
+          "definition": "Survive environmental hazards by timing or position.",
+          "aliases": [
+            "dodge hazard"
+          ],
+          "implementedBy": [
+            "gf:hazard_kit#registry",
+            "gf:platformer_physics#jump"
+          ]
+        },
+        {
+          "id": "action.traversal.platform_ride",
+          "label": "Platform ride",
+          "broader": [
+            "gm:action.traversal"
+          ],
+          "definition": "Ride moving or one-way platforms.",
+          "aliases": [
+            "elevator"
+          ],
+          "implementedBy": [
+            "gf:platformer_physics#movingPlatform"
+          ]
+        },
+        {
+          "id": "action.narrative.dialog_choice",
+          "label": "Dialog choice",
+          "broader": [
+            "gm:action.narrative"
+          ],
+          "definition": "Pick a dialog option that changes state.",
+          "aliases": [
+            "choice"
+          ],
+          "implementedBy": [
+            "gf:dialog#choice"
+          ]
+        },
+        {
+          "id": "action.narrative.reveal_clue",
+          "label": "Reveal clue",
+          "broader": [
+            "gm:action.narrative"
+          ],
+          "definition": "Discover evidence.",
+          "aliases": [
+            "investigate",
+            "examine"
+          ],
+          "implementedBy": [
+            "gf:mystery#clue"
+          ]
+        },
+        {
+          "id": "action.narrative.accuse",
+          "label": "Accuse",
+          "broader": [
+            "gm:action.narrative"
+          ],
+          "definition": "Make an accusation resolved by the case model.",
+          "aliases": [
+            "deduce"
+          ],
+          "implementedBy": [
+            "gf:mystery#accusation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EffectType",
+      "label": "Effect type",
+      "concepts": [
+        {
+          "id": "effect.damage",
+          "label": "Damage",
+          "definition": "Reduce a health-like resource; subtyped by gm:DamageType.",
+          "implementedBy": [
+            "gf:combat3d#damage"
+          ]
+        },
+        {
+          "id": "effect.heal",
+          "label": "Heal",
+          "definition": "Restore a health-like resource."
+        },
+        {
+          "id": "effect.kill",
+          "label": "Kill",
+          "definition": "Immediate defeat (lethal hazard contact)."
+        },
+        {
+          "id": "effect.stun",
+          "label": "Stun",
+          "definition": "Remove control for a duration.",
+          "implementedBy": [
+            "gf:locomotion3d#stun"
+          ]
+        },
+        {
+          "id": "effect.hitstun",
+          "label": "Hitstun",
+          "broader": [
+            "gm:effect.stun"
+          ],
+          "definition": "Stun after being hit.",
+          "implementedBy": [
+            "gf:combat3d#hitstun",
+            "gf:fighter2d#hitstun"
+          ]
+        },
+        {
+          "id": "effect.blockstun",
+          "label": "Blockstun",
+          "broader": [
+            "gm:effect.stun"
+          ],
+          "definition": "Stun while blocking.",
+          "implementedBy": [
+            "gf:combat3d#blockstun",
+            "gf:fighter2d#blockstun"
+          ]
+        },
+        {
+          "id": "effect.knockback",
+          "label": "Knockback",
+          "definition": "Impulse away from the hit.",
+          "implementedBy": [
+            "gf:combat3d#knockback",
+            "gf:locomotion3d#applyImpulse"
+          ]
+        },
+        {
+          "id": "effect.stagger",
+          "label": "Stagger / poise break",
+          "definition": "Stun when poise is depleted.",
+          "aliases": [
+            "poise_break"
+          ],
+          "implementedBy": [
+            "gf:combat3d#poise"
+          ]
+        },
+        {
+          "id": "effect.status",
+          "label": "Status effect",
+          "definition": "A lasting condition."
+        },
+        {
+          "id": "effect.poison",
+          "label": "Poison",
+          "broader": [
+            "gm:effect.status"
+          ],
+          "definition": "Damage over time (toxic).",
+          "implementedBy": [
+            "gf:combat3d#statuses"
+          ]
+        },
+        {
+          "id": "effect.burn",
+          "label": "Burn",
+          "broader": [
+            "gm:effect.status"
+          ],
+          "definition": "Damage over time (fire).",
+          "implementedBy": [
+            "gf:combat3d#statuses"
+          ]
+        },
+        {
+          "id": "effect.slow",
+          "label": "Slow",
+          "broader": [
+            "gm:effect.status"
+          ],
+          "definition": "Reduced speed.",
+          "implementedBy": [
+            "gf:combat3d#statuses"
+          ]
+        },
+        {
+          "id": "effect.buff",
+          "label": "Buff",
+          "broader": [
+            "gm:effect.status"
+          ],
+          "definition": "Beneficial modifier."
+        },
+        {
+          "id": "effect.debuff",
+          "label": "Debuff",
+          "broader": [
+            "gm:effect.status"
+          ],
+          "definition": "Harmful modifier."
+        },
+        {
+          "id": "effect.invulnerable",
+          "label": "Invulnerable",
+          "definition": "Cannot be hurt for a duration.",
+          "aliases": [
+            "iframes"
+          ],
+          "implementedBy": [
+            "gf:combat3d#iframes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DamageType",
+      "label": "Damage type",
+      "concepts": [
+        {
+          "id": "damage.physical",
+          "label": "Physical",
+          "definition": "Blunt, slash, pierce."
+        },
+        {
+          "id": "damage.fire",
+          "label": "Fire",
+          "definition": "Fire."
+        },
+        {
+          "id": "damage.water",
+          "label": "Water",
+          "definition": "Water."
+        },
+        {
+          "id": "damage.toxic",
+          "label": "Toxic",
+          "definition": "Poison and acid."
+        },
+        {
+          "id": "damage.lethal",
+          "label": "Lethal",
+          "definition": "Instant-defeat hazard damage with no resistance."
+        }
+      ]
+    },
+    {
+      "id": "ResourceType",
+      "label": "Resource type",
+      "concepts": [
+        {
+          "id": "resource.health",
+          "label": "Health",
+          "definition": "Hit points.",
+          "aliases": [
+            "hp",
+            "life"
+          ]
+        },
+        {
+          "id": "resource.poise",
+          "label": "Poise",
+          "definition": "Stagger threshold."
+        },
+        {
+          "id": "resource.stamina",
+          "label": "Stamina",
+          "definition": "Action budget that regenerates."
+        },
+        {
+          "id": "resource.energy",
+          "label": "Energy",
+          "definition": "Mana or special-power budget.",
+          "aliases": [
+            "mana"
+          ]
+        },
+        {
+          "id": "resource.ammo",
+          "label": "Ammo",
+          "definition": "Projectile count."
+        },
+        {
+          "id": "resource.inventory_slot",
+          "label": "Inventory slot",
+          "definition": "Carry capacity.",
+          "aliases": [
+            "slots"
+          ]
+        },
+        {
+          "id": "resource.currency",
+          "label": "Currency",
+          "definition": "Spendable money."
+        },
+        {
+          "id": "resource.score",
+          "label": "Score",
+          "definition": "Points."
+        },
+        {
+          "id": "resource.combo",
+          "label": "Combo counter",
+          "definition": "Hits chained."
+        },
+        {
+          "id": "resource.alert_level",
+          "label": "Alert level",
+          "definition": "Enemy suspicion 0..1.",
+          "aliases": [
+            "alert meter"
+          ]
+        },
+        {
+          "id": "resource.time",
+          "label": "Time",
+          "definition": "Time limit or cooldown.",
+          "aliases": [
+            "timer"
+          ]
+        },
+        {
+          "id": "resource.meter",
+          "label": "Super meter",
+          "definition": "Fighter meter 0..1000."
+        },
+        {
+          "id": "resource.charges",
+          "label": "Charges",
+          "definition": "Discrete uses (stun charges)."
+        }
+      ]
+    },
+    {
+      "id": "GameplayEventType",
+      "label": "Gameplay event type",
+      "description": "Telemetry events: flx.event type gm:<id>.",
+      "concepts": [
+        {
+          "id": "hit",
+          "label": "Hit",
+          "definition": "An attack connected."
+        },
+        {
+          "id": "blocked",
+          "label": "Blocked",
+          "definition": "An attack was blocked."
+        },
+        {
+          "id": "parried",
+          "label": "Parried",
+          "definition": "An attack was parried."
+        },
+        {
+          "id": "whiffed",
+          "label": "Whiffed",
+          "definition": "An attack missed."
+        },
+        {
+          "id": "ko",
+          "label": "KO",
+          "definition": "A character was knocked out."
+        },
+        {
+          "id": "death",
+          "label": "Death",
+          "definition": "A character died."
+        },
+        {
+          "id": "respawn",
+          "label": "Respawn",
+          "definition": "A character respawned."
+        },
+        {
+          "id": "detected",
+          "label": "Detected",
+          "definition": "An enemy saw the player."
+        },
+        {
+          "id": "alerted",
+          "label": "Alerted",
+          "definition": "Enemy alert reached full."
+        },
+        {
+          "id": "lost_track",
+          "label": "Lost track",
+          "definition": "Enemy lost the player."
+        },
+        {
+          "id": "pickup",
+          "label": "Pickup",
+          "definition": "An item was collected."
+        },
+        {
+          "id": "crafted",
+          "label": "Crafted",
+          "definition": "An item was crafted."
+        },
+        {
+          "id": "delivered",
+          "label": "Delivered",
+          "definition": "Items were delivered."
+        },
+        {
+          "id": "objective_completed",
+          "label": "Objective completed",
+          "definition": "An objective finished."
+        },
+        {
+          "id": "mission_won",
+          "label": "Mission won",
+          "definition": "The mission ended in success."
+        },
+        {
+          "id": "mission_failed",
+          "label": "Mission failed",
+          "definition": "The mission ended in failure."
+        },
+        {
+          "id": "unlock_applied",
+          "label": "Unlock applied",
+          "definition": "A cross-game unlock was consumed."
+        },
+        {
+          "id": "fell",
+          "label": "Fell",
+          "definition": "The player fell out of the world."
+        },
+        {
+          "id": "stunned",
+          "label": "Stunned",
+          "definition": "A character became stunned."
+        },
+        {
+          "id": "hazard_smashed",
+          "label": "Hazard smashed",
+          "definition": "A hazard was destroyed."
+        },
+        {
+          "id": "jumped",
+          "label": "Jumped",
+          "definition": "A jump started."
+        },
+        {
+          "id": "climbed",
+          "label": "Climbed",
+          "definition": "A climb started or ended."
+        },
+        {
+          "id": "dodged",
+          "label": "Dodged",
+          "definition": "A dodge started."
+        }
+      ]
+    },
+    {
+      "id": "MechanicStatus",
+      "label": "Mechanic status",
+      "closed": true,
+      "description": "Maturity of an ability, rule or objective.",
+      "concepts": [
+        {
+          "id": "idea",
+          "label": "Idea",
+          "definition": "Mentioned; no design."
+        },
+        {
+          "id": "designed",
+          "label": "Designed",
+          "definition": "Specified with parameters; no code."
+        },
+        {
+          "id": "implemented",
+          "label": "Implemented",
+          "definition": "Code exists; no test pins it."
+        },
+        {
+          "id": "tested",
+          "label": "Tested",
+          "definition": "Code exists and at least one test pins it."
+        },
+        {
+          "id": "tuned",
+          "label": "Tuned",
+          "definition": "Tested and balanced with data (botplay, playtest)."
+        },
+        {
+          "id": "cut",
+          "label": "Cut",
+          "definition": "Deliberately dropped."
+        }
+      ]
+    },
+    {
+      "id": "Genre",
+      "label": "Genre",
+      "concepts": [
+        {
+          "id": "genre.platformer",
+          "label": "Platformer"
+        },
+        {
+          "id": "genre.arcade_climber",
+          "label": "Arcade climber"
+        },
+        {
+          "id": "genre.stealth",
+          "label": "Stealth"
+        },
+        {
+          "id": "genre.action_adventure",
+          "label": "Action-adventure"
+        },
+        {
+          "id": "genre.fighter",
+          "label": "Fighter"
+        },
+        {
+          "id": "genre.beat_em_up",
+          "label": "Beat 'em up"
+        },
+        {
+          "id": "genre.boss_rush",
+          "label": "Boss fight"
+        },
+        {
+          "id": "genre.puzzle",
+          "label": "Puzzle"
+        },
+        {
+          "id": "genre.investigation",
+          "label": "Investigation / mystery"
+        },
+        {
+          "id": "genre.rpg",
+          "label": "RPG"
+        },
+        {
+          "id": "genre.shooter",
+          "label": "Shooter"
+        },
+        {
+          "id": "genre.racing",
+          "label": "Racing"
+        },
+        {
+          "id": "genre.sim",
+          "label": "Simulation"
+        }
+      ]
+    },
+    {
+      "id": "ObjectiveKind",
+      "label": "Objective kind",
+      "concepts": [
+        {
+          "id": "objective.gather",
+          "label": "Gather",
+          "definition": "Collect N of something."
+        },
+        {
+          "id": "objective.deliver",
+          "label": "Deliver",
+          "definition": "Bring items to a place."
+        },
+        {
+          "id": "objective.reach",
+          "label": "Reach",
+          "definition": "Get to a location or height."
+        },
+        {
+          "id": "objective.survive",
+          "label": "Survive",
+          "definition": "Last for a duration or avoid defeat."
+        },
+        {
+          "id": "objective.defeat",
+          "label": "Defeat",
+          "definition": "Beat an enemy or boss."
+        },
+        {
+          "id": "objective.extract",
+          "label": "Extract",
+          "definition": "Leave through an exit."
+        },
+        {
+          "id": "objective.solve",
+          "label": "Solve",
+          "definition": "Resolve a puzzle or case."
+        }
+      ]
+    }
+  ]
+}

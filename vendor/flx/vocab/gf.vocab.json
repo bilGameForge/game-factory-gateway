@@ -1,0 +1,288 @@
+{
+  "flx": 1,
+  "kind": "flx.vocab",
+  "id": "game-factory",
+  "title": "game-factory vocabulary",
+  "description": "Terms for the game-factory repo: capability registry, swarm tracker, skills, kits, risk classes, and the .tracker / Plane state mappings.",
+  "version": "1.0.0",
+  "prefix": "gf",
+  "iri": "https://bsommers.github.io/game-factory-lines/vocab/gf#",
+  "extends": [
+    {
+      "prefix": "flx",
+      "range": "^1.0.0"
+    }
+  ],
+  "classes": [
+    {
+      "id": "Capability",
+      "label": "Capability",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Machine"
+      ],
+      "description": "A registered game-factory capability {name, summary, inputSchema, outputSchema, handler}."
+    },
+    {
+      "id": "Skill",
+      "label": "Skill",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Machine"
+      ],
+      "description": "An agent skill listed in skills/INDEX.json."
+    },
+    {
+      "id": "Kit",
+      "label": "Kit",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Machine"
+      ],
+      "description": "A reusable code kit (e.g. fx-kit)."
+    },
+    {
+      "id": "SwarmAgent",
+      "label": "Swarm agent",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Actor"
+      ],
+      "description": "An agent in a .tracker/plan.json roster."
+    }
+  ],
+  "properties": [
+    {
+      "id": "riskClass",
+      "label": "risk class",
+      "domain": "flx:Machine",
+      "range": "gf:RiskClass",
+      "description": "Declared risk class of a capability."
+    }
+  ],
+  "schemes": [
+    {
+      "id": "StationType",
+      "label": "game-factory station types",
+      "concepts": [
+        {
+          "id": "agent_task",
+          "label": "Agent task",
+          "broader": [
+            "flx:station.task"
+          ],
+          "definition": "A swarm tracker agent's work item."
+        },
+        {
+          "id": "capability_call",
+          "label": "Capability call",
+          "broader": [
+            "flx:station.task"
+          ],
+          "definition": "Invocation of a game-factory capability."
+        },
+        {
+          "id": "skill_run",
+          "label": "Skill run",
+          "broader": [
+            "flx:station.task"
+          ],
+          "definition": "An agent following a skill from skills/INDEX.json."
+        }
+      ]
+    },
+    {
+      "id": "RiskClass",
+      "label": "Risk class",
+      "description": "factory-core/risk.mjs classes.",
+      "concepts": [
+        {
+          "id": "risk.read",
+          "label": "read"
+        },
+        {
+          "id": "risk.write",
+          "label": "write"
+        },
+        {
+          "id": "risk.exec",
+          "label": "exec"
+        },
+        {
+          "id": "risk.net",
+          "label": "net"
+        }
+      ]
+    },
+    {
+      "id": "EventType",
+      "label": "game-factory event types",
+      "concepts": [
+        {
+          "id": "capability.invoked",
+          "label": "Capability invoked",
+          "definition": "A capability was called through CLI, HTTP or MCP."
+        }
+      ]
+    },
+    {
+      "id": "PrimitiveModule",
+      "label": "game-factory gameplay primitive modules",
+      "description": "Modules that implement gameplay mechanics. A primitive ref is gf:<module>#<feature>, e.g. gf:combat3d#block.",
+      "concepts": [
+        {
+          "id": "combat3d",
+          "label": "combat3d",
+          "definition": "Deterministic frame-data 3D combat: hitbox/hurtbox, block, parry, i-frames, armor, poise, hitstop, knockback, damage types, statuses, projectiles, cancels, combo scaling. Spec: spec/v4/combat3d.md."
+        },
+        {
+          "id": "fighter2d",
+          "label": "fighter2d",
+          "definition": "2D fighter: motions, blockstun, throws, meter, combos, knockdown, rounds. Spec: spec/v4/fighter2d.md."
+        },
+        {
+          "id": "locomotion3d",
+          "label": "locomotion3d",
+          "definition": "Third-person movement: walk/run/sprint/jump/dodge/swim/slide/stagger/launched. Spec: spec/v4/locomotion3d.md."
+        },
+        {
+          "id": "ai3d",
+          "label": "ai3d",
+          "definition": "Agent perception, memory, behaviour trees, steering, nav, groups. Spec: spec/v4/ai3d.md."
+        },
+        {
+          "id": "boss3d",
+          "label": "boss3d",
+          "definition": "Data-driven multi-phase, multi-part boss with telegraphed zones and fairness validator. Spec: spec/v4/boss3d.md."
+        },
+        {
+          "id": "limb3d",
+          "label": "limb3d",
+          "definition": "Limb and rig kinematics. Spec: spec/v4/limb3d.md."
+        },
+        {
+          "id": "camera3d",
+          "label": "camera3d",
+          "definition": "Camera rigs. Spec: spec/v4/camera3d.md."
+        },
+        {
+          "id": "level3d",
+          "label": "level3d",
+          "definition": "Level layout loader: pieces, spawns, triggers. Spec: spec/v4/level3d.md."
+        },
+        {
+          "id": "dialog",
+          "label": "dialog",
+          "definition": "Dialog trees and choices. Spec: factory-core/dialog."
+        },
+        {
+          "id": "mystery",
+          "label": "mystery",
+          "definition": "Clue/fact/deduction/accusation case model. Spec: mystery case design."
+        },
+        {
+          "id": "hazard_kit",
+          "label": "hazard_kit",
+          "definition": "2D hazard entities: patroller, roller, stationary, cycler, spawner, boss taunter. Spec: spec/hazard-kit.md."
+        },
+        {
+          "id": "platformer_physics",
+          "label": "platformer_physics",
+          "definition": "2D platformer body: run, jump, ladder, rope, one-way and moving platforms. Spec: spec/platformer-physics.md."
+        }
+      ]
+    }
+  ],
+  "stateMappings": [
+    {
+      "system": "tracker",
+      "native": "start",
+      "canonical": "running"
+    },
+    {
+      "system": "tracker",
+      "native": "progress",
+      "canonical": "running"
+    },
+    {
+      "system": "tracker",
+      "native": "done",
+      "canonical": "succeeded"
+    },
+    {
+      "system": "tracker",
+      "native": "blocked",
+      "canonical": "blocked"
+    },
+    {
+      "system": "tracker",
+      "native": "failed",
+      "canonical": "failed"
+    },
+    {
+      "system": "tracker",
+      "native": "note",
+      "canonical": "none"
+    },
+    {
+      "system": "tracker.check",
+      "native": "pass",
+      "canonical": "succeeded"
+    },
+    {
+      "system": "tracker.check",
+      "native": "fail",
+      "canonical": "failed"
+    },
+    {
+      "system": "tracker.check",
+      "native": "running",
+      "canonical": "running"
+    },
+    {
+      "system": "tracker.check",
+      "native": "skip",
+      "canonical": "skipped"
+    },
+    {
+      "system": "tracker.phase",
+      "native": "pending",
+      "canonical": "planned"
+    },
+    {
+      "system": "tracker.phase",
+      "native": "active",
+      "canonical": "running"
+    },
+    {
+      "system": "tracker.phase",
+      "native": "done",
+      "canonical": "succeeded"
+    },
+    {
+      "system": "plane",
+      "native": "backlog",
+      "canonical": "planned"
+    },
+    {
+      "system": "plane",
+      "native": "unstarted",
+      "canonical": "queued"
+    },
+    {
+      "system": "plane",
+      "native": "started",
+      "canonical": "running"
+    },
+    {
+      "system": "plane",
+      "native": "completed",
+      "canonical": "succeeded"
+    },
+    {
+      "system": "plane",
+      "native": "cancelled",
+      "canonical": "cancelled"
+    }
+  ]
+}

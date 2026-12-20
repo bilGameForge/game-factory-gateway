@@ -1,0 +1,134 @@
+{
+  "gw": 1,
+  "id": "audio-build",
+  "title": "audio-build-subsys: multi-provider audio toolkit (manifest builds)",
+  "description": "Python/uv CLI. With --json: bare payload on stdout (no envelope); failures are a bare error.v1 object {code,message,hint,provider} on stdout; exits 0..7 and 130 (3 = missing credential, 7 = budget). Command: $AUDIO_BUILD_CMD, else a sibling checkout via uv, else `audio-build` on PATH.",
+  "version": "0.1.0",
+  "kind": "cli",
+  "prefix": "ab",
+  "dialect": "ab",
+  "priority": 50,
+  "command": {
+    "env": "AUDIO_BUILD_CMD",
+    "candidates": [
+      { "label": "sibling", "when": { "exists": "{root}/../audio-build-subsys/pyproject.toml" }, "argv": ["uv", "run", "--quiet", "--project", "{root}/../audio-build-subsys", "audio-build"] },
+      { "label": "path", "argv": ["audio-build"] }
+    ]
+  },
+  "env": {
+    "pass": ["UV_CACHE_DIR", "UV_PROJECT_ENVIRONMENT", "VIRTUAL_ENV"],
+    "secrets": ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
+    "secretsModes": ["real"]
+  },
+  "exitCodes": {
+    "exit:1": { "code": "FAILED" },
+    "exit:2": { "code": "BAD_INPUT" },
+    "exit:3": { "code": "CREDENTIAL_MISSING" },
+    "exit:4": { "code": "CONTENT_FILTERED", "mayBill": true },
+    "exit:5": { "code": "PROVIDER_ERROR", "retryable": true, "mayBill": true },
+    "exit:6": { "code": "STREAM_STALLED", "retryable": true, "mayBill": true },
+    "exit:7": { "code": "BUDGET_EXCEEDED" },
+    "exit:130": { "code": "CANCELLED" }
+  },
+  "health": { "argv": ["--version"], "expectExit": 0, "timeoutMs": 30000 },
+  "defaults": { "timeoutMs": 1800000, "maxOutputBytes": 33554432 },
+  "capabilities": [
+    {
+      "name": "providers",
+      "summary": "List audio providers and which kinds they can generate (free).",
+      "risk": "read",
+      "idempotent": true,
+      "logical": ["audio.providers"],
+      "inputSchema": { "type": "object", "additionalProperties": false, "properties": { "root": { "type": "string", "x-path": "dir" } } },
+      "argv": ["providers", { "flag": "--root", "from": "root" }, "--json"]
+    },
+    {
+      "name": "doctor",
+      "summary": "Check the local audio-build setup (free).",
+      "risk": "read",
+      "idempotent": true,
+      "inputSchema": { "type": "object", "additionalProperties": false, "properties": { "root": { "type": "string", "x-path": "dir" } } },
+      "argv": ["doctor", { "flag": "--root", "from": "root" }, "--json"]
+    },
+    {
+      "name": "usage",
+      "summary": "Spend for a month from the audio-build ledger (free).",
+      "risk": "read",
+      "idempotent": true,
+      "inputSchema": { "type": "object", "additionalProperties": false, "properties": { "month": { "type": "string", "pattern": "^\\d{4}-\\d{2}$" }, "root": { "type": "string", "x-path": "dir" } } },
+      "argv": ["usage", { "flag": "--month", "from": "month" }, { "flag": "--root", "from": "root" }, "--json"]
+    },
+    {
+      "name": "probe",
+      "summary": "Measure an audio file: duration, loudness, peak, format (free, local).",
+      "risk": "read",
+      "idempotent": true,
+      "inputSchema": { "type": "object", "additionalProperties": false, "required": ["file"], "properties": { "file": { "type": "string", "minLength": 1, "x-path": "file" } } },
+      "argv": ["probe", { "pos": "file" }, "--json"]
+    },
+    {
+      "name": "plan",
+      "summary": "Plan a manifest build: per asset build|skip|blocked, estimated USD, unknown-cost count (free).",
+      "risk": "read",
+      "idempotent": true,
+      "logical": ["audio.plan"],
+      "inputSchema": {
+        "type": "object", "additionalProperties": false, "required": ["manifest"],
+        "properties": { "manifest": { "type": "string", "minLength": 1, "x-path": "file" }, "only": { "type": "array", "items": { "type": "string", "minLength": 1 } }, "root": { "type": "string", "x-path": "dir" } }
+      },
+      "argv": ["plan", { "pos": "manifest" }, { "flag": "--only", "from": "only", "repeat": true }, { "flag": "--root", "from": "root" }, "--json"]
+    },
+    {
+      "name": "build",
+      "summary": "Build the assets in a manifest. Providers come from the manifest, so the gateway cannot force fake/offline here: only mode real is declared, which needs --max-cost and approval, and preflights `plan`. Native exit 5 with a normal report is normalised to BUILD_PARTIAL (report kept in error.details.result).",
+      "risk": "net",
+      "approval": "real",
+      "idempotent": true,
+      "cache": "delegated",
+      "modes": ["real"],
+      "logical": ["audio.build"],
+      "timeoutMs": 1800000,
+      "cost": {
+        "model": "estimated",
+        "estimator": { "capability": "plan", "input": { "manifest": "manifest", "only": "only", "root": "root" }, "usdPath": "data.estimated_usd" },
+        "nativeCapInput": "maxCost",
+        "billableModes": ["real"]
+      },
+      "inputSchema": {
+        "type": "object", "additionalProperties": false, "required": ["manifest"],
+        "properties": {
+          "manifest": { "type": "string", "minLength": 1, "x-path": "file" },
+          "only": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "force": { "type": "boolean" },
+          "maxCost": { "type": "number", "minimum": 0 },
+          "jobs": { "type": "integer", "minimum": 1, "maximum": 16 },
+          "root": { "type": "string", "x-path": "dir" }
+        }
+      },
+      "argv": ["build", { "pos": "manifest" }, { "flag": "--only", "from": "only", "repeat": true }, { "switch": "--force", "from": "force" }, { "flag": "--max-cost", "from": "maxCost" }, { "flag": "--jobs", "from": "jobs" }, { "flag": "--root", "from": "root" }, "--json"]
+    },
+    {
+      "name": "gen",
+      "summary": "Generate one audio asset. Modes map to providers: fake -> fake provider, offline -> procedural (sfx only), real -> router's choice (paid).",
+      "risk": "write",
+      "riskByMode": { "real": "net" },
+      "approval": "real",
+      "idempotent": false,
+      "modes": ["fake", "offline", "real"],
+      "logical": ["audio.gen"],
+      "cost": { "model": "unknown", "nativeCapInput": "maxCost", "billableModes": ["real"] },
+      "inputSchema": {
+        "type": "object", "additionalProperties": false, "required": ["kind", "prompt"],
+        "properties": {
+          "kind": { "enum": ["song", "music", "stinger", "sfx", "ambience", "speech"] },
+          "prompt": { "type": "string", "minLength": 1, "maxLength": 4000 },
+          "out": { "type": "string", "x-path": "file" },
+          "durationS": { "type": "number", "minimum": 0.1, "maximum": 600 },
+          "maxCost": { "type": "number", "minimum": 0 },
+          "root": { "type": "string", "x-path": "dir" }
+        }
+      },
+      "argv": ["gen", { "flag": "--kind", "from": "kind" }, { "modeMap": { "fake": ["--provider", "fake"], "offline": ["--provider", "procedural"], "real": [] } }, { "flag": "--out", "from": "out" }, { "flag": "--duration", "from": "durationS" }, { "flag": "--max-cost", "from": "maxCost" }, { "flag": "--root", "from": "root" }, "--json", { "pos": "prompt" }]
+    }
+  ]
+}

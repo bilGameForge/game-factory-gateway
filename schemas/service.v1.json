@@ -1,0 +1,439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bsommers.github.io/game-factory-gateway/schemas/service.v1.json",
+  "title": "gw service descriptor (gw/1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "gw",
+    "id",
+    "kind",
+    "version",
+    "dialect",
+    "capabilities"
+  ],
+  "properties": {
+    "gw": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+    },
+    "kind": {
+      "enum": [
+        "cli",
+        "http",
+        "mcp",
+        "inproc"
+      ]
+    },
+    "prefix": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,15}$"
+    },
+    "dialect": {
+      "enum": [
+        "gf",
+        "gp",
+        "ab",
+        "aa",
+        "bare"
+      ]
+    },
+    "command": {
+      "$ref": "#/$defs/command"
+    },
+    "endpoint": {
+      "$ref": "#/$defs/endpoint"
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "export"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "export": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pass": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/envName"
+          }
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/envName"
+          }
+        },
+        "secretsModes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mode"
+          }
+        }
+      }
+    },
+    "exitCodes": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/exitRow"
+      }
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "argv"
+      ],
+      "properties": {
+        "argv": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expectExit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 120000
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 86400000
+        },
+        "maxOutputBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 268435456
+        }
+      }
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/capability"
+      }
+    }
+  },
+  "$defs": {
+    "mode": {
+      "enum": [
+        "fake",
+        "offline",
+        "real"
+      ]
+    },
+    "risk": {
+      "enum": [
+        "read",
+        "write",
+        "exec",
+        "net"
+      ]
+    },
+    "envName": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+    },
+    "exitRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+        },
+        "exit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "mayBill": {
+          "type": "boolean"
+        }
+      }
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidates"
+      ],
+      "properties": {
+        "env": {
+          "$ref": "#/$defs/envName"
+        },
+        "candidates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "argv"
+            ],
+            "properties": {
+              "argv": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "when": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "exists": {
+                    "type": "string"
+                  },
+                  "onPath": {
+                    "type": "string"
+                  }
+                }
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseUrl"
+      ],
+      "properties": {
+        "baseUrl": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "path": {
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "POST"
+          ]
+        },
+        "tokenEnv": {
+          "$ref": "#/$defs/envName"
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model"
+      ],
+      "properties": {
+        "model": {
+          "enum": [
+            "none",
+            "fixed",
+            "estimated",
+            "unknown"
+          ]
+        },
+        "fixedUsd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "estimator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capability",
+            "usdPath"
+          ],
+          "properties": {
+            "capability": {
+              "type": "string"
+            },
+            "input": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "usdPath": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][\\w]*(\\.[A-Za-z_][\\w]*)*$"
+            }
+          }
+        },
+        "reportedUsdPath": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][\\w]*(\\.[A-Za-z_][\\w]*)*$"
+        },
+        "nativeCapInput": {
+          "type": "string"
+        },
+        "billableModes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mode"
+          }
+        }
+      }
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "summary",
+        "risk",
+        "inputSchema",
+        "argv"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "risk": {
+          "$ref": "#/$defs/risk"
+        },
+        "riskByMode": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/risk"
+          }
+        },
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/mode"
+          }
+        },
+        "approval": {
+          "enum": [
+            "never",
+            "real",
+            "always"
+          ]
+        },
+        "idempotent": {
+          "type": "boolean"
+        },
+        "cache": {
+          "enum": [
+            "none",
+            "delegated"
+          ]
+        },
+        "inputSchema": {
+          "type": "object"
+        },
+        "argv": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 86400000
+        },
+        "cost": {
+          "$ref": "#/$defs/cost"
+        },
+        "logical": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_.-]{0,62}$"
+          }
+        },
+        "tool": {
+          "type": "string"
+        },
+        "implements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*:[a-z][a-z0-9_.]{0,95}$"
+          }
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "proposed"
+          ]
+        }
+      }
+    }
+  }
+}

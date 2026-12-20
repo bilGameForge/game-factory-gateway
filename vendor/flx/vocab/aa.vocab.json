@@ -1,0 +1,183 @@
+{
+  "flx": 1,
+  "kind": "flx.vocab",
+  "id": "ai-audio",
+  "title": "ai-audio vocabulary",
+  "description": "Terms for ai-audio-pipeline: the nine dispatcher commands, track kinds and exit-code mapping.",
+  "version": "1.0.0",
+  "prefix": "aa",
+  "iri": "https://bsommers.github.io/game-factory-lines/vocab/aa#",
+  "extends": [
+    {
+      "prefix": "flx",
+      "range": "^1.0.0"
+    }
+  ],
+  "classes": [
+    {
+      "id": "Track",
+      "label": "Track",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Artifact"
+      ],
+      "description": "A generated track written into a Godot project."
+    }
+  ],
+  "properties": [],
+  "schemes": [
+    {
+      "id": "StationType",
+      "label": "ai-audio commands",
+      "concepts": [
+        {
+          "id": "generate_music",
+          "label": "ai-audio generate-music",
+          "broader": [
+            "flx:station.generate"
+          ],
+          "definition": "`ai-audio generate-music` dispatcher command."
+        },
+        {
+          "id": "stream_realtime",
+          "label": "ai-audio stream-realtime",
+          "broader": [
+            "flx:station.generate"
+          ],
+          "definition": "`ai-audio stream-realtime` dispatcher command."
+        },
+        {
+          "id": "export_stems",
+          "label": "ai-audio export-stems",
+          "broader": [
+            "flx:station.transform"
+          ],
+          "definition": "`ai-audio export-stems` dispatcher command."
+        },
+        {
+          "id": "verify_sync",
+          "label": "ai-audio verify-sync",
+          "broader": [
+            "flx:station.validate"
+          ],
+          "definition": "`ai-audio verify-sync` dispatcher command."
+        },
+        {
+          "id": "crossfade_loop",
+          "label": "ai-audio crossfade-loop",
+          "broader": [
+            "flx:station.transform"
+          ],
+          "definition": "`ai-audio crossfade-loop` dispatcher command."
+        },
+        {
+          "id": "godot_import_config",
+          "label": "ai-audio godot import-config",
+          "broader": [
+            "flx:station.transform"
+          ],
+          "definition": "`ai-audio godot import-config` dispatcher command."
+        },
+        {
+          "id": "godot_ensure_bus",
+          "label": "ai-audio godot ensure-bus",
+          "broader": [
+            "flx:station.transform"
+          ],
+          "definition": "`ai-audio godot ensure-bus` dispatcher command."
+        },
+        {
+          "id": "godot_wire",
+          "label": "ai-audio godot wire",
+          "broader": [
+            "flx:station.transform"
+          ],
+          "definition": "`ai-audio godot wire` dispatcher command."
+        },
+        {
+          "id": "godot_export_rules",
+          "label": "ai-audio godot export-rules",
+          "broader": [
+            "flx:station.transform"
+          ],
+          "definition": "`ai-audio godot export-rules` dispatcher command."
+        }
+      ]
+    },
+    {
+      "id": "TrackKind",
+      "label": "Track kind",
+      "concepts": [
+        {
+          "id": "track.bgm",
+          "label": "bgm"
+        },
+        {
+          "id": "track.loop",
+          "label": "loop"
+        },
+        {
+          "id": "track.stinger",
+          "label": "stinger"
+        }
+      ]
+    }
+  ],
+  "stateMappings": [
+    {
+      "system": "ai-audio.exit",
+      "native": "0",
+      "canonical": "succeeded"
+    },
+    {
+      "system": "ai-audio.exit",
+      "native": "1",
+      "canonical": "failed"
+    },
+    {
+      "system": "ai-audio.exit",
+      "native": "2",
+      "canonical": "failed"
+    },
+    {
+      "system": "ai-audio.exit",
+      "native": "3",
+      "canonical": "failed"
+    },
+    {
+      "system": "ai-audio.exit",
+      "native": "4",
+      "canonical": "failed"
+    },
+    {
+      "system": "ai-audio.exit",
+      "native": "5",
+      "canonical": "failed"
+    },
+    {
+      "system": "ai-audio.exit",
+      "native": "6",
+      "canonical": "failed"
+    },
+    {
+      "system": "ai-audio.exit",
+      "native": "7",
+      "canonical": "failed"
+    },
+    {
+      "system": "ai-audio.exit",
+      "native": "8",
+      "canonical": "failed"
+    },
+    {
+      "system": "ai-audio.exit",
+      "native": "9",
+      "canonical": "failed"
+    },
+    {
+      "system": "ai-audio.exit",
+      "native": "10",
+      "canonical": "failed"
+    }
+  ]
+}

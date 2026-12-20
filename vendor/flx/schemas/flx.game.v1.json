@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bsommers.github.io/game-factory-lines/schemas/flx.game.v1.json",
+  "title": "FLX game mechanics model (flx/1)",
+  "description": "The game's mechanics model (.flx/game.json): entities, abilities typed by gm:ActionType, effects, counters, implementation refs, status, tests, rules and objectives.",
+  "type": "object",
+  "required": ["flx", "kind", "id", "title", "vocab", "entities", "abilities"],
+  "additionalProperties": false,
+  "patternProperties": { "^x_[a-z0-9_]{1,64}$": {} },
+  "properties": {
+    "flx": { "const": 1 },
+    "kind": { "const": "flx.game" },
+    "id": { "$ref": "#/$defs/entityId" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "description": { "type": "string", "maxLength": 4000 },
+    "repo": { "type": "string", "maxLength": 200 },
+    "genre": { "type": "array", "maxItems": 8, "uniqueItems": true, "items": { "$ref": "#/$defs/curie" } },
+    "vocab": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["prefix", "version"],
+        "additionalProperties": false,
+        "properties": {
+          "prefix": { "type": "string", "pattern": "^[a-z][a-z0-9]{1,15}$" },
+          "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" }
+        }
+      }
+    },
+    "modes": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/entityId" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "description": { "type": "string", "maxLength": 2000 }
+        }
+      }
+    },
+    "levels": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/entityId" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "mode": { "$ref": "#/$defs/entityId" },
+          "file": { "type": "string", "maxLength": 512 }
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/entityId" },
+          "type": { "$ref": "#/$defs/curie" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "description": { "type": "string", "maxLength": 2000 },
+          "resources": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "max": { "type": "number" },
+                "start": { "type": "number" },
+                "regen": { "type": "number" },
+                "note": { "type": "string", "maxLength": 500 }
+              }
+            }
+          },
+          "abilities": { "type": "array", "maxItems": 200, "uniqueItems": true, "items": { "$ref": "#/$defs/entityId" } },
+          "file": { "type": "string", "maxLength": 512 }
+        }
+      }
+    },
+    "abilities": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "required": ["id", "action", "label", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/entityId" },
+          "action": { "$ref": "#/$defs/curie" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "params": { "type": "object" },
+          "effects": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": ["type"],
+              "additionalProperties": false,
+              "properties": {
+                "type": { "$ref": "#/$defs/curie" },
+                "damageType": { "$ref": "#/$defs/curie" },
+                "amount": { "type": "number" },
+                "duration": { "type": "number", "minimum": 0 },
+                "resource": { "$ref": "#/$defs/curie" }
+              }
+            }
+          },
+          "counters": { "type": "array", "maxItems": 64, "uniqueItems": true, "items": { "$ref": "#/$defs/entityId" } },
+          "implementedBy": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": ["module"],
+              "additionalProperties": false,
+              "properties": {
+                "repo": { "type": "string", "maxLength": 200 },
+                "module": { "$ref": "#/$defs/curie" },
+                "ref": { "type": "string", "maxLength": 200 },
+                "file": { "type": "string", "maxLength": 512 }
+              }
+            }
+          },
+          "status": { "enum": ["idea", "designed", "implemented", "tested", "tuned", "cut"] },
+          "tests": { "type": "array", "maxItems": 64, "items": { "type": "string", "minLength": 1, "maxLength": 512 } },
+          "notes": { "type": "string", "maxLength": 2000 }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/entityId" },
+          "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "status": { "enum": ["idea", "designed", "implemented", "tested", "tuned", "cut"] },
+          "implementedBy": { "type": "array", "items": { "type": "object", "required": ["module"], "additionalProperties": false, "properties": { "repo": { "type": "string" }, "module": { "$ref": "#/$defs/curie" }, "ref": { "type": "string" }, "file": { "type": "string" } } } },
+          "tests": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 512 } }
+        }
+      }
+    },
+    "objectives": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "label", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/entityId" },
+          "kind": { "$ref": "#/$defs/curie" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "mode": { "$ref": "#/$defs/entityId" },
+          "status": { "enum": ["idea", "designed", "implemented", "tested", "tuned", "cut"] },
+          "tests": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 512 } },
+          "file": { "type": "string", "maxLength": 512 }
+        }
+      }
+    },
+    "coverage": { "type": "object" },
+    "@context": {}
+  },
+  "$defs": {
+    "entityId": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,127}$" },
+    "curie": { "type": "string", "pattern": "^[a-z][a-z0-9]{1,15}:[A-Za-z][A-Za-z0-9_.-]{0,127}$" }
+  }
+}

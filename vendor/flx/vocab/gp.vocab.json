@@ -1,0 +1,239 @@
+{
+  "flx": 1,
+  "kind": "flx.vocab",
+  "id": "game-pipeline",
+  "title": "game-pipeline vocabulary",
+  "description": "Terms for game-pipeline: manifest stages, node types, provider modes, plan statuses, run outcomes and build/events.jsonl event names.",
+  "version": "1.0.0",
+  "prefix": "gp",
+  "iri": "https://bsommers.github.io/game-factory-lines/vocab/gp#",
+  "extends": [
+    {
+      "prefix": "flx",
+      "range": "^1.0.0"
+    }
+  ],
+  "classes": [
+    {
+      "id": "Stage",
+      "label": "Stage",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Station"
+      ],
+      "description": "A manifest stage {id, type, inputs, outputs, when, foreach}."
+    },
+    {
+      "id": "Provider",
+      "label": "Provider",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Machine"
+      ],
+      "description": "A node provider (local, fake, or a real vendor)."
+    }
+  ],
+  "properties": [],
+  "schemes": [
+    {
+      "id": "StationType",
+      "label": "game-pipeline node types",
+      "concepts": [
+        {
+          "id": "image_to_3d",
+          "label": "image_to_3d",
+          "broader": [
+            "flx:station.generate"
+          ],
+          "definition": "Image to 3D model."
+        },
+        {
+          "id": "mask_to_spline",
+          "label": "mask_to_spline",
+          "broader": [
+            "flx:station.transform"
+          ],
+          "definition": "Mask image to spline."
+        },
+        {
+          "id": "mesh_enhance",
+          "label": "mesh_enhance",
+          "broader": [
+            "flx:station.transform"
+          ],
+          "definition": "Decimate, LOD, sockets, colliders."
+        },
+        {
+          "id": "procedural_env",
+          "label": "procedural_env",
+          "broader": [
+            "flx:station.generate"
+          ],
+          "definition": "Procedural environment."
+        },
+        {
+          "id": "procedural_scatter",
+          "label": "procedural_scatter",
+          "broader": [
+            "flx:station.generate"
+          ],
+          "definition": "Procedural scatter."
+        },
+        {
+          "id": "procedural_water",
+          "label": "procedural_water",
+          "broader": [
+            "flx:station.generate"
+          ],
+          "definition": "Procedural water."
+        },
+        {
+          "id": "video",
+          "label": "video",
+          "broader": [
+            "flx:station.generate"
+          ],
+          "definition": "Video generation or assembly."
+        },
+        {
+          "id": "audio_bank",
+          "label": "audio_bank",
+          "broader": [
+            "flx:station.generate"
+          ],
+          "definition": "Audio bank (delegates to audio-build)."
+        },
+        {
+          "id": "tts_speech",
+          "label": "tts_speech",
+          "broader": [
+            "flx:station.generate"
+          ],
+          "definition": "Text to speech."
+        },
+        {
+          "id": "npc_definitions",
+          "label": "npc_definitions",
+          "broader": [
+            "flx:station.generate"
+          ],
+          "definition": "NPC definition files."
+        },
+        {
+          "id": "exec",
+          "label": "exec",
+          "broader": [
+            "flx:station.task"
+          ],
+          "definition": "Run an external command."
+        }
+      ]
+    },
+    {
+      "id": "Mode",
+      "label": "Provider mode",
+      "concepts": [
+        {
+          "id": "mode.fake",
+          "label": "fake"
+        },
+        {
+          "id": "mode.offline",
+          "label": "offline"
+        },
+        {
+          "id": "mode.real",
+          "label": "real"
+        }
+      ]
+    },
+    {
+      "id": "EventType",
+      "label": "game-pipeline event types",
+      "concepts": [
+        {
+          "id": "stage.exec",
+          "label": "Stage exec",
+          "definition": "A tool was executed inside a stage."
+        },
+        {
+          "id": "stage.resume",
+          "label": "Stage resume",
+          "definition": "A long-running provider task was resumed."
+        }
+      ]
+    }
+  ],
+  "stateMappings": [
+    {
+      "system": "game-pipeline",
+      "native": "CACHED",
+      "canonical": "cached"
+    },
+    {
+      "system": "game-pipeline",
+      "native": "STALE",
+      "canonical": "queued"
+    },
+    {
+      "system": "game-pipeline",
+      "native": "PENDING",
+      "canonical": "queued"
+    },
+    {
+      "system": "game-pipeline",
+      "native": "BLOCKED",
+      "canonical": "blocked"
+    },
+    {
+      "system": "game-pipeline",
+      "native": "DISABLED",
+      "canonical": "skipped"
+    },
+    {
+      "system": "game-pipeline",
+      "native": "WOULD_RUN",
+      "canonical": "queued"
+    },
+    {
+      "system": "game-pipeline",
+      "native": "BUILT",
+      "canonical": "succeeded"
+    },
+    {
+      "system": "game-pipeline",
+      "native": "FAILED",
+      "canonical": "failed"
+    },
+    {
+      "system": "game-pipeline",
+      "native": "SKIPPED",
+      "canonical": "skipped"
+    },
+    {
+      "system": "game-pipeline",
+      "native": "SKIPPED_BUDGET",
+      "canonical": "skipped"
+    },
+    {
+      "system": "game-pipeline.event",
+      "native": "stage_start",
+      "canonical": "running"
+    },
+    {
+      "system": "game-pipeline.event",
+      "native": "stage_done",
+      "canonical": "succeeded"
+    },
+    {
+      "system": "game-pipeline.event",
+      "native": "stage_failed",
+      "canonical": "failed"
+    },
+    {
+      "system": "game-pipeline.event",
+      "native": "stage_skipped",
+      "canonical": "skipped"
+    }
+  ]
+}

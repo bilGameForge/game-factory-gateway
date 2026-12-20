@@ -1,0 +1,114 @@
+{
+  "gw": 1,
+  "id": "game-pipeline",
+  "title": "game-pipeline: manifest-driven, content-addressed asset builds",
+  "description": "Python/uv CLI. Prints {ok,data,error,next} on stdout with --json; exit 0/1/2/3/4. Command: $GAME_PIPELINE_CMD, else a sibling checkout via uv, else `game-pipeline` on PATH.",
+  "version": "0.1.0",
+  "kind": "cli",
+  "prefix": "gp",
+  "dialect": "gp",
+  "priority": 50,
+  "command": {
+    "env": "GAME_PIPELINE_CMD",
+    "candidates": [
+      { "label": "sibling", "when": { "exists": "{root}/../game-pipeline/pyproject.toml" }, "argv": ["uv", "run", "--quiet", "--project", "{root}/../game-pipeline", "game-pipeline"] },
+      { "label": "path", "argv": ["game-pipeline"] }
+    ]
+  },
+  "env": {
+    "pass": ["UV_CACHE_DIR", "UV_PROJECT_ENVIRONMENT", "VIRTUAL_ENV"],
+    "secrets": ["MESHY_API_KEY", "TRIPO_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"],
+    "secretsModes": ["real"]
+  },
+  "exitCodes": {
+    "exit:1": { "code": "FAILED" },
+    "exit:2": { "code": "BAD_INPUT" },
+    "exit:3": { "code": "NOT_FOUND" },
+    "exit:4": { "code": "CONFLICT" }
+  },
+  "health": { "argv": ["--version"], "expectExit": 0, "timeoutMs": 30000 },
+  "defaults": { "timeoutMs": 3600000, "maxOutputBytes": 67108864 },
+  "capabilities": [
+    {
+      "name": "nodes",
+      "summary": "List game-pipeline node types with providers, ports and params schemas.",
+      "risk": "read",
+      "idempotent": true,
+      "logical": ["pipeline.nodes"],
+      "inputSchema": { "type": "object", "additionalProperties": false, "properties": { "type": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" } } },
+      "argv": ["nodes", { "pos": "type", "optional": true }, "--json"]
+    },
+    {
+      "name": "validate",
+      "summary": "Validate a manifest: schema, includes/foreach/when expansion, node types, params, ports, cycles. Returns the build order.",
+      "risk": "read",
+      "idempotent": true,
+      "logical": ["pipeline.validate"],
+      "inputSchema": { "type": "object", "additionalProperties": false, "required": ["manifest"], "properties": { "manifest": { "type": "string", "minLength": 1, "x-path": "file" } } },
+      "argv": ["validate", { "pos": "manifest" }, "--json"]
+    },
+    {
+      "name": "plan",
+      "summary": "Free, no-network plan: per-stage provider, status (CACHED/STALE/PENDING/BLOCKED/DISABLED), drift and estimated USD.",
+      "risk": "read",
+      "idempotent": true,
+      "approval": "never",
+      "modes": ["fake", "offline", "real"],
+      "logical": ["pipeline.plan"],
+      "inputSchema": { "type": "object", "additionalProperties": false, "required": ["manifest"], "properties": { "manifest": { "type": "string", "minLength": 1, "x-path": "file" } } },
+      "argv": ["plan", { "pos": "manifest" }, { "modeMap": { "fake": ["--fake"], "offline": ["--offline"], "real": ["--real"] } }, "--json"]
+    },
+    {
+      "name": "inventory",
+      "summary": "Status of every stage (cached/stale/pending/blocked/disabled) plus drift. Free.",
+      "risk": "read",
+      "idempotent": true,
+      "approval": "never",
+      "modes": ["fake", "offline", "real"],
+      "inputSchema": { "type": "object", "additionalProperties": false, "required": ["manifest"], "properties": { "manifest": { "type": "string", "minLength": 1, "x-path": "file" } } },
+      "argv": ["inventory", { "pos": "manifest" }, { "modeMap": { "fake": ["--fake"], "offline": ["--offline"], "real": ["--real"] } }, "--json"]
+    },
+    {
+      "name": "run",
+      "summary": "Build a manifest in dependency order (parallel, content-addressed cache). Mode real spends money: needs --max-cost and approval; the gateway preflights `plan` and refuses over-budget runs before any work.",
+      "risk": "exec",
+      "riskByMode": { "real": "net" },
+      "approval": "real",
+      "idempotent": true,
+      "cache": "delegated",
+      "modes": ["fake", "offline", "real"],
+      "logical": ["pipeline.run"],
+      "timeoutMs": 3600000,
+      "cost": {
+        "model": "estimated",
+        "estimator": { "capability": "plan", "input": { "manifest": "manifest" }, "usdPath": "data.estimated_cost_usd" },
+        "reportedUsdPath": "data.spent_usd",
+        "nativeCapInput": "maxCost",
+        "billableModes": ["real"]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["manifest"],
+        "properties": {
+          "manifest": { "type": "string", "minLength": 1, "x-path": "file" },
+          "stages": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" } },
+          "force": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" } },
+          "maxCost": { "type": "number", "minimum": 0 },
+          "concurrency": { "type": "integer", "minimum": 1, "maximum": 64 },
+          "dryRun": { "type": "boolean" }
+        }
+      },
+      "argv": [
+        "run", { "pos": "manifest" },
+        { "modeMap": { "fake": ["--fake"], "offline": ["--offline"], "real": ["--real"] } },
+        { "flag": "--stage", "from": "stages", "repeat": true },
+        { "flag": "--force", "from": "force", "repeat": true },
+        { "flag": "--max-cost", "from": "maxCost" },
+        { "flag": "--concurrency", "from": "concurrency" },
+        { "switch": "--dry-run", "from": "dryRun" },
+        "--json"
+      ]
+    }
+  ]
+}

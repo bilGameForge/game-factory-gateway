@@ -1,0 +1,233 @@
+{
+  "flx": 1,
+  "kind": "flx.vocab",
+  "id": "flx-core",
+  "title": "FLX core vocabulary",
+  "description": "Core classes, properties and taxonomies for factory lines: Factory, Line, Station, Machine, Port, Artifact, Run, Actor, Event, Record. Aligned to BFO (ISO/IEC 21838-2) and, by label, to the Common Core Ontologies (CCO).",
+  "version": "1.0.0",
+  "prefix": "flx",
+  "iri": "https://bsommers.github.io/game-factory-lines/vocab/flx#",
+  "extends": [],
+  "externalPrefixes": [
+    { "prefix": "bfo", "iri": "http://purl.obolibrary.org/obo/", "label": "Basic Formal Ontology (BFO 2020, ISO/IEC 21838-2)" },
+    { "prefix": "cco", "iri": "https://www.commoncoreontologies.org/", "label": "Common Core Ontologies (term local names are label-based)" }
+  ],
+  "classes": [
+    {
+      "id": "Factory", "label": "Factory", "tier": "middle",
+      "subClassOf": ["bfo:BFO_0000004"],
+      "description": "The designed production system for one game: its lines, stations, machines and edges. Described by a flx.factory document.",
+      "mappings": [{ "rel": "closeMatch", "term": "cco:Facility", "note": "A facility in which artifacts are produced." }]
+    },
+    {
+      "id": "Line", "label": "Line", "tier": "middle",
+      "subClassOf": ["bfo:BFO_0000027"],
+      "description": "A production line: an ordered/graph-structured aggregate of stations that yields one family of artifacts (art, audio, level, code, build-release, qa, ...).",
+      "mappings": [{ "rel": "closeMatch", "term": "cco:ObjectAggregate" }]
+    },
+    {
+      "id": "Station", "label": "Station", "tier": "middle",
+      "subClassOf": ["bfo:BFO_0000034"],
+      "description": "A designated step position on a line. Modeled as the function a Machine is bound to realize there; each Run executes it as a process in which the Machine and Artifacts participate (bfo:has participant). Its StationState is a quality of the current execution.",
+      "mappings": [
+        { "rel": "closeMatch", "term": "cco:ArtifactFunction" },
+        { "rel": "relatedMatch", "term": "cco:PlannedAct", "note": "Executions of a station are planned acts." }
+      ]
+    },
+    {
+      "id": "Machine", "label": "Machine", "tier": "middle",
+      "subClassOf": ["bfo:BFO_0000004"],
+      "description": "A tool, service or capability (a gateway service capability, a CLI, a model) that a station is bound to.",
+      "mappings": [{ "rel": "closeMatch", "term": "cco:Artifact" }]
+    },
+    {
+      "id": "Port", "label": "Port", "tier": "middle",
+      "subClassOf": ["bfo:BFO_0000020"],
+      "description": "A named input or output slot of a station. Specifically depends on its station; edges connect an output port to an input port."
+    },
+    {
+      "id": "Artifact", "label": "Artifact", "tier": "middle",
+      "subClassOf": ["bfo:BFO_0000031"],
+      "description": "A produced digital work product (image, mesh, audio clip, level file, build). A generically dependent continuant concretized by one or more files.",
+      "mappings": [{ "rel": "closeMatch", "term": "cco:InformationContentEntity" }]
+    },
+    {
+      "id": "Run", "label": "Run", "tier": "middle",
+      "subClassOf": ["bfo:BFO_0000015"],
+      "description": "One bounded execution (or attempt to execute) of part or all of a factory. A bfo:Process with a start and an optional end.",
+      "mappings": [{ "rel": "closeMatch", "term": "cco:PlannedAct" }]
+    },
+    {
+      "id": "Actor", "label": "Actor", "tier": "middle",
+      "subClassOf": ["bfo:BFO_0000004"],
+      "description": "An agent that causes events or writes records: AI agent, human, IDE, CI job or service.",
+      "mappings": [{ "rel": "closeMatch", "term": "cco:Agent" }, { "rel": "closeMatch", "term": "prov:Agent" }]
+    },
+    {
+      "id": "Event", "label": "Event", "tier": "middle",
+      "subClassOf": ["bfo:BFO_0000031"],
+      "description": "An immutable report that something happened at a time (a flx.event). Information about an occurrent, not the occurrent itself (see flx:reportsOn).",
+      "mappings": [{ "rel": "closeMatch", "term": "cco:InformationContentEntity" }, { "rel": "relatedMatch", "term": "prov:Activity" }]
+    },
+    {
+      "id": "Record", "label": "Record", "tier": "middle",
+      "subClassOf": ["bfo:BFO_0000031"],
+      "description": "A register entry about operations of the factory (a flx.record). Abstract: concrete record types live in extension packs (fm:Pitfall, fm:Learning, ...).",
+      "mappings": [{ "rel": "closeMatch", "term": "cco:InformationContentEntity" }]
+    },
+    {
+      "id": "ExecutionState", "label": "Execution state", "tier": "middle",
+      "subClassOf": ["bfo:BFO_0000019"],
+      "description": "Quality of a station execution at a time. Its values are the concepts of scheme flx:StationState."
+    }
+  ],
+  "properties": [
+    { "id": "hasLine", "label": "has line", "domain": "flx:Factory", "range": "flx:Line", "description": "Factory aggregates a line." },
+    { "id": "hasStation", "label": "has station", "domain": "flx:Line", "range": "flx:Station", "description": "Line contains a station." },
+    { "id": "boundTo", "label": "bound to", "domain": "flx:Station", "range": "flx:Machine", "description": "Station is realized by this machine capability." },
+    { "id": "hasPort", "label": "has port", "domain": "flx:Station", "range": "flx:Port", "description": "Station exposes a port." },
+    { "id": "produces", "label": "produces", "domain": "flx:Station", "range": "flx:Artifact", "description": "Station yields an artifact." },
+    { "id": "inRun", "label": "in run", "domain": "flx:Event", "range": "flx:Run", "description": "Event belongs to a run." },
+    { "id": "atStation", "label": "at station", "domain": "flx:Event", "range": "flx:Station", "description": "Event concerns a station." },
+    { "id": "performedBy", "label": "performed by", "domain": "flx:Event", "range": "flx:Actor", "description": "Actor that emitted the event (prov:wasAssociatedWith)." },
+    { "id": "reportsOn", "label": "reports on", "domain": "flx:Event", "range": "bfo:BFO_0000003", "description": "The occurrent the event reports." },
+    { "id": "inState", "label": "in state", "domain": "flx:Station", "range": "flx:ExecutionState", "description": "Current station state (derived)." },
+    { "id": "precedes", "label": "precedes", "domain": "flx:Station", "range": "flx:Station", "description": "Derived from dependsOn/dataflow edges." },
+    { "id": "recordAbout", "label": "record about", "domain": "flx:Record", "range": "bfo:BFO_0000001", "description": "Scope of a record (line, station, machine, repo)." }
+  ],
+  "schemes": [
+    {
+      "id": "StationState", "label": "Station state", "closed": true,
+      "description": "Canonical state vocabulary. Concept ids are the literal values of the `state` field.",
+      "concepts": [
+        { "id": "planned", "label": "Planned", "definition": "Exists in the factory graph; nothing has been scheduled." },
+        { "id": "queued", "label": "Queued", "definition": "Scheduled or stale and waiting to run (inputs ready or being awaited)." },
+        { "id": "blocked", "label": "Blocked", "definition": "Cannot proceed: missing input, credential, approval or upstream result." },
+        { "id": "running", "label": "Running", "definition": "A machine or actor is currently working on it." },
+        { "id": "succeeded", "label": "Succeeded", "definition": "Finished and produced its outputs in this execution." },
+        { "id": "cached", "label": "Cached", "definition": "Up to date; outputs reused without executing." },
+        { "id": "skipped", "label": "Skipped", "definition": "Deliberately not executed (disabled, upstream did not build, budget)." },
+        { "id": "failed", "label": "Failed", "definition": "Execution ended in error." },
+        { "id": "cancelled", "label": "Cancelled", "definition": "Stopped by an actor before completion." }
+      ]
+    },
+    {
+      "id": "LineType", "label": "Line type",
+      "concepts": [
+        { "id": "line.art", "label": "Art line", "definition": "Images, sprites, textures, 3D models, animation, video." },
+        { "id": "line.audio", "label": "Audio line", "definition": "Music, SFX, ambience, speech, mixing, engine integration." },
+        { "id": "line.level", "label": "Level line", "definition": "Level layout, terrain, scatter, navigation, encounter data." },
+        { "id": "line.code", "label": "Code line", "definition": "Gameplay and tooling source, tests, static checks." },
+        { "id": "line.narrative", "label": "Narrative line", "definition": "Story, dialogue, NPC definitions, localisation text." },
+        { "id": "line.build-release", "label": "Build and release line", "definition": "Export, packaging, signing, upload, release notes." },
+        { "id": "line.qa", "label": "QA line", "definition": "Automated and manual verification, playtests, performance and platform matrices." },
+        { "id": "line.marketing", "label": "Marketing line", "definition": "Store page, trailers, screenshots, press kit, social posts." }
+      ]
+    },
+    {
+      "id": "StationType", "label": "Station type",
+      "description": "Generic station roles. Extension packs add concrete types (gp:image_to_3d) with broader pointing here.",
+      "concepts": [
+        { "id": "station.generate", "label": "Generate", "definition": "Create new content with a generative model or procedural generator." },
+        { "id": "station.transform", "label": "Transform", "definition": "Convert, optimise, enhance or post-process existing content." },
+        { "id": "station.validate", "label": "Validate", "definition": "Check content or code against rules (lint, schema, budgets, tests)." },
+        { "id": "station.build", "label": "Build", "definition": "Compile, bake or package." },
+        { "id": "station.review", "label": "Review", "definition": "Human or agent review step." },
+        { "id": "station.gate", "label": "Gate", "definition": "Approval, budget or policy checkpoint." },
+        { "id": "station.publish", "label": "Publish", "definition": "Release or upload to an external destination." },
+        { "id": "station.task", "label": "Task", "definition": "Free-form work item performed by an agent or human (e.g. a swarm tracker agent)." }
+      ]
+    },
+    {
+      "id": "ArtifactType", "label": "Artifact type",
+      "concepts": [
+        { "id": "artifact.image", "label": "Image" },
+        { "id": "artifact.image.sprite", "label": "Sprite", "broader": ["flx:artifact.image"] },
+        { "id": "artifact.image.texture", "label": "Texture", "broader": ["flx:artifact.image"] },
+        { "id": "artifact.model", "label": "3D model" },
+        { "id": "artifact.model.mesh", "label": "Mesh", "broader": ["flx:artifact.model"] },
+        { "id": "artifact.model.animation", "label": "Animation", "broader": ["flx:artifact.model"] },
+        { "id": "artifact.audio", "label": "Audio" },
+        { "id": "artifact.audio.music", "label": "Music", "broader": ["flx:artifact.audio"] },
+        { "id": "artifact.audio.sfx", "label": "Sound effect", "broader": ["flx:artifact.audio"] },
+        { "id": "artifact.audio.speech", "label": "Speech", "broader": ["flx:artifact.audio"] },
+        { "id": "artifact.video", "label": "Video" },
+        { "id": "artifact.level", "label": "Level data" },
+        { "id": "artifact.code", "label": "Source code" },
+        { "id": "artifact.build", "label": "Build output" },
+        { "id": "artifact.package", "label": "Release package" },
+        { "id": "artifact.report", "label": "Report" },
+        { "id": "artifact.document", "label": "Document" },
+        { "id": "artifact.data", "label": "Data file" }
+      ]
+    },
+    {
+      "id": "ActorKind", "label": "Actor kind", "closed": true,
+      "concepts": [
+        { "id": "agent", "label": "AI agent" },
+        { "id": "human", "label": "Human" },
+        { "id": "ide", "label": "IDE or editor integration" },
+        { "id": "ci", "label": "CI job" },
+        { "id": "service", "label": "Service or gateway" }
+      ]
+    },
+    {
+      "id": "EventType", "label": "Event type",
+      "concepts": [
+        { "id": "run.started", "label": "Run started", "definition": "A run began. Optional data: mode, todo[]. Seeds queued stations when data.todo is present." },
+        { "id": "run.finished", "label": "Run finished", "definition": "A run ended. state is succeeded, failed or cancelled." },
+        { "id": "station.state", "label": "Station state", "definition": "A station changed (or reasserted) canonical state. Requires station and state." },
+        { "id": "station.progress", "label": "Station progress", "definition": "Progress report for a running station. Carries pct; state defaults to running." },
+        { "id": "artifact.produced", "label": "Artifact produced", "definition": "An artifact exists. data.artifact is its id; data.path/sha256 optional." },
+        { "id": "cost.incurred", "label": "Cost incurred", "definition": "Spend was incurred. Requires cost." },
+        { "id": "check.reported", "label": "Check reported", "definition": "Named check result. data.name and data.status (pass|fail|running|skip) required." },
+        { "id": "note", "label": "Note", "definition": "Free text. Never changes state." }
+      ]
+    },
+    {
+      "id": "EdgeType", "label": "Edge type",
+      "concepts": [
+        { "id": "dataflow", "label": "Data flow", "definition": "Output port feeds input port; the downstream station consumes the upstream artifact." },
+        { "id": "dependsOn", "label": "Depends on", "definition": "Downstream station must not start until the upstream station is succeeded or cached." },
+        { "id": "feeds", "label": "Feeds", "definition": "Weaker ordering/informational link between stations; no scheduling constraint." }
+      ]
+    },
+    {
+      "id": "Severity", "label": "Severity", "closed": true,
+      "concepts": [
+        { "id": "low", "label": "Low" },
+        { "id": "medium", "label": "Medium" },
+        { "id": "high", "label": "High" },
+        { "id": "critical", "label": "Critical" }
+      ]
+    },
+    {
+      "id": "RecordStatus", "label": "Record status", "closed": true,
+      "concepts": [
+        { "id": "proposed", "label": "Proposed" },
+        { "id": "accepted", "label": "Accepted" },
+        { "id": "in_progress", "label": "In progress" },
+        { "id": "applied", "label": "Applied" },
+        { "id": "verified", "label": "Verified" },
+        { "id": "rejected", "label": "Rejected" },
+        { "id": "superseded", "label": "Superseded" }
+      ]
+    },
+    {
+      "id": "LinkRel", "label": "Record link relation", "closed": true,
+      "concepts": [
+        { "id": "causedBy", "label": "Caused by" },
+        { "id": "fixes", "label": "Fixes" },
+        { "id": "supersedes", "label": "Supersedes" },
+        { "id": "relatesTo", "label": "Relates to" },
+        { "id": "evidence", "label": "Evidence" }
+      ]
+    }
+  ],
+  "stateMappings": [
+    { "system": "flx.check", "native": "pass", "canonical": "succeeded" },
+    { "system": "flx.check", "native": "fail", "canonical": "failed" },
+    { "system": "flx.check", "native": "running", "canonical": "running" },
+    { "system": "flx.check", "native": "skip", "canonical": "skipped" }
+  ]
+}

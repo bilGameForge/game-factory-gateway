@@ -1,0 +1,1000 @@
+{
+  "flx": 1,
+  "kind": "flx.vocab",
+  "id": "fm",
+  "title": "Foreman (fm) vocabulary pack",
+  "description": "Record types, taxonomies (areas, root causes, stacks, detection, outcomes, personas, roles) and status mappings for the game factory foreman and its central register. Tags are CURIEs of the form fm:<scheme>.<concept>, for example fm:area.build or fm:cause.env_drift.",
+  "version": "1.2.0",
+  "prefix": "fm",
+  "iri": "https://bsommers.github.io/game-factory-foreman/vocab/fm#",
+  "extends": [
+    {
+      "prefix": "flx",
+      "range": "^1.0.0"
+    }
+  ],
+  "externalPrefixes": [
+    {
+      "prefix": "bfo",
+      "iri": "http://purl.obolibrary.org/obo/",
+      "label": "Basic Formal Ontology"
+    }
+  ],
+  "classes": [
+    {
+      "id": "OperationalRecord",
+      "label": "Operational Record",
+      "tier": "middle",
+      "subClassOf": [
+        "flx:Record"
+      ],
+      "description": "Abstract parent of the eight foreman record types."
+    },
+    {
+      "id": "Operation",
+      "label": "Operation",
+      "tier": "domain",
+      "subClassOf": [
+        "fm:OperationalRecord"
+      ],
+      "description": "Something the factory did: a build, run, dispatch, gate pass or hand-off. A fact, not an opinion."
+    },
+    {
+      "id": "Pitfall",
+      "label": "Pitfall",
+      "tier": "domain",
+      "subClassOf": [
+        "fm:OperationalRecord"
+      ],
+      "description": "A reusable trap: a way things go wrong, with symptom, cause and avoidance rule."
+    },
+    {
+      "id": "Learning",
+      "label": "Learning",
+      "tier": "domain",
+      "subClassOf": [
+        "fm:OperationalRecord"
+      ],
+      "description": "A reusable positive finding or rule that worked."
+    },
+    {
+      "id": "Improvement",
+      "label": "Improvement",
+      "tier": "domain",
+      "subClassOf": [
+        "fm:OperationalRecord"
+      ],
+      "description": "A proposed or applied change to tools, process or docs that reduces cost or risk."
+    },
+    {
+      "id": "Decision",
+      "label": "Decision",
+      "tier": "domain",
+      "subClassOf": [
+        "fm:OperationalRecord"
+      ],
+      "description": "A recorded choice with context and alternatives (ADR-style)."
+    },
+    {
+      "id": "Incident",
+      "label": "Incident",
+      "tier": "domain",
+      "subClassOf": [
+        "fm:OperationalRecord"
+      ],
+      "description": "An unplanned disruption with impact and a resolution."
+    },
+    {
+      "id": "Metric",
+      "label": "Metric",
+      "tier": "domain",
+      "subClassOf": [
+        "fm:OperationalRecord"
+      ],
+      "description": "A measured value at a point in time (name, value, unit)."
+    },
+    {
+      "id": "Review",
+      "label": "Review",
+      "tier": "domain",
+      "subClassOf": [
+        "fm:OperationalRecord"
+      ],
+      "description": "A periodic or ad-hoc review (weekly review, post-mortem, audit) with a verdict."
+    },
+    {
+      "id": "PersonaRole",
+      "label": "Persona Role",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000023"
+      ],
+      "description": "A role played by an agent or human on the factory floor."
+    },
+    {
+      "id": "Machinery",
+      "label": "Machinery",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Machine"
+      ],
+      "description": "A catalog entry for something the factory is built from or produces: repo, tool, service or product."
+    },
+    {
+      "id": "Repo",
+      "label": "Repo",
+      "tier": "domain",
+      "subClassOf": [
+        "fm:Machinery"
+      ],
+      "description": "Machinery that is a source repository."
+    },
+    {
+      "id": "Tool",
+      "label": "Tool",
+      "tier": "domain",
+      "subClassOf": [
+        "fm:Machinery"
+      ],
+      "description": "Machinery that is a CLI, script or library."
+    },
+    {
+      "id": "Service",
+      "label": "Service",
+      "tier": "domain",
+      "subClassOf": [
+        "fm:Machinery"
+      ],
+      "description": "Machinery that runs as a service (HTTP, MCP, dashboard)."
+    },
+    {
+      "id": "Product",
+      "label": "Product",
+      "tier": "domain",
+      "subClassOf": [
+        "fm:Machinery"
+      ],
+      "description": "A game or deliverable produced by the factory."
+    },
+    {
+      "id": "Register",
+      "label": "Register",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "The central, append-only collection of records."
+    }
+  ],
+  "properties": [
+    {
+      "id": "affects",
+      "label": "affects",
+      "domain": "fm:OperationalRecord",
+      "range": "flx:Machine",
+      "description": "The machine (repo, tool, product) a record concerns."
+    },
+    {
+      "id": "supersedes",
+      "label": "supersedes",
+      "domain": "fm:OperationalRecord",
+      "range": "fm:OperationalRecord",
+      "description": "Later record replaces an earlier one in the same chain."
+    },
+    {
+      "id": "causedBy",
+      "label": "caused by",
+      "domain": "fm:OperationalRecord",
+      "range": "fm:OperationalRecord",
+      "description": "Causal link between records (incident caused by pitfall)."
+    },
+    {
+      "id": "fixes",
+      "label": "fixes",
+      "domain": "fm:OperationalRecord",
+      "range": "fm:OperationalRecord",
+      "description": "An improvement or operation that addresses a pitfall or incident."
+    },
+    {
+      "id": "ownedBy",
+      "label": "owned by",
+      "domain": "flx:Machine",
+      "range": "fm:PersonaRole",
+      "description": "The persona accountable for a machine."
+    },
+    {
+      "id": "writes",
+      "label": "writes",
+      "domain": "fm:PersonaRole",
+      "range": "fm:OperationalRecord",
+      "description": "Record types a persona is expected to write."
+    },
+    {
+      "id": "detectedBy",
+      "label": "detected by",
+      "domain": "fm:OperationalRecord",
+      "range": "bfo:BFO_0000031",
+      "description": "How a pitfall or incident was detected (fm:Detection concept)."
+    }
+  ],
+  "schemes": [
+    {
+      "id": "Area",
+      "label": "Area",
+      "description": "Where in the factory a record applies. Two levels; tag the narrowest that is true, the parent is implied.",
+      "concepts": [
+        {
+          "id": "area.build",
+          "label": "Build",
+          "definition": "Compiling, bundling and packaging a game or tool from source (bundlers, cargo, export templates)."
+        },
+        {
+          "id": "area.build.bundling",
+          "label": "Bundling",
+          "definition": "Single-file or module bundling, import maps, dynamic imports.",
+          "broader": [
+            "fm:area.build"
+          ]
+        },
+        {
+          "id": "area.build.packaging",
+          "label": "Packaging",
+          "definition": "Installers, export packs, size trimming, platform packages.",
+          "broader": [
+            "fm:area.build"
+          ]
+        },
+        {
+          "id": "area.assets",
+          "label": "Assets",
+          "definition": "Models, sprites, textures, reference art and the asset library."
+        },
+        {
+          "id": "area.assets.models_3d",
+          "label": "3D models",
+          "definition": "Meshes, rigs, animation clips, GLB/OBJ/STL export and print prep.",
+          "broader": [
+            "fm:area.assets"
+          ]
+        },
+        {
+          "id": "area.assets.sprites",
+          "label": "Sprites",
+          "definition": "Sprite sheets, outlines, palettes, pixel and vector art pipelines.",
+          "broader": [
+            "fm:area.assets"
+          ]
+        },
+        {
+          "id": "area.assets.textures",
+          "label": "Textures and HDRIs",
+          "definition": "PBR sets, HDRIs, texture sources and licences.",
+          "broader": [
+            "fm:area.assets"
+          ]
+        },
+        {
+          "id": "area.audio",
+          "label": "Audio",
+          "definition": "Music, sound effects, speech, loops, loudness and stems."
+        },
+        {
+          "id": "area.audio.music",
+          "label": "Music",
+          "definition": "Composed or generated music beds and stingers.",
+          "broader": [
+            "fm:area.audio"
+          ]
+        },
+        {
+          "id": "area.audio.sfx",
+          "label": "Sound effects",
+          "definition": "Procedural or generated effects.",
+          "broader": [
+            "fm:area.audio"
+          ]
+        },
+        {
+          "id": "area.art",
+          "label": "Art and rendering",
+          "definition": "Look, lighting, shaders, camera, HUD and visual QA."
+        },
+        {
+          "id": "area.art.rendering",
+          "label": "Rendering",
+          "definition": "Renderer, post-processing, lighting, fog, shadows.",
+          "broader": [
+            "fm:area.art"
+          ]
+        },
+        {
+          "id": "area.art.ui",
+          "label": "UI and HUD",
+          "definition": "Menus, HUD, touch controls, responsive layout.",
+          "broader": [
+            "fm:area.art"
+          ]
+        },
+        {
+          "id": "area.design",
+          "label": "Design",
+          "definition": "Game, level and art direction decisions; difficulty and fairness."
+        },
+        {
+          "id": "area.design.level",
+          "label": "Level design",
+          "definition": "Level layout, waves, generation and fairness validation.",
+          "broader": [
+            "fm:area.design"
+          ]
+        },
+        {
+          "id": "area.gameplay",
+          "label": "Gameplay mechanics",
+          "definition": "Game mechanics themselves: what the player and enemies can do and how it plays. Pair with gm:* concepts from the gm vocab pack (for example gm:parry)."
+        },
+        {
+          "id": "area.gameplay.combat",
+          "label": "Combat and offense",
+          "definition": "Attacks, combos, projectiles, damage and hit detection.",
+          "broader": [
+            "fm:area.gameplay"
+          ]
+        },
+        {
+          "id": "area.gameplay.defense",
+          "label": "Defense",
+          "definition": "Block, parry, dodge, armor, counters and guard rules.",
+          "broader": [
+            "fm:area.gameplay"
+          ]
+        },
+        {
+          "id": "area.gameplay.movement",
+          "label": "Movement",
+          "definition": "Walk, run, jump, climb, dash, locomotion and traversal.",
+          "broader": [
+            "fm:area.gameplay"
+          ]
+        },
+        {
+          "id": "area.gameplay.stealth",
+          "label": "Stealth",
+          "definition": "Sight cones, alert meters, cover, takedowns.",
+          "broader": [
+            "fm:area.gameplay"
+          ]
+        },
+        {
+          "id": "area.gameplay.interaction",
+          "label": "Interaction",
+          "definition": "Pickups, crafting, delivery, dialog and item use.",
+          "broader": [
+            "fm:area.gameplay"
+          ]
+        },
+        {
+          "id": "area.gameplay.balance",
+          "label": "Balance",
+          "definition": "Numbers: damage, cooldowns, difficulty curves, bot win rates.",
+          "broader": [
+            "fm:area.gameplay"
+          ]
+        },
+        {
+          "id": "area.gameplay.feel",
+          "label": "Game feel",
+          "definition": "Responsiveness, hitstop, shake, camera, input buffering.",
+          "broader": [
+            "fm:area.gameplay"
+          ]
+        },
+        {
+          "id": "area.testing",
+          "label": "Testing and QA",
+          "definition": "Unit and system tests, smoke tests, bots, regression checks.",
+          "aliases": [
+            "tests"
+          ]
+        },
+        {
+          "id": "area.testing.smoke",
+          "label": "Smoke tests",
+          "definition": "Run-the-shipped-artifact checks.",
+          "broader": [
+            "fm:area.testing"
+          ]
+        },
+        {
+          "id": "area.testing.balance",
+          "label": "Balance and bots",
+          "definition": "Autopilot, botplay gates, difficulty oracles.",
+          "broader": [
+            "fm:area.testing"
+          ]
+        },
+        {
+          "id": "area.tooling",
+          "label": "Tooling",
+          "definition": "CLIs, scripts, capability registry, dashboards: the machinery itself."
+        },
+        {
+          "id": "area.automation",
+          "label": "Automation",
+          "definition": "Replacing a manual step with a script, hook or gate.",
+          "broader": [
+            "fm:area.tooling"
+          ]
+        },
+        {
+          "id": "area.observability",
+          "label": "Observability",
+          "definition": "Logs, events, dashboards and records that make the floor visible.",
+          "broader": [
+            "fm:area.tooling"
+          ]
+        },
+        {
+          "id": "area.agents",
+          "label": "Agents and swarms",
+          "definition": "Orchestration, prompts, contracts, file ownership, model choice."
+        },
+        {
+          "id": "area.agents.orchestration",
+          "label": "Orchestration",
+          "definition": "Swarm planning, concurrency, checkpoints, integration.",
+          "broader": [
+            "fm:area.agents"
+          ]
+        },
+        {
+          "id": "area.agents.model_choice",
+          "label": "Model choice",
+          "definition": "Model tiers per task and their cost/quality trade-offs.",
+          "broader": [
+            "fm:area.agents"
+          ]
+        },
+        {
+          "id": "area.cost",
+          "label": "Cost",
+          "definition": "Token, credit and money spend; budgets and caps."
+        },
+        {
+          "id": "area.docs",
+          "label": "Documentation",
+          "definition": "Docs, lore, guides, checkpoints and handoffs."
+        },
+        {
+          "id": "area.release",
+          "label": "Release",
+          "definition": "Publishing, Pages, platform ports and distribution."
+        },
+        {
+          "id": "area.release.web",
+          "label": "Web release",
+          "definition": "Single-file web builds and Pages hosting.",
+          "broader": [
+            "fm:area.release"
+          ]
+        },
+        {
+          "id": "area.release.platforms",
+          "label": "Platform ports",
+          "definition": "Windows, macOS and Linux packages and smoke tests.",
+          "broader": [
+            "fm:area.release"
+          ]
+        },
+        {
+          "id": "area.process",
+          "label": "Process",
+          "definition": "Ways of working that fit no narrower area (review, handoff, gates)."
+        },
+        {
+          "id": "area.infra",
+          "label": "Infrastructure",
+          "definition": "Disks, build hosts, GPUs, displays, sandboxes and environments."
+        },
+        {
+          "id": "area.security",
+          "label": "Security and licensing",
+          "definition": "Secrets, privacy, licences, brand and provenance of inputs."
+        }
+      ]
+    },
+    {
+      "id": "RootCause",
+      "label": "Root cause",
+      "description": "Why it happened (pitfalls and incidents). Prefer one; at most two.",
+      "closed": true,
+      "concepts": [
+        {
+          "id": "cause.spec_gap",
+          "label": "Specification gap",
+          "definition": "The requirement or contract was missing, vague or self-contradictory."
+        },
+        {
+          "id": "cause.contract_drift",
+          "label": "Contract drift",
+          "definition": "Two parties diverged from a shared name, shape or convention."
+        },
+        {
+          "id": "cause.design_flaw",
+          "label": "Design flaw",
+          "definition": "The chosen approach cannot meet the goal as built."
+        },
+        {
+          "id": "cause.tooling_defect",
+          "label": "Tooling defect",
+          "definition": "A bug or missing feature in a tool or script."
+        },
+        {
+          "id": "cause.env_drift",
+          "label": "Environment drift",
+          "definition": "Differences between machines, versions, displays, sandboxes or disks."
+        },
+        {
+          "id": "cause.api_change",
+          "label": "Upstream API change",
+          "definition": "A dependency or engine changed behaviour or names."
+        },
+        {
+          "id": "cause.external_dependency",
+          "label": "External dependency",
+          "definition": "A third-party service, source or licence blocked or changed."
+        },
+        {
+          "id": "cause.misconfiguration",
+          "label": "Misconfiguration",
+          "definition": "Wrong flag, path, default or setting."
+        },
+        {
+          "id": "cause.test_gap",
+          "label": "Test gap",
+          "definition": "No check existed that would have caught it, or the check agreed with the bug."
+        },
+        {
+          "id": "cause.knowledge_gap",
+          "label": "Knowledge gap",
+          "definition": "The agent or human did not know a fact that was documented or discoverable."
+        },
+        {
+          "id": "cause.process_gap",
+          "label": "Process gap",
+          "definition": "A step, gate or handoff was missing or skipped."
+        },
+        {
+          "id": "cause.human_factor",
+          "label": "Human factor",
+          "definition": "Judgement the machine cannot make (feel, sound, taste) or a manual slip."
+        },
+        {
+          "id": "cause.resource_limit",
+          "label": "Resource limit",
+          "definition": "Usage windows, memory, disk, time or concurrency ceilings."
+        },
+        {
+          "id": "cause.concurrency",
+          "label": "Concurrency and ordering",
+          "definition": "Races, lifecycle ordering, shared mutable output."
+        },
+        {
+          "id": "cause.data_quality",
+          "label": "Data quality",
+          "definition": "Wrong, stale or corrupt input data or assets."
+        }
+      ]
+    },
+    {
+      "id": "PitfallCategory",
+      "label": "Pitfall category",
+      "description": "Coarse facet kept for compatibility with the first bundled fm stub; area and root cause are preferred.",
+      "concepts": [
+        {
+          "id": "pitfall.cost",
+          "label": "Cost",
+          "definition": "Spend or budget trap."
+        },
+        {
+          "id": "pitfall.credentials",
+          "label": "Credentials",
+          "definition": "Missing, expired or leaked credentials."
+        },
+        {
+          "id": "pitfall.tooling",
+          "label": "Tooling",
+          "definition": "Trap in a tool or script."
+        },
+        {
+          "id": "pitfall.quality",
+          "label": "Quality",
+          "definition": "Output quality trap (art, audio, feel)."
+        },
+        {
+          "id": "pitfall.process",
+          "label": "Process",
+          "definition": "Workflow or coordination trap."
+        },
+        {
+          "id": "pitfall.security",
+          "label": "Security",
+          "definition": "Security, privacy or licence trap."
+        },
+        {
+          "id": "pitfall.flaky",
+          "label": "Flaky",
+          "definition": "Non-deterministic or load-sensitive behaviour."
+        },
+        {
+          "id": "pitfall.performance",
+          "label": "Performance",
+          "definition": "Speed, memory or size trap."
+        }
+      ]
+    },
+    {
+      "id": "Stack",
+      "label": "Stack",
+      "description": "Engines, languages and tools involved.",
+      "concepts": [
+        {
+          "id": "stack.godot",
+          "label": "Godot",
+          "definition": "Work involving Godot."
+        },
+        {
+          "id": "stack.bevy",
+          "label": "Bevy (Rust)",
+          "definition": "Work involving Bevy (Rust)."
+        },
+        {
+          "id": "stack.threejs",
+          "label": "three.js",
+          "definition": "Work involving three.js."
+        },
+        {
+          "id": "stack.blender",
+          "label": "Blender",
+          "definition": "Work involving Blender."
+        },
+        {
+          "id": "stack.node",
+          "label": "Node.js",
+          "definition": "Work involving Node.js."
+        },
+        {
+          "id": "stack.python",
+          "label": "Python",
+          "definition": "Work involving Python."
+        },
+        {
+          "id": "stack.rust",
+          "label": "Rust",
+          "definition": "Work involving Rust."
+        },
+        {
+          "id": "stack.web",
+          "label": "Web platform (browser, canvas, HTML)",
+          "definition": "Work involving Web platform (browser, canvas, HTML)."
+        },
+        {
+          "id": "stack.meshy",
+          "label": "Meshy",
+          "definition": "Work involving Meshy."
+        },
+        {
+          "id": "stack.ffmpeg",
+          "label": "FFmpeg",
+          "definition": "Work involving FFmpeg."
+        },
+        {
+          "id": "stack.chrome",
+          "label": "Headless Chrome",
+          "definition": "Work involving Headless Chrome."
+        },
+        {
+          "id": "stack.imagemagick",
+          "label": "ImageMagick",
+          "definition": "Work involving ImageMagick."
+        }
+      ]
+    },
+    {
+      "id": "Detection",
+      "label": "Detection",
+      "description": "How a problem was found. \"user_report\" counts as an escape.",
+      "closed": true,
+      "concepts": [
+        {
+          "id": "detect.unit_test",
+          "label": "Unit or system test",
+          "definition": "Caught by the automated test suite."
+        },
+        {
+          "id": "detect.ci",
+          "label": "CI or verify gate",
+          "definition": "Caught by CI or the verify gate."
+        },
+        {
+          "id": "detect.smoke",
+          "label": "Smoke test",
+          "definition": "Caught by running the shipped artifact."
+        },
+        {
+          "id": "detect.bot",
+          "label": "Bot or autopilot",
+          "definition": "Caught by botplay, balance sweeps or simulations."
+        },
+        {
+          "id": "detect.review",
+          "label": "Review",
+          "definition": "Caught in human or agent code/design review."
+        },
+        {
+          "id": "detect.visual",
+          "label": "Visual check",
+          "definition": "Caught by looking at screenshots, sheets or renders."
+        },
+        {
+          "id": "detect.playtest",
+          "label": "Playtest",
+          "definition": "Caught by a human playing the game."
+        },
+        {
+          "id": "detect.user_report",
+          "label": "User report",
+          "definition": "Reported after release (an escape)."
+        },
+        {
+          "id": "detect.tooling_check",
+          "label": "Tooling check",
+          "definition": "Caught by a linter, validator or audit tool."
+        }
+      ]
+    },
+    {
+      "id": "Outcome",
+      "label": "Outcome",
+      "description": "Result of an Operation.",
+      "closed": true,
+      "concepts": [
+        {
+          "id": "outcome.succeeded",
+          "label": "Succeeded",
+          "definition": "Finished as intended."
+        },
+        {
+          "id": "outcome.failed",
+          "label": "Failed",
+          "definition": "Did not finish or produced unusable output."
+        },
+        {
+          "id": "outcome.partial",
+          "label": "Partial",
+          "definition": "Finished with part of the goal missed."
+        },
+        {
+          "id": "outcome.aborted",
+          "label": "Aborted",
+          "definition": "Stopped by a human, a cap or a gate."
+        },
+        {
+          "id": "outcome.skipped",
+          "label": "Skipped",
+          "definition": "Not run (cached, disabled or out of budget)."
+        }
+      ]
+    },
+    {
+      "id": "Persona",
+      "label": "Persona",
+      "description": "Roles on the factory floor.",
+      "closed": true,
+      "concepts": [
+        {
+          "id": "persona.foreman",
+          "label": "Foreman",
+          "definition": "Runs the floor: dispatches work, watches lines, enforces gates."
+        },
+        {
+          "id": "persona.designer",
+          "label": "Designer",
+          "definition": "Owns game, level and art direction and acceptance."
+        },
+        {
+          "id": "persona.machinist",
+          "label": "Machinist / Toolsmith",
+          "definition": "Maintains the machinery and turns repeated pain into tools."
+        },
+        {
+          "id": "persona.inspector",
+          "label": "Inspector / QA",
+          "definition": "Checks, regressions and pitfalls; verifies fixes."
+        },
+        {
+          "id": "persona.analyst",
+          "label": "Analyst",
+          "definition": "Mines the register for trends and proposes improvements."
+        },
+        {
+          "id": "persona.manager",
+          "label": "Manager",
+          "definition": "Consumes reports and approves decisions."
+        }
+      ]
+    },
+    {
+      "id": "MachineRole",
+      "label": "Machine role",
+      "description": "What a machine does for the factory.",
+      "concepts": [
+        {
+          "id": "role.orchestrator",
+          "label": "Orchestrator",
+          "definition": "Plans and drives work across tools."
+        },
+        {
+          "id": "role.generator",
+          "label": "Generator",
+          "definition": "Produces assets or content."
+        },
+        {
+          "id": "role.builder",
+          "label": "Builder",
+          "definition": "Builds, packages or verifies artifacts."
+        },
+        {
+          "id": "role.tracker",
+          "label": "Tracker",
+          "definition": "Records progress of agents and runs."
+        },
+        {
+          "id": "role.visualizer",
+          "label": "Visualizer",
+          "definition": "Renders factory and ontology views."
+        },
+        {
+          "id": "role.gateway",
+          "label": "Gateway",
+          "definition": "Routes and polices calls between subsystems."
+        },
+        {
+          "id": "role.register",
+          "label": "Register",
+          "definition": "Holds the record of operations and learnings."
+        },
+        {
+          "id": "role.format",
+          "label": "Format and validator",
+          "definition": "Owns a shared data format and its validator."
+        },
+        {
+          "id": "role.pm",
+          "label": "Project management",
+          "definition": "Mirrors work into a project-management system."
+        },
+        {
+          "id": "role.product",
+          "label": "Product",
+          "definition": "A game or deliverable made by the factory."
+        }
+      ]
+    },
+    {
+      "id": "Severity",
+      "label": "Severity (fm view)",
+      "description": "Documents the severity field with fm semantics; values equal flx:Severity.",
+      "closed": true,
+      "concepts": [
+        {
+          "id": "severity.low",
+          "label": "Low",
+          "definition": "Cosmetic or easily worked around; no schedule impact."
+        },
+        {
+          "id": "severity.medium",
+          "label": "Medium",
+          "definition": "Costs hours or degrades quality; workaround exists."
+        },
+        {
+          "id": "severity.high",
+          "label": "High",
+          "definition": "Blocks a line or ships a visible defect; costs a day or real money."
+        },
+        {
+          "id": "severity.critical",
+          "label": "Critical",
+          "definition": "Data loss, leaked secret, unusable release or blown budget."
+        }
+      ]
+    },
+    {
+      "id": "Status",
+      "label": "Record status (fm view)",
+      "description": "Documents the status field and the lifecycle in SPEC/04. Values equal flx:RecordStatus.",
+      "closed": true,
+      "concepts": [
+        {
+          "id": "status.proposed",
+          "label": "Proposed",
+          "definition": "Written down, not yet reviewed by a human."
+        },
+        {
+          "id": "status.accepted",
+          "label": "Accepted",
+          "definition": "Reviewed and confirmed as real or worth doing."
+        },
+        {
+          "id": "status.in_progress",
+          "label": "In progress",
+          "definition": "Being mitigated, implemented or investigated."
+        },
+        {
+          "id": "status.applied",
+          "label": "Applied",
+          "definition": "Mitigation, change or decision is in effect."
+        },
+        {
+          "id": "status.verified",
+          "label": "Verified",
+          "definition": "An independent check confirmed the effect."
+        },
+        {
+          "id": "status.rejected",
+          "label": "Rejected",
+          "definition": "Reviewed and not accepted, or aborted."
+        },
+        {
+          "id": "status.superseded",
+          "label": "Superseded",
+          "definition": "Derived: replaced by a later record in its chain (never written by hand)."
+        }
+      ]
+    }
+  ],
+  "stateMappings": [
+    {
+      "system": "fm.record",
+      "native": "proposed",
+      "canonical": "planned",
+      "note": "Overlay of a record on a station in the visualizer."
+    },
+    {
+      "system": "fm.record",
+      "native": "accepted",
+      "canonical": "queued",
+      "note": "Overlay of a record on a station in the visualizer."
+    },
+    {
+      "system": "fm.record",
+      "native": "in_progress",
+      "canonical": "running",
+      "note": "Overlay of a record on a station in the visualizer."
+    },
+    {
+      "system": "fm.record",
+      "native": "applied",
+      "canonical": "succeeded",
+      "note": "Overlay of a record on a station in the visualizer."
+    },
+    {
+      "system": "fm.record",
+      "native": "verified",
+      "canonical": "succeeded",
+      "note": "Overlay of a record on a station in the visualizer."
+    },
+    {
+      "system": "fm.record",
+      "native": "rejected",
+      "canonical": "cancelled",
+      "note": "Overlay of a record on a station in the visualizer."
+    },
+    {
+      "system": "fm.record",
+      "native": "superseded",
+      "canonical": "none",
+      "note": "Overlay of a record on a station in the visualizer."
+    }
+  ]
+}

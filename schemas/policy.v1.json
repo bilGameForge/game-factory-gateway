@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bsommers.github.io/game-factory-gateway/schemas/policy.v1.json",
+  "title": "gw policy (gw/1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["gw"],
+  "properties": {
+    "gw": { "const": 1 },
+    "defaultMode": { "enum": ["fake", "offline", "real"] },
+    "allowModes": { "type": "array", "items": { "enum": ["fake", "offline", "real"] } },
+    "allowRisks": { "type": "array", "items": { "enum": ["read", "write", "exec", "net"] } },
+    "surfaceRisks": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "http": { "type": "array", "items": { "enum": ["read", "write", "exec", "net"] } },
+        "mcp": { "type": "array", "items": { "enum": ["read", "write", "exec", "net"] } }
+      }
+    },
+    "approval": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "modes": { "type": "array", "items": { "enum": ["fake", "offline", "real"] } },
+        "risks": { "type": "array", "items": { "enum": ["read", "write", "exec", "net"] } },
+        "capabilities": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "roots": { "type": "array", "items": { "type": "string" } },
+    "budgets": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "perCallUsd": { "type": ["number", "null"], "minimum": 0 },
+        "perRunUsd": { "type": ["number", "null"], "minimum": 0 },
+        "perFactoryUsd": { "type": ["number", "null"], "minimum": 0 },
+        "perDayUsd": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "unknownCost": { "enum": ["reserve", "deny"] },
+    "allowServices": { "type": ["array", "null"], "items": { "type": "string" } },
+    "denyServices": { "type": "array", "items": { "type": "string" } },
+    "denyCapabilities": { "type": "array", "items": { "type": "string" } },
+    "allowRemoteHttp": { "type": "boolean" },
+    "maxDepth": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "routes": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+  }
+}

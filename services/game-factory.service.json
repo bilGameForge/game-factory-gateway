@@ -1,0 +1,746 @@
+{
+  "gw": 1,
+  "id": "game-factory",
+  "title": "game-factory: capability registry behind CLI/HTTP/MCP",
+  "description": "Node CLI `factory call <capability> '<json>' --json` returns {ok,data,error,next}; exit 0/1/2/3/4. Command: $GAME_FACTORY_CMD, else a sibling checkout (node), else `factory` on PATH. Static starter capabilities only; `gw sync-capabilities` (roadmap P2) will generate the full list and exact schemas from `factory capabilities --json`.",
+  "version": "0.1.0",
+  "kind": "cli",
+  "prefix": "gf",
+  "dialect": "gf",
+  "priority": 10,
+  "command": {
+    "env": "GAME_FACTORY_CMD",
+    "candidates": [
+      {
+        "label": "sibling",
+        "when": {
+          "exists": "{root}/../game-factory/bin/factory.mjs"
+        },
+        "argv": [
+          "node",
+          "{root}/../game-factory/bin/factory.mjs"
+        ]
+      },
+      {
+        "label": "path",
+        "argv": ["factory"]
+      }
+    ]
+  },
+  "env": {
+    "pass": [],
+    "secrets": ["MESHY_API_KEY"],
+    "secretsModes": ["real"]
+  },
+  "exitCodes": {
+    "exit:1": {
+      "code": "FAILED"
+    },
+    "exit:2": {
+      "code": "BAD_INPUT"
+    },
+    "exit:3": {
+      "code": "NOT_FOUND"
+    },
+    "exit:4": {
+      "code": "CONFLICT"
+    }
+  },
+  "health": {
+    "argv": ["--help"],
+    "expectExit": 0,
+    "timeoutMs": 15000
+  },
+  "defaults": {
+    "timeoutMs": 1800000,
+    "maxOutputBytes": 33554432
+  },
+  "capabilities": [
+    {
+      "name": "capabilities",
+      "summary": "Machine-readable capability catalogue (name, summary, risk, input/output schema).",
+      "risk": "read",
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "argv": ["capabilities", "--json"]
+    },
+    {
+      "name": "guide.route",
+      "summary": "Route a goal to the right skills/capabilities (read-only).",
+      "risk": "read",
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["goal"],
+        "properties": {
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "guide.route",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "swarm.status",
+      "summary": "Read the .tracker/ swarm status for a project.",
+      "risk": "read",
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "swarm.status",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "library.verify",
+      "summary": "Verify installed library assets against assets.lock.json (read-only).",
+      "risk": "read",
+      "idempotent": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "library.verify",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "project.new",
+      "summary": "Scaffold a new game repo (writes files; target dir must not exist).",
+      "risk": "write",
+      "idempotent": false,
+      "inputSchema": {
+        "type": "object",
+        "required": ["dir", "title"],
+        "properties": {
+          "dir": {
+            "type": "string",
+            "minLength": 1,
+            "x-path": "dir"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "web": {
+            "type": "boolean"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "project.new",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "combat3d.validate",
+      "summary": "Validate a combat3d spec (hitbox/hurtbox, block arc, parry window, i-frames, armor, poise, projectiles): schema + semantic checks.",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.offense.melee_strike", "gm:action.offense.ranged_shot", "gm:action.defense.block", "gm:action.defense.parry", "gm:action.defense.dodge_iframes", "gm:action.defense.armor_superarmor", "gm:action.defense.guard_break_resist", "gm:action.offense.combo", "gm:effect.damage", "gm:effect.knockback", "gm:effect.stagger"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "combat3d.validate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "combat3d.simulate",
+      "summary": "Run a scripted duel and return the frame-data table (startup/active/recovery, advantage on block/hit).",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.offense.melee_strike", "gm:action.defense.block", "gm:action.defense.parry", "gm:action.defense.dodge_iframes", "gm:action.offense.combo", "gm:effect.hitstun", "gm:effect.blockstun", "gm:effect.knockback"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "combat3d.simulate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "fighter.validate",
+      "summary": "Validate a 2D/2.5D fighter move set and its frame data.",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.offense.melee_strike", "gm:action.offense.combo", "gm:action.offense.special_move", "gm:action.offense.grab_throw", "gm:action.offense.heavy_attack", "gm:action.defense.block"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "fighter.validate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "fighter.simulate",
+      "summary": "Simulate fighter exchanges: hit, block, blockstun, hitstun, combos.",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.offense.melee_strike", "gm:action.offense.combo", "gm:action.defense.block", "gm:effect.blockstun", "gm:effect.hitstun"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "fighter.simulate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "boss3d.validate",
+      "summary": "Validate a boss definition (phases, attacks, arena).",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.offense.area_attack", "gm:action.offense.special_move", "gm:action.offense.heavy_attack", "gm:action.defense.armor_superarmor"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "boss3d.validate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "boss3d.fairness",
+      "summary": "Check that every boss attack is readable and avoidable (reaction time, margins).",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.defense.evade", "gm:action.defense.dodge_iframes", "gm:action.offense.area_attack"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "boss3d.fairness",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "boss3d.simulate",
+      "summary": "Simulate a boss fight with a scripted player profile.",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.offense.area_attack", "gm:action.offense.special_move", "gm:action.defense.evade"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "boss3d.simulate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "boss3d.balance",
+      "summary": "Monte-Carlo balance run: win rate, time-to-kill, damage taken.",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.offense.area_attack", "gm:action.offense.heavy_attack", "gm:effect.damage"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "boss3d.balance",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "ai3d.validate",
+      "summary": "Validate an NPC AI config (sight cone, hearing, alert meter, states).",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.stealth.detection_alert", "gm:action.stealth.distract"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "ai3d.validate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "ai3d.simulate",
+      "summary": "Simulate NPC perception and alert transitions in a scenario.",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.stealth.detection_alert", "gm:action.stealth.distract", "gm:action.stealth.hide_in_cover"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "ai3d.simulate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "locomotion3d.validate",
+      "summary": "Validate a locomotion config (walk/run/jump/dodge/stun/knockback/cooldown).",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.movement.walk", "gm:action.movement.run", "gm:action.movement.jump", "gm:action.movement.dodge_roll", "gm:effect.stun", "gm:effect.knockback"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "locomotion3d.validate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "locomotion3d.simulate",
+      "summary": "Simulate scripted input through the locomotion model.",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.movement.walk", "gm:action.movement.run", "gm:action.movement.jump", "gm:action.movement.dodge_roll", "gm:effect.stun", "gm:effect.knockback"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "locomotion3d.simulate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "locomotion3d.report",
+      "summary": "Locomotion report: speeds, jump arcs, dodge distance, cooldown table.",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.movement.walk", "gm:action.movement.run", "gm:action.movement.jump", "gm:action.movement.dodge_roll"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "locomotion3d.report",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "dialog.validate",
+      "summary": "Validate a dialog graph (nodes, conditions, facts, clues).",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.interaction.talk", "gm:action.narrative.dialog_choice"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "dialog.validate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "dialog.simulate",
+      "summary": "Walk a dialog graph with chosen options and facts.",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.interaction.talk", "gm:action.narrative.dialog_choice", "gm:action.narrative.reveal_clue"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "dialog.simulate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "mystery.validate",
+      "summary": "Validate a mystery case design (suspects, clues, solution).",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.narrative.reveal_clue", "gm:action.narrative.accuse"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "mystery.validate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "mystery.simulate",
+      "summary": "Simulate solving a mystery case with a given clue order.",
+      "risk": "read",
+      "idempotent": true,
+      "implements": ["gm:action.narrative.reveal_clue", "gm:action.narrative.accuse"],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "mystery.simulate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "mechanics.catalog",
+      "summary": "PROPOSED (not in game-factory yet; see SPEC/08-integration.md): list gm concepts with their implementing primitives.",
+      "risk": "read",
+      "availability": "proposed",
+      "idempotent": true,
+      "implements": [],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "mechanics.catalog",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "mechanics.check",
+      "summary": "PROPOSED: check a flx.game document for gaps (Offense without a Defense counter, untested abilities, primitives used but undeclared).",
+      "risk": "read",
+      "availability": "proposed",
+      "idempotent": true,
+      "implements": [],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "x-path": "dir"
+          },
+          "file": {
+            "type": "string",
+            "x-path": "file"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "mechanics.check",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
+      "name": "call",
+      "summary": "Generic passthrough to any game-factory capability. The gateway cannot know the inner capability's risk, so this is treated as exec and always needs approval. Prefer the named capabilities.",
+      "risk": "exec",
+      "approval": "always",
+      "idempotent": false,
+      "inputSchema": {
+        "type": "object",
+        "required": ["capability", "input"],
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+          },
+          "input": {
+            "type": "object"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        {
+          "pos": "capability"
+        },
+        {
+          "json": "input"
+        },
+        "--json"
+      ]
+    }
+  ]
+}

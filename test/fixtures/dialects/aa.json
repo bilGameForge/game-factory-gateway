@@ -1,0 +1,12 @@
+[
+  { "name": "success is a bare result", "raw": { "exitCode": 0, "stdout": "{\"output_path\":\"a.wav\",\"duration_seconds\":30.0}" }, "expect": { "ok": true, "exit": 0, "data": { "output_path": "a.wav", "duration_seconds": 30 } } },
+  { "name": "VALIDATION_ERROR on stderr", "raw": { "exitCode": 2, "stdout": "", "stderr": "{\"error\": {\"code\": \"VALIDATION_ERROR\", \"message\": \"bad name\", \"details\": {\"field\": \"name\"}}}\n" }, "expect": { "ok": false, "exit": 2, "code": "BAD_INPUT", "nativeCode": "VALIDATION_ERROR", "nativeExit": 2 } },
+  { "name": "PATH_BOUNDARY_ERROR exit 3 is NOT canonical NOT_FOUND", "raw": { "exitCode": 3, "stdout": "", "stderr": "{\"error\": {\"code\": \"PATH_BOUNDARY_ERROR\", \"message\": \"escapes root\", \"details\": {}}}\n" }, "expect": { "ok": false, "exit": 2, "code": "PATH_DENIED", "nativeExit": 3 } },
+  { "name": "BACKEND_UNAVAILABLE exit 4 is NOT canonical CONFLICT", "raw": { "exitCode": 4, "stdout": "", "stderr": "{\"error\": {\"code\": \"BACKEND_UNAVAILABLE\", \"message\": \"no key\", \"details\": {}}}\n" }, "expect": { "ok": false, "exit": 1, "code": "BACKEND_UNAVAILABLE", "retryable": false } },
+  { "name": "BACKEND_TIMEOUT is retryable", "raw": { "exitCode": 5, "stdout": "", "stderr": "{\"error\": {\"code\": \"BACKEND_TIMEOUT\", \"message\": \"deadline\", \"details\": {}}}\n" }, "expect": { "ok": false, "exit": 1, "code": "TIMEOUT", "retryable": true } },
+  { "name": "plain-text error line", "raw": { "exitCode": 7, "stdout": "", "stderr": "STEM_SYNC_ERROR: frame count mismatch\n" }, "expect": { "ok": false, "exit": 1, "code": "STEM_SYNC_ERROR", "nativeCode": "STEM_SYNC_ERROR" } },
+  { "name": "exit 10 with no parsable error", "raw": { "exitCode": 10, "stdout": "", "stderr": "no audio device\n" }, "expect": { "ok": false, "exit": 1, "code": "PLAYBACK_UNAVAILABLE" } },
+  { "name": "exit 1 with junk stderr", "raw": { "exitCode": 1, "stdout": "", "stderr": "Traceback...\n" }, "expect": { "ok": false, "exit": 1, "code": "FAILED" } },
+  { "name": "exit 0 with empty stdout", "raw": { "exitCode": 0, "stdout": "" }, "expect": { "ok": false, "exit": 1, "code": "NO_ENVELOPE" } },
+  { "name": "secret in error details is redacted", "raw": { "exitCode": 6, "stdout": "", "stderr": "{\"error\": {\"code\": \"BACKEND_RESPONSE_ERROR\", \"message\": \"bad\", \"details\": {\"url\": \"https://x?key=AIzaSyA1234567890abcdefghijklmnop\"}}}\n" }, "expect": { "ok": false, "exit": 1, "code": "PROVIDER_ERROR", "noSubstring": "AIzaSyA1234567890" } }
+]

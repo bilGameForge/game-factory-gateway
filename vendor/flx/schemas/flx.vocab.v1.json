@@ -1,0 +1,326 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bsommers.github.io/game-factory-lines/schemas/flx.vocab.v1.json",
+  "title": "FLX vocabulary pack (flx/1)",
+  "description": "An ontology + taxonomy pack. Owns exactly one prefix; may only add terms in its own prefix. Term ids inside a pack are local names (no colon).",
+  "type": "object",
+  "required": [
+    "flx",
+    "kind",
+    "id",
+    "version",
+    "prefix",
+    "iri"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x_[a-z0-9_]{1,64}$": {}
+  },
+  "properties": {
+    "flx": {
+      "const": 1
+    },
+    "kind": {
+      "const": "flx.vocab"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "version": {
+      "$ref": "#/$defs/semver"
+    },
+    "prefix": {
+      "$ref": "#/$defs/prefix"
+    },
+    "iri": {
+      "type": "string",
+      "pattern": "^https?://\\S+[#/]$"
+    },
+    "extends": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "prefix",
+          "range"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "prefix": {
+            "$ref": "#/$defs/prefix"
+          },
+          "range": {
+            "type": "string",
+            "pattern": "^(\\*|[\\^~>=]*\\d+\\.\\d+\\.\\d+)$"
+          }
+        }
+      }
+    },
+    "externalPrefixes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "prefix",
+          "iri"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "prefix": {
+            "$ref": "#/$defs/prefix"
+          },
+          "iri": {
+            "type": "string",
+            "pattern": "^(https?|urn):\\S+$"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "tier"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/localName"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "tier": {
+            "enum": [
+              "bfo",
+              "middle",
+              "domain",
+              "instance"
+            ]
+          },
+          "subClassOf": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/curie"
+            }
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "mappings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "rel",
+                "term"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "rel": {
+                  "enum": [
+                    "exactMatch",
+                    "closeMatch",
+                    "broadMatch",
+                    "narrowMatch",
+                    "relatedMatch"
+                  ]
+                },
+                "term": {
+                  "$ref": "#/$defs/curie"
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "properties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "domain",
+          "range"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/localName"
+          },
+          "label": {
+            "type": "string"
+          },
+          "domain": {
+            "$ref": "#/$defs/curie"
+          },
+          "range": {
+            "$ref": "#/$defs/curie"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "schemes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "concepts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/localName"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "concepts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/localName"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "broader": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/curie"
+                  }
+                },
+                "definition": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "aliases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "implementedBy": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/primitiveRef"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stateMappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "system",
+          "native",
+          "canonical"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "system": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "native": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "canonical": {
+            "enum": [
+              "planned",
+              "queued",
+              "blocked",
+              "running",
+              "succeeded",
+              "cached",
+              "skipped",
+              "failed",
+              "cancelled",
+              "none"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "@context": {}
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+    },
+    "prefix": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{1,15}$"
+    },
+    "localName": {
+      "type": "string",
+      "pattern": "^([a-z][a-z0-9]{1,15}:)?[A-Za-z][A-Za-z0-9_.-]{0,127}$"
+    },
+    "curie": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{1,15}:[A-Za-z][A-Za-z0-9_.-]{0,127}$"
+    },
+    "primitiveRef": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{1,15}:[A-Za-z][A-Za-z0-9_.-]{0,127}(#[A-Za-z0-9_.-]{1,128})?$"
+    }
+  }
+}

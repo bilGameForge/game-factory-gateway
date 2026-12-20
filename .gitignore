@@ -1,0 +1,7 @@
+node_modules/
+.gw/
+.flx/events/
+.flx/records/
+*.log
+coverage/
+.DS_Store

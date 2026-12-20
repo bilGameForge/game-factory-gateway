@@ -1,0 +1,178 @@
+{
+  "flx": 1,
+  "kind": "flx.vocab",
+  "id": "audio-build",
+  "title": "audio-build vocabulary",
+  "description": "Terms for audio-build-subsys: TOML manifest assets, asset kinds, plan actions, build report statuses and exit codes.",
+  "version": "1.0.0",
+  "prefix": "ab",
+  "iri": "https://bsommers.github.io/game-factory-lines/vocab/ab#",
+  "extends": [
+    {
+      "prefix": "flx",
+      "range": "^1.0.0"
+    }
+  ],
+  "classes": [
+    {
+      "id": "Asset",
+      "label": "Audio asset",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Artifact"
+      ],
+      "description": "A manifest [[asset]] and its built files."
+    },
+    {
+      "id": "Provider",
+      "label": "Audio provider",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Machine"
+      ],
+      "description": "A music/SFX/speech generation provider."
+    }
+  ],
+  "properties": [],
+  "schemes": [
+    {
+      "id": "AssetKind",
+      "label": "Audio asset kind",
+      "concepts": [
+        {
+          "id": "kind.song",
+          "label": "song",
+          "broader": [
+            "flx:artifact.audio.music"
+          ]
+        },
+        {
+          "id": "kind.music",
+          "label": "music",
+          "broader": [
+            "flx:artifact.audio.music"
+          ]
+        },
+        {
+          "id": "kind.stinger",
+          "label": "stinger",
+          "broader": [
+            "flx:artifact.audio.music"
+          ]
+        },
+        {
+          "id": "kind.sfx",
+          "label": "sfx",
+          "broader": [
+            "flx:artifact.audio.sfx"
+          ]
+        },
+        {
+          "id": "kind.ambience",
+          "label": "ambience",
+          "broader": [
+            "flx:artifact.audio.sfx"
+          ]
+        },
+        {
+          "id": "kind.speech",
+          "label": "speech",
+          "broader": [
+            "flx:artifact.audio.speech"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "StationType",
+      "label": "audio-build station types",
+      "concepts": [
+        {
+          "id": "build_asset",
+          "label": "Build audio asset",
+          "broader": [
+            "flx:station.generate"
+          ],
+          "definition": "One manifest asset built by audio-build."
+        }
+      ]
+    }
+  ],
+  "stateMappings": [
+    {
+      "system": "audio-build",
+      "native": "build",
+      "canonical": "queued"
+    },
+    {
+      "system": "audio-build",
+      "native": "skip",
+      "canonical": "cached"
+    },
+    {
+      "system": "audio-build",
+      "native": "blocked",
+      "canonical": "blocked"
+    },
+    {
+      "system": "audio-build",
+      "native": "built",
+      "canonical": "succeeded"
+    },
+    {
+      "system": "audio-build",
+      "native": "skipped",
+      "canonical": "cached"
+    },
+    {
+      "system": "audio-build",
+      "native": "failed",
+      "canonical": "failed"
+    },
+    {
+      "system": "audio-build.exit",
+      "native": "0",
+      "canonical": "succeeded"
+    },
+    {
+      "system": "audio-build.exit",
+      "native": "1",
+      "canonical": "failed"
+    },
+    {
+      "system": "audio-build.exit",
+      "native": "2",
+      "canonical": "failed"
+    },
+    {
+      "system": "audio-build.exit",
+      "native": "3",
+      "canonical": "blocked"
+    },
+    {
+      "system": "audio-build.exit",
+      "native": "4",
+      "canonical": "failed"
+    },
+    {
+      "system": "audio-build.exit",
+      "native": "5",
+      "canonical": "failed"
+    },
+    {
+      "system": "audio-build.exit",
+      "native": "6",
+      "canonical": "failed"
+    },
+    {
+      "system": "audio-build.exit",
+      "native": "7",
+      "canonical": "skipped"
+    },
+    {
+      "system": "audio-build.exit",
+      "native": "130",
+      "canonical": "cancelled"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "gw": 1,
+  "id": "fake",
+  "title": "test double speaking the gp envelope",
+  "version": "0.0.1",
+  "kind": "cli",
+  "prefix": "gp",
+  "dialect": "gp",
+  "command": {
+    "env": "FAKE_SERVICE_CMD",
+    "candidates": [{ "argv": ["node", "{root}/test/fixtures/fake-service.mjs"] }]
+  },
+  "defaults": { "maxOutputBytes": 1048576 },
+  "env": { "pass": ["FAKE_VISIBLE"], "secrets": ["FAKE_SECRET"], "secretsModes": ["real"] },
+  "health": { "argv": ["echo"], "expectExit": 0, "timeoutMs": 5000 },
+  "capabilities": [
+    {
+      "name": "echo", "summary": "echo argv", "risk": "read", "idempotent": true,
+      "inputSchema": { "type": "object", "properties": { "text": { "type": "string" }, "n": { "type": "integer" }, "files": { "type": "array", "items": { "type": "string" } }, "dry": { "type": "boolean" } } },
+      "argv": ["echo", { "flag": "--text", "from": "text" }, { "flag": "--n", "from": "n" }, { "flag": "--file", "from": "files", "repeat": true }, { "switch": "--dry", "from": "dry" }]
+    },
+    {
+      "name": "echo-pos", "summary": "positional + join=", "risk": "read",
+      "inputSchema": { "type": "object", "required": ["text"], "properties": { "text": { "type": "string" }, "title": { "type": "string" } } },
+      "argv": ["echo", { "flag": "--title", "from": "title", "join": "=" }, { "pos": "text" }]
+    },
+    {
+      "name": "echo-mode", "summary": "mode-aware", "risk": "read", "modes": ["fake", "real"], "approval": "never",
+      "inputSchema": { "type": "object", "properties": {} },
+      "argv": ["echo", { "modeMap": { "fake": ["--fake"], "real": ["--real"] } }]
+    },
+    {
+      "name": "paths", "summary": "path-confined input", "risk": "write",
+      "inputSchema": { "type": "object", "required": ["out"], "properties": { "out": { "type": "string", "x-path": "file" }, "more": { "type": "array", "items": { "type": "string", "x-path": "dir" } } } },
+      "argv": ["echo", { "pos": "out", "allowDash": true }]
+    },
+    {
+      "name": "estimate", "summary": "free estimator", "risk": "read", "approval": "never", "modes": ["fake", "real"],
+      "inputSchema": { "type": "object", "properties": { "usd": { "type": "string" } } },
+      "argv": ["estimate", { "pos": "usd", "optional": true }]
+    },
+    {
+      "name": "spend", "summary": "billable run", "risk": "exec", "riskByMode": { "real": "net" }, "approval": "real", "modes": ["fake", "real"],
+      "cost": { "model": "estimated", "estimator": { "capability": "estimate", "input": { "usd": "est" }, "usdPath": "data.estimated_cost_usd" }, "reportedUsdPath": "data.spent_usd", "nativeCapInput": "maxCost", "billableModes": ["real"] },
+      "inputSchema": { "type": "object", "properties": { "est": { "type": "string" }, "maxCost": { "type": "number", "minimum": 0 } } },
+      "argv": ["spend", { "flag": "--max-cost", "from": "maxCost" }]
+    },
+    {
+      "name": "notfound", "summary": "native NOT_FOUND exit 3", "risk": "read",
+      "inputSchema": { "type": "object", "properties": {} }, "argv": ["notfound"]
+    },
+    {
+      "name": "garbage", "summary": "exit 0 without envelope", "risk": "read",
+      "inputSchema": { "type": "object", "properties": {} }, "argv": ["garbage"]
+    },
+    {
+      "name": "sleep", "summary": "slow", "risk": "read", "timeoutMs": 300,
+      "inputSchema": { "type": "object", "properties": { "ms": { "type": "string" } } }, "argv": ["sleep", { "pos": "ms", "optional": true }]
+    },
+    {
+      "name": "env", "summary": "show child env", "risk": "read", "modes": ["fake", "real"], "approval": "never",
+      "inputSchema": { "type": "object", "properties": {} }, "argv": ["env"]
+    },
+    {
+      "name": "leak", "summary": "prints secrets", "risk": "read",
+      "inputSchema": { "type": "object", "properties": {} }, "argv": ["leak"]
+    },
+    {
+      "name": "big", "summary": "oversized output", "risk": "read",
+      "inputSchema": { "type": "object", "properties": {} }, "argv": ["big"]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bsommers.github.io/game-factory-lines/schemas/flx.event.v1.json",
+  "title": "FLX event (flx/1) - one JSONL line",
+  "description": "Execution event appended to .flx/events/<writer>.jsonl. Append-only; one writer per file. Unknown top-level properties must start with x_.",
+  "type": "object",
+  "required": ["flx", "kind", "id", "t", "factory", "actor", "type"],
+  "additionalProperties": false,
+  "patternProperties": { "^x_[a-z0-9_]{1,64}$": {} },
+  "properties": {
+    "flx": { "const": 1 },
+    "kind": { "const": "flx.event" },
+    "id": { "$ref": "#/$defs/ulid" },
+    "t": { "$ref": "#/$defs/time" },
+    "factory": { "$ref": "#/$defs/entityId" },
+    "run": { "$ref": "#/$defs/entityId" },
+    "line": { "$ref": "#/$defs/entityId" },
+    "station": { "$ref": "#/$defs/entityId" },
+    "actor": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["agent", "human", "ide", "ci", "service"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "model": { "type": "string", "maxLength": 128 },
+        "persona": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "type": { "$ref": "#/$defs/curie" },
+    "state": { "enum": ["planned", "queued", "blocked", "running", "succeeded", "cached", "skipped", "failed", "cancelled"] },
+    "pct": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "msg": { "type": "string", "maxLength": 4000 },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "usd": { "type": "number", "minimum": 0 },
+        "tokens": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "in": { "type": "integer", "minimum": 0 },
+            "out": { "type": "integer", "minimum": 0 },
+            "cacheRead": { "type": "integer", "minimum": 0 },
+            "cacheWrite": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "credits": { "type": "number", "minimum": 0 }
+      }
+    },
+    "refs": { "type": "array", "maxItems": 64, "items": { "type": "string", "minLength": 1, "maxLength": 512 } },
+    "data": { "type": "object" },
+    "@context": {}
+  },
+  "$defs": {
+    "ulid": { "type": "string", "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$" },
+    "time": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" },
+    "entityId": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,127}$" },
+    "curie": { "type": "string", "pattern": "^[a-z][a-z0-9]{1,15}:[A-Za-z][A-Za-z0-9_.-]{0,127}$" }
+  }
+}
