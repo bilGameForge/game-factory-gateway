@@ -7,7 +7,7 @@ def diagram() -> Diagram:
         gw = d.add(Shape("gw", "gateway hub", icon="api_gateway", width=200, height=80, route="route / policy / normalise")).at(380, 230)
         cli = d.add(Shape("cli", "gw CLI", icon="terminal")).at(415, 40)
         reg = d.add(Shape("reg", "registry", icon="database", desc="service descriptors")).at(40, 245)
-        ev = d.add(Shape("ev", "FLX events", icon="message", file="gateway.jsonl")).at(760, 245)
+        ev = d.add(Shape("ev", "FLX events", icon="message", file="gateway.jsonl")).at(760, 40)
         gf = d.add(Shape("gf", "game-factory [gf]", icon="server", caps="25 capabilities", width=170)).at(60, 440)
         gp = d.add(Shape("gp", "game-pipeline [gp]", icon="workflow", caps="5 capabilities", width=170)).at(300, 440)
         ab = d.add(Shape("ab", "audio-build [ab]", icon="server", caps="7 capabilities", width=170)).at(540, 440)
