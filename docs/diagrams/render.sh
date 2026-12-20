@@ -2,6 +2,7 @@
 # Render the diagrams-as-code figures. Usage: render.sh [dir|script] [--lint]
 # Locates the library through $DIAGRAMS_AS_CODE (a checkout) or an installed diagrams_as_code package.
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 target="$here"; lint=0
 for a in "$@"; do case "$a" in --lint) lint=1 ;; *) target="$a" ;; esac; done
