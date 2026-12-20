@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/logo.svg" alt="game-factory-gateway: mesh router hub with six spokes" width="900"></p>
+
 # game-factory-gateway
 
 The **pipeline manager** for the game factory: an API gateway (and a very small, local service mesh) in front of
@@ -19,13 +21,15 @@ $ gw plan .flx/factory.json     # order, waves, policy verdicts, estimated cost;
 
 Zero runtime dependencies, Node >= 20 (ESM).
 
+![Mesh view: the gateway hub in front of four services](docs/diagrams/system/02_mesh_view.svg)
+
 ## Status
 
 **P0 is built:** descriptor registry, dialect adapters (`gf`, `gp`, `ab`, `aa`, `bare`), policy engine, single calls,
 health checks, `gw plan`, FLX event emission, routing by gameplay concept. **Specified, not built:** `gw run`
 (orchestration), `gw serve` (local HTTP + OpenAPI), `gw mcp`. See [SPEC/11-roadmap.md](SPEC/11-roadmap.md).
 
-## Install and run
+## Getting Started
 
 ```sh
 git clone https://github.com/bsommers/game-factory-gateway && cd game-factory-gateway
@@ -70,14 +74,29 @@ vendor/flx/             pinned copy of game-factory-lines' FLX schemas, vocab an
 SPEC/                   the specification, start at SPEC/README.md
 test/                   node --test suites, fake service, dialect fixtures
 scripts/                check.mjs (static checks), sync-flx.mjs
-docs/                   short operator notes
+docs/                   user and system documentation, diagrams (as code), brand assets
+tools/brand/            brand kit generator (node tools/brand/gen.mjs)
 ```
+
+Step by step, with expected output: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 ## Documentation
 
-Start with [SPEC/README.md](SPEC/README.md): vision, architecture, the descriptor format, the dialect mapping
-tables, routing and policy, orchestration, observability, interfaces, per-repository integration proposals,
-threat model, test plan, roadmap, decisions and risks.
+| Read | For |
+|---|---|
+| [docs/README.md](docs/README.md) | index and reading order |
+| [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) | prerequisites, install, verify, first run |
+| [docs/purpose.md](docs/purpose.md) | problem, tenets, non-goals, trust boundaries |
+| [docs/architecture.md](docs/architecture.md) | layers, components, data formats, decisions, all system diagrams |
+| [docs/running.md](docs/running.md) | every command and flag, env vars, config files, exit codes, envelope |
+| [docs/how-to.md](docs/how-to.md) | copy-pasteable recipes with real output |
+| [docs/usermanual/](docs/usermanual/README.md) | seven-chapter user manual |
+| [docs/diagrams/](docs/diagrams/README.md) | gallery of every figure (diagrams as code) |
+| [SPEC/README.md](SPEC/README.md) | the full specification |
+
+Part of the game-factory family: handbook [game-factory-handbook](https://github.com/bsommers/game-factory-handbook),
+siblings [game-factory](https://github.com/bsommers/game-factory), [game-factory-lines](https://github.com/bsommers/game-factory-lines),
+[game-factory-foreman](https://github.com/bsommers/game-factory-foreman).
 
 ## License
 

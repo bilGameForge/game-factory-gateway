@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Docs
+- User and system documentation suite under `docs/`: getting started, purpose, architecture, CLI reference, how-to recipes,
+  a seven-chapter user manual, and a diagram gallery. `gw run`, `gw serve` and `gw mcp` are documented as planned.
+- Diagrams as code (`docs/diagrams/`, `render.sh`): system context, mesh view, components, request lifecycle sequence,
+  policy pipeline, dialect normalisation, plan waves, mechanics routing.
+- Brand kit (`tools/brand/gen.mjs`, `docs/assets/`, `assets/`): sky-blue mesh-router emblem, hero, icon, social card, subsystem icons.
+- Example factory graph `docs/examples/pawfall.factory.json`.
+
 ## [0.1.0] - 2026-12-20
 
 First release: **P0**, the registry, dialects, policy and single calls.

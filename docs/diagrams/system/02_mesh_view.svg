@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 587" width="1485" height="880.5">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#00E5A3"/>
+    </marker>
+    <marker id="arrow-tail" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 10 1 L 0 5 L 10 9 z" fill="#00E5A3"/>
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#181B20"/>
+  <path d="M 475 100 L 475 165 L 480 165 L 480 230" fill="none" stroke="#00E5A3" stroke-width="2" marker-end="url(#arrow)" />
+  <path d="M 160 275 L 270 275 L 270 256.67 L 380 256.67" fill="none" stroke="#00E5A3" stroke-width="2" marker-end="url(#arrow)" />
+  <path d="M 580 270 L 670 270 L 670 275 L 760 275" fill="none" stroke="#00E5A3" stroke-width="2" marker-end="url(#arrow)" />
+  <path d="M 380 283.33 L 245 283.33 L 245 470 L 230 470" fill="none" stroke="#00E5A3" stroke-width="2" marker-end="url(#arrow)" />
+  <path d="M 480 310 L 480 375 L 385 375 L 385 440" fill="none" stroke="#00E5A3" stroke-width="2" marker-end="url(#arrow)" />
+  <path d="M 480 310 L 480 375 L 625 375 L 625 440" fill="none" stroke="#00E5A3" stroke-width="2" marker-end="url(#arrow)" />
+  <path d="M 580 270 L 745 270 L 745 470 L 780 470" fill="none" stroke="#00E5A3" stroke-width="2" marker-end="url(#arrow)" />
+  <g class="badge">
+  <rect x="420.31" y="156" width="114.38" height="18" rx="9" fill="#2B313B" />
+  <text x="477.5" y="168.44" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="600" text-anchor="middle">call / plan / mechanics</text>
+</g>
+  <g class="badge">
+  <rect x="240.6" y="256.83" width="58.8" height="18" rx="9" fill="#2B313B" />
+  <text x="270" y="269.27" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="600" text-anchor="middle">describes</text>
+</g>
+  <g class="badge">
+  <rect x="638.21" y="274" width="51.58" height="18" rx="9" fill="#2B313B" />
+  <text x="664" y="286.44" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="600" text-anchor="middle">gw:job.*</text>
+</g>
+  <g class="badge">
+  <rect x="227.27" y="367.67" width="35.45" height="18" rx="9" fill="#2B313B" />
+  <text x="245" y="380.11" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="600" text-anchor="middle">argv</text>
+</g>
+  <g class="badge">
+  <rect x="414.77" y="366" width="35.45" height="18" rx="9" fill="#2B313B" />
+  <text x="432.5" y="378.44" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="600" text-anchor="middle">argv</text>
+</g>
+  <g class="badge">
+  <rect x="534.77" y="366" width="35.45" height="18" rx="9" fill="#2B313B" />
+  <text x="552.5" y="378.44" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="600" text-anchor="middle">argv</text>
+</g>
+  <g class="badge">
+  <rect x="727.27" y="361" width="35.45" height="18" rx="9" fill="#2B313B" />
+  <text x="745" y="373.44" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="600" text-anchor="middle">argv</text>
+</g>
+  <g id="gw">
+    <rect x="380" y="230" width="200" height="80" rx="6" fill="#2B313B" stroke="#00E5A3" stroke-width="2" />
+    <g class="icon icon-api_gateway" transform="translate(468, 249.2) scale(1)">
+  <rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <path d="M 8 12 H 16 M 13 9 L 16 12 L 13 15" fill="none" stroke="#00E5A3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+    <text x="480" y="287.47" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="500" text-anchor="middle">gateway hub</text>
+  </g>
+  <g id="cli">
+    <rect x="415" y="40" width="120" height="60" rx="6" fill="#2B313B" stroke="#00E5A3" stroke-width="2" />
+    <g class="icon icon-terminal" transform="translate(463.6, 49.8) scale(0.95)">
+  <rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <polyline points="7,9 10,12 7,15" fill="none" stroke="#00E5A3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="12" y1="15" x2="17" y2="15" stroke="#00E5A3" stroke-width="2" stroke-linecap="round"/>
+</g>
+    <text x="475" y="86.87" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="500" text-anchor="middle">gw CLI</text>
+  </g>
+  <g id="reg">
+    <rect x="40" y="245" width="120" height="60" rx="6" fill="#2B313B" stroke="#00E5A3" stroke-width="2" />
+    <g class="icon icon-database" transform="translate(88.6, 254.8) scale(0.95)">
+  <ellipse cx="12" cy="6" rx="8" ry="3" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <path d="M 4 12 C 4 15 20 15 20 12" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <path d="M 4 18 C 4 21 20 21 20 18" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <line x1="4" y1="6" x2="4" y2="18" stroke="#00E5A3" stroke-width="2"/>
+  <line x1="20" y1="6" x2="20" y2="18" stroke="#00E5A3" stroke-width="2"/>
+</g>
+    <text x="100" y="291.87" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="500" text-anchor="middle">registry</text>
+  </g>
+  <g id="ev">
+    <rect x="760" y="245" width="120" height="60" rx="6" fill="#2B313B" stroke="#00E5A3" stroke-width="2" />
+    <g class="icon icon-message" transform="translate(808.6, 254.8) scale(0.95)">
+  <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <polyline points="4,6 12,13 20,6" fill="none" stroke="#00E5A3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+    <text x="820" y="291.87" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="500" text-anchor="middle">FLX events</text>
+  </g>
+  <g id="gf">
+    <rect x="60" y="440" width="170" height="60" rx="6" fill="#2B313B" stroke="#00E5A3" stroke-width="2" />
+    <g class="icon icon-server" transform="translate(133.6, 449.8) scale(0.95)">
+  <rect x="3" y="4" width="18" height="6" rx="2" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <rect x="3" y="14" width="18" height="6" rx="2" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <circle cx="6" cy="7" r="1" fill="#00E5A3"/>
+  <circle cx="9" cy="7" r="1" fill="#00E5A3"/>
+  <circle cx="6" cy="17" r="1" fill="#00E5A3"/>
+  <circle cx="9" cy="17" r="1" fill="#00E5A3"/>
+</g>
+    <text x="145" y="486.87" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="500" text-anchor="middle">game-factory [gf]</text>
+  </g>
+  <g id="gp">
+    <rect x="300" y="440" width="170" height="60" rx="6" fill="#2B313B" stroke="#00E5A3" stroke-width="2" />
+    <g class="icon icon-workflow" transform="translate(373.6, 449.8) scale(0.95)">
+  <rect x="3" y="3" width="6" height="6" rx="1" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <rect x="15" y="3" width="6" height="6" rx="1" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <rect x="9" y="15" width="6" height="6" rx="1" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <path d="M 6 9 V 12 H 12 V 15 M 18 9 V 12 H 12" fill="none" stroke="#00E5A3" stroke-width="2"/>
+</g>
+    <text x="385" y="486.87" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="500" text-anchor="middle">game-pipeline [gp]</text>
+  </g>
+  <g id="ab">
+    <rect x="540" y="440" width="170" height="60" rx="6" fill="#2B313B" stroke="#00E5A3" stroke-width="2" />
+    <g class="icon icon-server" transform="translate(613.6, 449.8) scale(0.95)">
+  <rect x="3" y="4" width="18" height="6" rx="2" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <rect x="3" y="14" width="18" height="6" rx="2" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <circle cx="6" cy="7" r="1" fill="#00E5A3"/>
+  <circle cx="9" cy="7" r="1" fill="#00E5A3"/>
+  <circle cx="6" cy="17" r="1" fill="#00E5A3"/>
+  <circle cx="9" cy="17" r="1" fill="#00E5A3"/>
+</g>
+    <text x="625" y="486.87" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="500" text-anchor="middle">audio-build [ab]</text>
+  </g>
+  <g id="aa">
+    <rect x="780" y="440" width="170" height="60" rx="6" fill="#2B313B" stroke="#00E5A3" stroke-width="2" />
+    <g class="icon icon-server" transform="translate(853.6, 449.8) scale(0.95)">
+  <rect x="3" y="4" width="18" height="6" rx="2" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <rect x="3" y="14" width="18" height="6" rx="2" fill="none" stroke="#00E5A3" stroke-width="2"/>
+  <circle cx="6" cy="7" r="1" fill="#00E5A3"/>
+  <circle cx="9" cy="7" r="1" fill="#00E5A3"/>
+  <circle cx="6" cy="17" r="1" fill="#00E5A3"/>
+  <circle cx="9" cy="17" r="1" fill="#00E5A3"/>
+</g>
+    <text x="865" y="486.87" fill="#F0F3F6" font-family="Inter, 'DejaVu Sans', 'Liberation Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="500" text-anchor="middle">ai-audio [aa]</text>
+  </g>
+  <g id="caption_1">
+    <text x="39.35" y="542.53" xml:space="preserve" fill="#F0F3F6" font-family="'STIX Two Text', 'Times New Roman', Times, 'Liberation Serif', serif" font-size="15" font-weight="700" textLength="63.34" lengthAdjust="spacingAndGlyphs">Figure 2:</text>
+    <text x="102.69" y="542.53" xml:space="preserve" fill="#F0F3F6" font-family="'STIX Two Text', 'Times New Roman', Times, 'Liberation Serif', serif" font-size="15" textLength="847.97" lengthAdjust="spacingAndGlyphs"> mesh view; each spoke speaks its own dialect, the hub returns one envelope. HTTP and MCP front doors are planned, not built</text>
+  </g>
+</svg>

@@ -59,7 +59,7 @@ for (const f of docs) {
 }
 
 // 4. privacy: published = SPEC, services, schemas, src, bin, README/AGENTS/CHANGELOG/docs
-const PRIVATE = [/\/home\/[a-z]/i, /\/Users\/[A-Za-z]/];
+const PRIVATE = [/\/home\/[a-z]/i, /\/Users\/[A-Za-z]/, /\/data[n]apps/];
 const published = all.filter((p) => /^(SPEC|services|schemas|src|bin|docs|scripts)\//.test(rel(p)) || ['README.md', 'AGENTS.md', 'CHANGELOG.md'].includes(rel(p)))
   .filter((p) => rel(p) !== 'scripts/check.mjs');
 for (const f of published) {

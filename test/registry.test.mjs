@@ -92,7 +92,7 @@ test('GW-REG-010 descriptor exitCodes agree with the dialect tables (drift guard
 test('GW-REG-011 published descriptors contain no absolute or private paths', () => {
   for (const f of readdirSync(join(GW_ROOT, 'services'))) {
     const t = readFileSync(join(GW_ROOT, 'services', f), 'utf8');
-    assert.doesNotMatch(t, /\/home\/|\/Users\/|\/datanapps|C:\\/, f);
+    assert.doesNotMatch(t, /\/home\/|\/Users\/|\/data[n]apps|C:\\/, f);
   }
 });
 test('GW-REG-012 every starter descriptor has a health check and env secrets only for real mode', () => {

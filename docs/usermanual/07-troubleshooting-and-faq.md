@@ -1,0 +1,43 @@
+# 7. Troubleshooting and FAQ
+
+[Root README](../../README.md) · [Manual index](README.md) · prev: [6](06-mechanics-and-events.md)
+
+## Errors you will meet
+
+| You see | Exit | Cause | Fix |
+|---|---|---|---|
+| `UNKNOWN_SERVICE: no service "x"` | 3 | typo or descriptor not loaded | `gw services`; check `GW_SERVICES_DIR`; project descriptors need `--trust-project` |
+| `UNKNOWN_COMMAND: unknown command "run"` | 2 | `gw run` is not built | use `gw plan` and `gw call` |
+| `NOT_IMPLEMENTED: gw serve ...` | 1 | HTTP / MCP surfaces are planned | none yet ([roadmap](../../SPEC/11-roadmap.md)) |
+| `SERVICE_DOWN` (from `gw health`) | 1 | command not found | set `<SERVICE>_CMD` or check out the sibling repo |
+| `SERVICE_NOT_FOUND` | 3 | spawn `ENOENT` | same |
+| `BAD_INPUT` ... `$.goal: required` | 2 | input fails the schema | `gw describe svc.cap` and fix the JSON |
+| `BAD_INPUT: value may not start with "-"` | 2 | option-injection guard | pass the value without a leading dash |
+| `PATH_DENIED` | 2 | path input outside `roots` | run from the project directory or widen `roots` |
+| `APPROVAL_REQUIRED` | 1 | needs an operator grant | add the `--approve` the message prints |
+| `BUDGET_REQUIRED` | 2 | billable call without a cap | add `--max-cost <usd>` |
+| `BUDGET_EXCEEDED` | 1 | estimate over call/run/factory/day budget | `error.details.scope` says which |
+| `MODE_UNSUPPORTED` | 2 | capability does not support the mode | `gw describe` shows `modes` |
+| `AMBIGUOUS_ROUTE` | 4 | logical name with several providers | add `routes` to the policy |
+| `AMBIGUOUS_CONCEPT` | 4 | alias matches several concepts | use the CURIE |
+| `CYCLE` | 2 | factory graph has a cycle | the message names the stations |
+| `TASK_FAILED` | 1 | a game-pipeline run had failing stages | see `error.details.native.details` and `error.details.result` |
+| `LOOP_DETECTED` | 1 | gateway to subsystem to gateway recursion | break the loop; `maxDepth` defaults to 3 |
+
+## FAQ
+
+**Does `gw` ever spend money by default?** No. The default mode is `fake`, billable calls need a cap, and `real` needs an approval.
+
+**Why is my call denied but nothing in the event log says "failed"?** Denials are events of their own: `gw:policy.denied`, `gw:budget.exceeded` or `gw:approval.requested`. Nothing was spawned, so there is no dispatched/completed pair.
+
+**Can `gw plan` run my factory?** No. It orders and checks; it executes nothing. `gw run` is planned.
+
+**Why do two stations in my plan show `MODE_UNSUPPORTED` with `--mode real`?** The plan applies one mode to every station. Read-only capabilities such as `audio-build.plan` have no modes, so `real` is unsupported for them.
+
+**Where does spend come from?** From `flx:cost.incurred` events in `.flx/events/gateway.jsonl`. Deleting the file resets run/factory/day budgets; subsystems still enforce their own native cap.
+
+**Why is a native exit 3 from audio-build not exit 3 from `gw`?** In audio-build it means missing credentials; the gateway maps it to `CREDENTIAL_MISSING` (exit 1). Canonical 3 always means not found.
+
+**`npm run verify` fails with a drift message.** `game-factory-lines` changed. Run `node scripts/sync-flx.mjs`, then `npm run verify` again, and commit `vendor/flx/`.
+
+**Where is the spec?** [SPEC/README.md](../../SPEC/README.md). Risks and open questions: [SPEC/13](../../SPEC/13-risks.md).

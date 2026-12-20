@@ -1,0 +1,130 @@
+# Running the gateway
+
+Back to the [root README](../README.md) · [docs index](README.md)
+
+Everything here was taken from `gw --help` and from running the commands. Invoke as `node bin/gw ...`, or `gw ...` after `npm link`.
+
+## Command reference
+
+```
+gw <command> [args] [--json]
+  services                          list registered services
+  services --gm <concept>           only services with a capability implementing the gm concept
+  mechanics [<concept>]             which service/capability implements a gm concept (parry, deflect, action.defense, gm:action.defense.parry); no arg = full index
+  describe <svc>[.<cap>]            service or capability detail (schemas, risk, cost, argv template)
+  call <svc>.<cap> [--input JSON|@file] [--mode fake|offline|real] [--max-cost USD] [--approve <svc.cap|svc.*|*>]...
+       [--factory ID] [--run ID] [--station ID] [--line ID] [--timeout-ms N] [--no-events]
+  health [svc] [--timeout-ms N]     run each service's health check
+  plan <factory.json> [--mode M] [--max-cost USD] [--approve ..]   topological order + policy verdicts; executes nothing
+  serve | mcp                       local HTTP / MCP stdio surfaces (not in this build; see SPEC/11-roadmap.md)
+Global: --json  --policy FILE  --services-dir DIR  --flx-dir DIR  --trust-project  --help
+Env: GW_POLICY, GW_SERVICES_DIR, GW_TRUST_PROJECT_DESCRIPTORS=1, GW_APPROVE=<grants>, GW_FACTORY, <SERVICE>_CMD overrides.
+Exit codes: 0 ok, 1 failed, 2 bad usage/input, 3 not found, 4 conflict.
+```
+
+`gw version` prints the version and `gw help` is the same as `--help`; `--services-dir DIR` *replaces* the default descriptor directories (use `GW_SERVICES_DIR` to add to them).
+
+Every command prints human text by default (`OK` or `FAILED <CODE>: <message>`, then the data, then a `next:` hint line) and the
+raw envelope with `--json`.
+
+| Command | Does | Risk | Notes |
+|---|---|---|---|
+| `services` | lists services with dialect, trust and capability count | none | `--gm <concept>` filters by implemented mechanic |
+| `mechanics [concept]` | concept to providers lookup | none | never calls anything; no argument prints the whole index |
+| `describe <svc>[.<cap>]` | service or capability detail: schemas, risk, cost, argv | none | unknown service is exit 3 and lists the known ones |
+| `call <svc>.<cap>` | policy, spawn, normalise, emit events | per capability | logical names such as `audio.build` also work |
+| `health [svc]` | runs the health check of one or all services | spawns a harmless probe | exit 1 `SERVICE_DOWN` if any is down |
+| `plan <factory.json>` | order, waves, verdicts, estimated cost | none | `--mode`, `--max-cost`, `--approve` apply to every station |
+| `serve` | planned HTTP + OpenAPI | | exits 1 `NOT_IMPLEMENTED` today |
+| `mcp` | planned MCP over stdio | | exits 1 `NOT_IMPLEMENTED` today |
+
+`gw run` (orchestration) is specified in [SPEC/05](../SPEC/05-orchestration.md) but is **not a command yet**: it prints
+`UNKNOWN_COMMAND` and exits 2.
+
+## Flags
+
+| Flag | Applies to | Meaning |
+|---|---|---|
+| `--json` | all | print the envelope instead of text |
+| `--input JSON\|@file` | `call` | capability input as a JSON object or `@path` to a file |
+| `--mode fake\|offline\|real` | `call`, `plan` | default `fake`; `real` spends money |
+| `--max-cost USD` | `call`, `plan` | per-call cap; mandatory for billable calls |
+| `--approve GRANT` | `call`, `plan` | repeatable; `svc.cap`, `svc.*` or `*` |
+| `--factory ID`, `--run ID`, `--station ID`, `--line ID` | `call` | tag events; `--station` adds `flx:station.state` and a `state` to events |
+| `--timeout-ms N` | `call`, `health` | override the capability or health timeout |
+| `--no-events` | `call` | write no FLX events (same as `GW_EVENTS=off`) |
+| `--policy FILE` | all | policy file (else `$GW_POLICY`, else `gw.policy.json` in the project) |
+| `--services-dir DIR` | all | extra descriptor directory (else `$GW_SERVICES_DIR`) |
+| `--flx-dir DIR` | `call` | where `events/gateway.jsonl` goes (default `./.flx`) |
+| `--trust-project` | all | also load `.gw/services/` descriptors from the project |
+| `--help` | all | print the usage above |
+
+## Environment variables
+
+| Variable | Effect |
+|---|---|
+| `GW_POLICY` | path to the policy file |
+| `GW_SERVICES_DIR` | extra descriptors directory |
+| `GW_TRUST_PROJECT_DESCRIPTORS=1` | same as `--trust-project` |
+| `GW_APPROVE` | comma-separated approval grants (the operator's session) |
+| `GW_FACTORY` | default factory id for events |
+| `GW_EVENTS=off` | disable event writing |
+| `GAME_FACTORY_CMD`, `GAME_PIPELINE_CMD`, `AUDIO_BUILD_CMD`, `AI_AUDIO_CMD` | override how a service is launched: a JSON array (`'["uv","run","game-pipeline"]'`) or plain words |
+
+Set by the gateway on every child: `GW_CORRELATION_ID`, `GW_DEPTH`, `GW_FACTORY` and (orchestrated runs, planned) `GW_RUN`.
+The child otherwise sees a scrubbed environment: a base allowlist, the descriptor's `env.pass`, and provider keys only in `real` mode.
+
+## Config files
+
+| File | Purpose | Schema |
+|---|---|---|
+| `services/<id>.service.json` | starter descriptors (file name equals id) | `schemas/service.v1.json` |
+| `$GW_SERVICES_DIR/*.service.json` | user descriptors | same |
+| `.gw/services/*.service.json` | project descriptors, **ignored** unless `--trust-project` | same |
+| `gw.policy.json` | policy | `schemas/policy.v1.json` |
+| `.flx/events/gateway.jsonl` | append-only event log; budgets are computed from it | `vendor/flx/schemas` |
+
+Policy fields and defaults are in [SPEC/04](../SPEC/04-routing-and-policy.md#policy-document-gwpolicyjson-gw_policy-or---policy). Example:
+
+```json
+{
+  "gw": 1,
+  "roots": ["."],
+  "budgets": { "perCallUsd": 1, "perRunUsd": 5, "perDayUsd": 20 },
+  "approval": { "capabilities": ["game-pipeline.run"] },
+  "routes": { "audio.build": ["audio-build"] }
+}
+```
+
+## Exit codes
+
+| Exit | Meaning | Typical codes |
+|---|---|---|
+| 0 | ok | |
+| 1 | failed | `APPROVAL_REQUIRED`, `BUDGET_EXCEEDED`, `FORBIDDEN`, `SERVICE_DOWN`, `TIMEOUT`, `NOT_IMPLEMENTED`, `TASK_FAILED` |
+| 2 | usage or bad input | `BAD_INPUT`, `UNKNOWN_COMMAND`, `PATH_DENIED`, `BUDGET_REQUIRED`, `MODE_UNSUPPORTED`, `CYCLE` |
+| 3 | not found | `UNKNOWN_SERVICE`, `UNKNOWN_CAPABILITY`, `NOT_FOUND`, `SERVICE_NOT_FOUND` |
+| 4 | conflict | `AMBIGUOUS_ROUTE`, `AMBIGUOUS_CONCEPT`, `CONFLICT`, `EXISTS`, `LOCKED` |
+
+A subsystem's own exit code is never passed through blindly: `error.details.native` keeps `{dialect, exit, code}`.
+The full code table is [SPEC/03](../SPEC/03-dialects-and-normalisation.md).
+
+## The JSON envelope
+
+```json
+{ "ok": true,  "data": { "result": { } , "call": { "service": "game-pipeline", "capability": "plan", "mode": "fake",
+                                                    "via": "direct", "correlationId": "01MAA9M4...", "durationMs": 116,
+                                                    "native": { "dialect": "gp", "exit": 0 } } },
+  "error": null,
+  "next": ["game-pipeline run pipeline.yaml"] }
+```
+
+On failure `ok` is `false`, `data` is `null` and `error` is `{code, message, details?}`. Denials carry
+`error.details.failedChecks` and `error.details.effective`; failed subsystem calls carry `error.details.native` and a
+short redacted `stderrTail`. `next` is a list of suggested follow-up commands.
+
+## FLX events
+
+One JSON object per line in `.flx/events/gateway.jsonl`: `gw:job.dispatched`, `gw:job.completed`, `gw:approval.requested`,
+`gw:approval.granted`, `gw:budget.exceeded`, `gw:policy.denied`, `flx:station.state`, `flx:cost.incurred`. Field
+reference and examples: [SPEC/06](../SPEC/06-observability.md).

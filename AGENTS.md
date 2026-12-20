@@ -32,6 +32,15 @@ Tests need no network and no Python. Put scratch output outside the repository.
 8. **Descriptors are data.** Adding a subsystem is a JSON file in `services/`; code is only for a new output
    convention (a dialect).
 
+## Docs, diagrams and brand
+
+- User and system docs: `docs/` (index `docs/README.md`, manual `docs/usermanual/`). Commands in docs were run for real;
+  re-run and re-paste when behaviour changes. `gw run`, `gw serve`, `gw mcp` must stay documented as planned until built.
+- Diagrams (diagrams-as-code): `docs/diagrams/<area>/NN_name.py`, SVG + PNG beside each. Regenerate with
+  `DIAGRAMS_AS_CODE=<checkout> docs/diagrams/render.sh`; `render.sh --lint` must report 0 findings.
+- Brand kit: `node tools/brand/gen.mjs` writes `docs/assets/*`, `docs/assets/icons/*` and `assets/logo.*` (PNG needs inkscape).
+- No absolute home paths, host names or scratch-volume paths in tracked files (`scripts/check.mjs` and a ripgrep gate scan for them).
+
 ## Adding things
 
 - **A service:** `services/<id>.service.json` (file name equals id; see SPEC/02), health check, `exitCodes` that

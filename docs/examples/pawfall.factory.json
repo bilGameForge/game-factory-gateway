@@ -1,0 +1,24 @@
+{ "flx": 1, "kind": "flx.factory", "id": "pawfall", "title": "Pawfall",
+  "lines": [{ "id": "audio", "label": "Audio", "type": "flx:Line" },
+            { "id": "build", "label": "Build", "type": "flx:Line" }],
+  "stations": [
+    { "id": "bgm_plan",  "line": "audio", "type": "gw:capability_call",
+      "machine": { "service": "audio-build", "capability": "plan" },
+      "params": { "manifest": "audio/audio.toml" } },
+    { "id": "sfx_plan",  "line": "audio", "type": "gw:capability_call",
+      "machine": { "service": "audio-build", "capability": "plan" },
+      "params": { "manifest": "audio/sfx.toml" } },
+    { "id": "bgm_build", "line": "audio", "type": "gw:capability_call",
+      "machine": { "service": "audio-build", "capability": "build" },
+      "params": { "manifest": "audio/audio.toml" } },
+    { "id": "art_run",   "line": "build", "type": "gw:capability_call",
+      "machine": { "service": "game-pipeline", "capability": "run" },
+      "params": { "manifest": "pipeline/manifest.yaml" } },
+    { "id": "playtest",  "line": "build", "type": "flx:Station" }
+  ],
+  "edges": [
+    { "id": "e1", "from": "bgm_plan.out",  "to": "bgm_build.in", "type": "flx:dataflow" },
+    { "id": "e2", "from": "sfx_plan.out",  "to": "bgm_build.in", "type": "flx:dataflow" },
+    { "id": "e3", "from": "bgm_build.out", "to": "art_run.in",   "type": "flx:feeds" },
+    { "id": "e4", "from": "art_run.done",  "to": "playtest.start", "type": "flx:dependsOn" }
+  ] }
