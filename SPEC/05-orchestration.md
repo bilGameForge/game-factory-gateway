@@ -36,10 +36,10 @@ what it was told (`cached`).
 
 ### Edge semantics
 
-`flx:dataflow` and `flx:feeds` mean the `from` end runs **before** the `to` end. `flx:dependsOn` means the `from`
-end depends on the `to` end, so the `to` end runs first. Ports (`station.port`) are reduced to stations for
+Every edge type means the `from` end runs **before** the `to` end. For `flx:dependsOn` this is the lines definition
+(SPEC/02 of game-factory-lines): the target needs the source's `done`, and control edges run `x.done` to `y.start`. Ports (`station.port`) are reduced to stations for
 scheduling. Unknown stations or edge types are `BAD_INPUT`; a cycle is `CYCLE` (exit 2) naming the stations
-involved. (Open question for lines: confirm the `dependsOn` direction, [13](13-risks.md) R-12.)
+involved. (Confirmed against lines, [13](13-risks.md) R-12.)
 
 ## Plan (built)
 

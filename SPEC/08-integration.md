@@ -118,7 +118,7 @@ for gateway exits and job states), and the `gm` pack for routing by concept. It 
 (`vendor/flx/`, `scripts/sync-flx.mjs`, drift-checked in `npm run verify`).
 
 **Asks of lines.**
-1. Confirm the `flx:dependsOn` edge direction ([05](05-orchestration.md)).
+1. ~~Confirm the `flx:dependsOn` edge direction~~ Resolved: source runs first, target waits on source `done` ([05](05-orchestration.md)).
 2. Keep `gw` event types stable; announce additions (the gateway's tests fail when a type is unknown to the pack).
 3. Add `implementedBy` entries in `gm` that point at `gf:` primitives, matching the descriptor tags
    (the gateway's `implements[]` is the inverse index of the same relation).

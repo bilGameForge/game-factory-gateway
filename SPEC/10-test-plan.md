@@ -157,7 +157,7 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 |---|---|---|---|
 | GW-PLN-001 | topological order is deterministic and grouped into waves | done | `test/plan.test.mjs` |
 | GW-PLN-002 | cycles are detected and named | done | `test/plan.test.mjs` |
-| GW-PLN-003 | dependsOn runs the target first; ports reduce to stations | done | `test/plan.test.mjs` |
+| GW-PLN-003 | dependsOn runs the source first (target waits on source done); ports reduce to stations | done | `test/plan.test.mjs` |
 | GW-PLN-004 | unknown stations, unknown edge types, duplicates and non-factory docs are BAD_INPUT | done | `test/plan.test.mjs` |
 | GW-PLN-005 | policy verdicts per station: allowed, approval needed, path denied, unknown machine, no machine | done | `test/plan.test.mjs` |
 | GW-PLN-006 | plan with approvals and a cap clears the run station; bad params are BAD_INPUT | done | `test/plan.test.mjs` |

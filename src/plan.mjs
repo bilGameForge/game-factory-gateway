@@ -1,6 +1,6 @@
 // `gw plan`: topological order + policy verdicts for an flx.factory graph. Executes nothing.
-// Edge semantics (flx/1): flx:dataflow and flx:feeds run `from` before `to`; flx:dependsOn means `from`
-// depends on `to`, so `to` runs first. Ports ("station.port") are reduced to stations for scheduling.
+// Edge semantics (flx/1, lines SPEC/02): every edge type runs `from` before `to`; for flx:dependsOn the target
+// needs the source's `done` (control edges run `x.done` -> `y.start`). Ports ("station.port") reduce to stations.
 import { ok, fail, result } from './envelope.mjs';
 import { validate } from './schema.mjs';
 
@@ -35,7 +35,7 @@ export function planFactory(doc, { registry, gateway, mode, approvals = [], maxC
     if (!EDGE_TYPES.has(e.type)) problems.push(`edge ${e.id}: unknown type ${e.type}`);
     const a = stationOf(e.from), b = stationOf(e.to);
     for (const [r, s] of [[e.from, a], [e.to, b]]) if (!set.has(s)) problems.push(`edge ${e.id}: unknown station "${s}" in "${r}"`);
-    if (set.has(a) && set.has(b)) deps.push(e.type === 'flx:dependsOn' ? [b, a] : [a, b]);
+    if (set.has(a) && set.has(b)) deps.push([a, b]);
   }
   if (problems.length) return bad('invalid edges', problems);
   const sorted = topoSort(ids, deps);

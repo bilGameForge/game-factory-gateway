@@ -21,8 +21,8 @@ test('GW-PLN-002 cycles are detected and named', () => {
   const res = plan(fac([st('a'), st('b')], [{ id: 'e1', from: 'a.out', to: 'b.in', type: 'flx:dataflow' }, { id: 'e2', from: 'b.out', to: 'a.in', type: 'flx:feeds' }]));
   assert.equal(res.envelope.error.code, 'CYCLE'); assert.equal(res.exit, 2);
 });
-test('GW-PLN-003 dependsOn runs the target first; ports reduce to stations', () => {
-  const res = plan(fac([st('build'), st('art')], [{ id: 'e', from: 'build.in', to: 'art.out', type: 'flx:dependsOn' }]));
+test('GW-PLN-003 dependsOn runs the source first (target waits on source done); ports reduce to stations', () => {
+  const res = plan(fac([st('build'), st('art')], [{ id: 'e', from: 'art.done', to: 'build.start', type: 'flx:dependsOn' }]));
   assert.deepEqual(res.envelope.data.order, ['art', 'build']);
 });
 test('GW-PLN-004 unknown stations, unknown edge types, duplicates and non-factory docs are BAD_INPUT', () => {
