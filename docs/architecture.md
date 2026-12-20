@@ -81,8 +81,8 @@ not-found or conflict, so they always go through the code tables. Every code is 
 `gw plan` takes an `flx.factory` document (see [examples/pawfall.factory.json](examples/pawfall.factory.json)).
 Every edge type means the `from` end runs before the `to` end (for `flx:dependsOn` this is the definition in
 game-factory-lines). Ports reduce to stations. Waves are independent stations, ids sorted inside a wave, so the
-output is deterministic. A cycle is `CYCLE` (exit 2). `gw run`, which would execute the waves, is **planned only**
-([SPEC/05](../SPEC/05-orchestration.md)).
+output is deterministic. A cycle is `CYCLE` (exit 2). `gw run` executes the waves with a concurrency limit, retries, resume and a run lock
+([SPEC/05](../SPEC/05-orchestration.md), `src/orchestrate.mjs`).
 
 ## Routing by mechanic
 

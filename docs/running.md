@@ -36,11 +36,17 @@ raw envelope with `--json`.
 | `call <svc>.<cap>` | policy, spawn, normalise, emit events | per capability | logical names such as `audio.build` also work |
 | `health [svc]` | runs the health check of one or all services | spawns a harmless probe | exit 1 `SERVICE_DOWN` if any is down |
 | `plan <factory.json>` | order, waves, verdicts, estimated cost | none | `--mode`, `--max-cost`, `--approve` apply to every station |
+| `run <factory.json>` | execute the factory graph: schedule, dispatch through the same pipeline as `call`, retry, resume | whatever its stations do; policy, caps and budgets apply per station | `--mode`, `--max-cost`, `--approve`, `--concurrency N` (2), `--keep-going`, `--dry-run`, `--resume <run-id>`, `--idempotency-key K`, `--timeout-ms N`; prints the run id on stderr; Ctrl-C cancels |
+| `cancel <run-id>` | stop a running `gw run` (SIGTERM to its process, after proving the run lock's identity) | none | `--timeout-ms N` = how long to wait for it to stop (10 s) |
 | `serve [--port N] [--bind ADDR]` | local HTTP + generated OpenAPI + SSE events | surface `http`: read/write only by default | non-loopback `--bind` needs `GW_HTTP_TOKEN` |
 | `mcp` | MCP over stdio | surface `mcp`: read/write only by default | stdout carries protocol messages only |
 
-`gw run` (orchestration) is specified in [SPEC/05](../SPEC/05-orchestration.md) but is **not a command yet**: it prints
-`UNKNOWN_COMMAND` and exits 2.
+`gw run` is specified in [SPEC/05](../SPEC/05-orchestration.md) and walked through in
+[chapter 5](usermanual/05-planning-factories.md#gw-run). Its envelope carries the run id, per-station state and attempts,
+totals and cost; exit 0 only if every machine-bound station is `succeeded` or `cached`. A run holds
+`.flx/run-<factory>.lock` (add `.flx/*.lock` to `.gitignore`); a second run on the same factory is `LOCKED` (exit 4).
+Failure codes: `RUN_FAILED`, `BUDGET_EXCEEDED` (names the starved station), `CANCELLED` (exit 1, `mayBill` set when a
+provider call may have completed), `CANCEL_REFUSED`, `IDEMPOTENCY_CONFLICT` (exit 4).
 
 ## HTTP and MCP surfaces
 
@@ -51,8 +57,10 @@ curl -s -X POST localhost:7878/v1/call/<svc>/<cap> -d '{"input":{},"mode":"fake"
 curl -s localhost:7878/openapi.json     # raw OpenAPI 3.1 document, not an envelope
 ```
 
-Other routes: `/v1/services/{id}`, `/v1/mechanics`, `POST /v1/plan`, `/v1/health`, `/v1/events` (SSE, `?run=`). Every response
-except `/openapi.json` is the envelope; `/v1/runs*` returns 501 until `gw run` exists. Approvals come from the server's own
+Other routes: `/v1/services/{id}`, `/v1/mechanics`, `POST /v1/plan`, `/v1/health`, `/v1/events` (SSE, `?run=`), and the run routes
+`POST /v1/runs` (body: an `flx.factory`, or `{factory, mode?, maxCostUsd?, concurrency?, keepGoing?, dryRun?}`; returns the run id and
+runs in the background), `GET /v1/runs/{id}` (state derived from events) and `DELETE /v1/runs/{id}` (cancel). Every response
+except `/openapi.json` is the envelope; runs over HTTP obey `surfaceRisks` like any call. Approvals come from the server's own
 `GW_APPROVE` / `--approve`; an `approval` field in a body is ignored. A non-loopback `--bind` is refused (exit 2) unless
 `GW_HTTP_TOKEN` is set (16+ characters), and then every request needs `Authorization: Bearer <token>`. Requests with a
 non-loopback `Host` header get `HOST_DENIED` (403). There are no CORS headers and bodies are capped at 1 MiB.
@@ -122,10 +130,10 @@ Policy fields and defaults are in [SPEC/04](../SPEC/04-routing-and-policy.md#pol
 | Exit | Meaning | Typical codes |
 |---|---|---|
 | 0 | ok | |
-| 1 | failed | `APPROVAL_REQUIRED`, `BUDGET_EXCEEDED`, `FORBIDDEN`, `SERVICE_DOWN`, `TIMEOUT`, `UNAUTHORIZED`, `HOST_DENIED`, `TASK_FAILED` |
+| 1 | failed | `RUN_FAILED`, `CANCELLED`, `CANCEL_REFUSED`, `APPROVAL_REQUIRED`, `BUDGET_EXCEEDED`, `FORBIDDEN`, `SERVICE_DOWN`, `TIMEOUT`, `UNAUTHORIZED`, `HOST_DENIED`, `TASK_FAILED` |
 | 2 | usage or bad input | `BAD_INPUT`, `UNKNOWN_COMMAND`, `PATH_DENIED`, `BUDGET_REQUIRED`, `MODE_UNSUPPORTED`, `CYCLE` |
 | 3 | not found | `UNKNOWN_SERVICE`, `UNKNOWN_CAPABILITY`, `NOT_FOUND`, `SERVICE_NOT_FOUND` |
-| 4 | conflict | `AMBIGUOUS_ROUTE`, `AMBIGUOUS_CONCEPT`, `CONFLICT`, `EXISTS`, `LOCKED` |
+| 4 | conflict | `AMBIGUOUS_ROUTE`, `AMBIGUOUS_CONCEPT`, `CONFLICT`, `EXISTS`, `LOCKED`, `IDEMPOTENCY_CONFLICT` |
 
 A subsystem's own exit code is never passed through blindly: `error.details.native` keeps `{dialect, exit, code}`.
 The full code table is [SPEC/03](../SPEC/03-dialects-and-normalisation.md).

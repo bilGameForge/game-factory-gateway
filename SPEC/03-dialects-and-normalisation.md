@@ -60,7 +60,11 @@ Gateway-originated codes that do not come from a child (policy and routing):
 | `LOOP_DETECTED` | 1 | hop depth reached `maxDepth` |
 | `SERVICE_DOWN` | 1 | `gw health` found a service down |
 | `INVALID_DESCRIPTOR` | 2 | descriptor validation |
-| `IDEMPOTENCY_CONFLICT` | 4 | orchestrator, P2 |
+| `IDEMPOTENCY_CONFLICT` | 4 | orchestrator: an explicit `--idempotency-key` reused with a different request |
+| `LOCKED` | 4 | orchestrator: another run holds the factory's run lock |
+| `RUN_FAILED` | 1 | orchestrator: a station failed (dependants are blocked) |
+| `CANCELLED` | 1 | orchestrator: run cancelled (also the single-call abort) |
+| `CANCEL_REFUSED` | 1 | `gw cancel` could not prove the lock's pid is the run's process |
 | `INTERNAL` | 1 | gateway bug; includes the message |
 
 ## Dialect `gf`: game-factory

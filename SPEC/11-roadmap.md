@@ -35,17 +35,20 @@ cleanly elsewhere; every GW-INT-00x P1 case is `done`.
 
 ## P2: orchestration (`gw run`)
 
+Status: **`gw run` / `gw cancel` delivered** (GW-ORC-001..017, GW-CLI-016/017, GW-HTTP-009), including `/v1/runs*` and
+`defaults.maxConcurrent`. **Still open in P2:** `sync-capabilities` (GW-CAP-001/002) and the fuzz tests (GW-SEC-002).
+
 * `gw run <factory.json>`, `gw cancel <run>`, `--resume`, `--concurrency`, `--keep-going` as specified in
   [05](05-orchestration.md): DAG scheduler over waves, FLX state machine, retries with backoff and the
   billing-safety rule, idempotency keys, budgets re-evaluated before each dispatch, run lock, orphan recovery.
 * `sync-capabilities`: diff a descriptor against a subsystem's own capability listing; report only, `--write`
   to update (GW-CAP-001, GW-CAP-002).
-* Descriptor field `defaults.maxConcurrent`.
+* Descriptor field `defaults.maxConcurrent` (delivered).
 * Fuzz tests for hostile input (GW-SEC-002).
 
-Exit criteria: GW-ORC-001..013 `done`; a three-station fake factory (plan, build, verify) runs end to end with a
-kill-and-resume in the middle and produces an event log that passes the vendored validator with the transition
-check on; `gw plan` and `gw run --dry-run` agree on order and verdicts.
+Exit criteria (met for `gw run`: GW-ORC-001..013 `done`; GW-ORC-017 runs a three-station fake factory (plan, build,
+verify) with a `kill -9` and `--resume` in the middle and validates the whole log with the transition check on;
+GW-ORC-016 shows `gw plan` and `gw run --dry-run` agree). P2 is complete when `sync-capabilities` and GW-SEC-002 land.
 
 ## P3: surfaces and mechanics routing
 

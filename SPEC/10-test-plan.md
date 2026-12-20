@@ -29,11 +29,11 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 | End-to-end call pipeline (fake subsystem) | 17 | 0 |
 | Plan: topological order and verdicts | 6 | 0 |
 | FLX events | 8 | 0 |
-| CLI surface | 15 | 0 |
+| CLI surface | 17 | 0 |
 | Vendored FLX sync | 4 | 0 |
 | Integration against live subsystems | 0 | 8 |
-| Orchestration | 0 | 13 |
-| HTTP surface | 0 | 8 |
+| Orchestration | 17 | 0 |
+| HTTP surface | 9 | 0 |
 | MCP surface | 0 | 6 |
 | Capability sync | 0 | 2 |
 
@@ -194,6 +194,8 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 | GW-CLI-013 | project descriptors are skipped unless --trust-project; skipped ones produce a warning | done | `test/cli.test.mjs` |
 | GW-CLI-014 | events are written under --flx-dir; --no-events writes nothing | done | `test/cli.test.mjs` |
 | GW-CLI-015 | bin/gw as a real process: exit code and stdout JSON | done | `test/cli.test.mjs` |
+| GW-CLI-016 | `gw run` / `gw cancel` usage errors: exit 2 for bad usage, 3 for unknown files, runs and resume ids | done | `test/orchestrate.test.mjs` |
+| GW-CLI-017 | `gw run` executes a three-station factory end to end; envelope carries run id, per-station state, attempts, totals, cost | done | `test/orchestrate.test.mjs` |
 
 ## Vendored FLX sync
 
@@ -221,19 +223,23 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 
 | ID | Case | Status | File |
 |---|---|---|---|
-| GW-ORC-001 | independent stations of one wave run concurrently up to the limit | P2 | |
-| GW-ORC-002 | a failed station blocks its transitive dependants and not independent branches | P2 | |
-| GW-ORC-003 | retry with backoff only for `retryable` failures; delays are bounded and jittered | P2 | |
-| GW-ORC-004 | a failure that may have billed on a non-idempotent capability is never retried | P2 | |
-| GW-ORC-005 | idempotency key replays the first result and emits no second cost event | P2 | |
-| GW-ORC-006 | same explicit key with different input is `IDEMPOTENCY_CONFLICT` (exit 4) | P2 | |
-| GW-ORC-007 | cancel terminates in-flight process groups and emits `cancelled` for running stations | P2 | |
-| GW-ORC-008 | resume skips `succeeded` and `cached` stations and re-dispatches the rest under the same run id | P2 | |
-| GW-ORC-009 | orphaned `running` station at resume becomes `failed` with reason `orphaned` | P2 | |
-| GW-ORC-010 | run budget exhausted mid-run skips remaining billable stations and emits `gw:budget.exceeded` | P2 | |
-| GW-ORC-011 | subsystem cache hits surface as `cached` without a second call | P2 | |
-| GW-ORC-012 | every emitted event sequence passes the vendored FLX transition validator | P2 | |
-| GW-ORC-013 | two simultaneous runs on one factory: the second is `LOCKED` (exit 4) | P2 | |
+| GW-ORC-001 | independent stations of one wave run concurrently up to the limit | done | `test/orchestrate.test.mjs` |
+| GW-ORC-002 | a failed station blocks its transitive dependants and not independent branches | done | `test/orchestrate.test.mjs` |
+| GW-ORC-003 | retry with backoff only for `retryable` failures; delays are bounded and jittered | done | `test/orchestrate.test.mjs` |
+| GW-ORC-004 | a failure that may have billed on a non-idempotent capability is never retried | done | `test/orchestrate.test.mjs` |
+| GW-ORC-005 | idempotency key replays the first result and emits no second cost event | done | `test/orchestrate.test.mjs` |
+| GW-ORC-006 | same explicit key with different input is `IDEMPOTENCY_CONFLICT` (exit 4) | done | `test/orchestrate.test.mjs` |
+| GW-ORC-007 | cancel terminates in-flight process groups and emits `cancelled` for running stations | done | `test/orchestrate.test.mjs` |
+| GW-ORC-008 | resume skips `succeeded` and `cached` stations and re-dispatches the rest under the same run id | done | `test/orchestrate.test.mjs` |
+| GW-ORC-009 | orphaned `running` station at resume becomes `failed` with reason `orphaned` | done | `test/orchestrate.test.mjs` |
+| GW-ORC-010 | run budget exhausted mid-run skips remaining billable stations and emits `gw:budget.exceeded` | done | `test/orchestrate.test.mjs` |
+| GW-ORC-011 | subsystem cache hits surface as `cached` without a second call | done | `test/orchestrate.test.mjs` |
+| GW-ORC-012 | every emitted event sequence passes the vendored FLX transition validator | done | `test/orchestrate.test.mjs` |
+| GW-ORC-013 | two simultaneous runs on one factory: the second is `LOCKED` (exit 4); a stale lock (dead process) is taken over | done | `test/orchestrate.test.mjs` |
+| GW-ORC-014 | `gw cancel` never signals a pid it cannot prove (stale lock, pid reuse, unverifiable identity, pids 0/-1/1/overflow); bystander processes survive | done | `test/orchestrate.test.mjs` |
+| GW-ORC-015 | denied stations refuse the run unless `--keep-going`, which blocks them and their dependants and runs the rest | done | `test/orchestrate.test.mjs` |
+| GW-ORC-016 | `gw run --dry-run` agrees with `gw plan` (order, waves, verdicts, totals) and executes and writes nothing | done | `test/orchestrate.test.mjs` |
+| GW-ORC-017 | `kill -9` mid-run then `--resume`: stale lock taken over, orphan failed, the rest completes, log validates | done | `test/orchestrate.test.mjs` |
 
 ## HTTP surface (`gw serve`)
 
@@ -247,6 +253,7 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 | GW-HTTP-006 | request body size limit | done | `test/http.test.mjs` |
 | GW-HTTP-007 | `/v1/events` streams new events and honours the `run` filter | done | `test/http.test.mjs` |
 | GW-HTTP-008 | no CORS headers by default; bearer token enforced when configured | done | `test/http.test.mjs` |
+| GW-HTTP-009 | `/v1/runs`: POST starts a background run, GET derives state from events, DELETE cancels; surfaceRisks and the lock apply | done | `test/orchestrate.test.mjs` |
 
 ## MCP surface (`gw mcp`)
 

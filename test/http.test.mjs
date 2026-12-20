@@ -85,7 +85,7 @@ test('GW-HTTP-004 POST /v1/call returns the envelope; status codes follow the ma
   assert.equal((await req(s, '/v1/call/fake/echo', { method: 'POST', body: { input: [1] } })).status, 400);
   assert.equal((await req(s, '/v1/call/fake/echo', { method: 'POST', body: { mode: 'turbo' } })).status, 400);
   assert.equal((await req(s, '/v1/call/fake/echo')).status, 405);
-  assert.equal((await req(s, '/v1/runs', { method: 'POST', body: {} })).status, 501);
+  assert.equal((await req(s, '/v1/runs', { method: 'POST', body: {} })).status, 400); // runs are built (GW-HTTP-009); an empty body is not a factory
   assert.equal((await req(s, '/v2/whatever')).status, 404);
   assert.equal((await req(s, '/v1/services/fake')).json.data.id, 'fake');
   assert.equal((await req(s, '/v1/services/fake/capabilities/echo')).json.data.name, 'echo');

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync, writeFileSync } from 'node:fs';
 // Fake subsystem for gateway tests. argv[2] = behaviour. Speaks the game-pipeline envelope dialect.
 const [, , behaviour, ...rest] = process.argv;
 const env = (data, ok = true, error = null) => JSON.stringify({ ok, data, error, next: [] });
@@ -16,6 +17,15 @@ switch (behaviour) {
   case 'notfound':
     out(env(null, false, { code: 'NOT_FOUND', message: 'nothing here' }));
     process.exitCode = 3;
+    break;
+  case 'flaky': { // flaky <counter-file> <failures>: fails retryably (TRANSIENT) while the call count is <= failures; the file counts executions
+    let n = 0; try { n = Number(readFileSync(rest[0], 'utf8')) || 0; } catch { /* first call */ }
+    writeFileSync(rest[0], String(++n));
+    if (n <= Number(rest[1] ?? 0)) { out(env(null, false, { code: 'TRANSIENT', message: `flaky failure ${n}` })); process.exitCode = 1; } else out(env({ calls: n }));
+    break;
+  }
+  case 'cached': // a subsystem that reports every stage as a cache hit (gp stage CACHED)
+    out(env({ stages: { a: { status: 'CACHED' } } }));
     break;
   case 'garbage':
     out('this is not json');

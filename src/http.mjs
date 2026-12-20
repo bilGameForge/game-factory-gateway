@@ -3,8 +3,9 @@
 import { createServer } from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { statSync, openSync, readSync, closeSync } from 'node:fs';
-import { fail, result } from './envelope.mjs';
+import { ok, fail, result } from './envelope.mjs';
 import { servicesOp, describeOp, mechanicsOp, planOp, callOptions, surfaceAllows } from './surface.mjs';
+import { startRun, cancelRun, runStatus } from './orchestrate.mjs';
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 export const isLoopback = (addr) => addr === 'localhost' || addr === '::1' || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(addr);
@@ -38,6 +39,8 @@ export function openapi(gw, { version = '0.0.0' } = {}) {
     '/v1/mechanics': get('Index of gm concepts and implementing capabilities', 'listMechanics'),
     '/v1/mechanics/{concept}': get('Capabilities implementing a gm concept', 'getMechanic', [p('concept')]),
     '/v1/plan': { post: { summary: 'Order and policy verdicts for an flx.factory (executes nothing)', operationId: 'plan', requestBody: { required: true, content: { 'application/json': { schema: { type: 'object' } } } }, responses: { default: reply } } },
+    '/v1/runs': { post: { summary: 'Start a gw run in the background (flx.factory, or {factory, mode?, maxCostUsd?, concurrency?, keepGoing?, dryRun?}); returns the run id', operationId: 'startRun', requestBody: { required: true, content: { 'application/json': { schema: { type: 'object' } } } }, responses: { default: reply } } },
+    '/v1/runs/{id}': { get: { summary: 'Run state derived from the event log', operationId: 'getRun', parameters: [p('id')], responses: { default: reply } }, delete: { summary: 'Cancel a run', operationId: 'cancelRun', parameters: [p('id')], responses: { default: reply } } },
     '/v1/health': get('Service health checks', 'health'),
     '/v1/events': { get: { summary: 'Server-sent events tailing the gateway event log', operationId: 'events', parameters: [p('run', 'query')], responses: { 200: { description: 'text/event-stream of flx.event objects', content: { 'text/event-stream': { schema: { type: 'string' } } } } } } },
   };
@@ -63,6 +66,7 @@ export function createHttpHandler({ gw, token, bind = '127.0.0.1', maxBodyBytes 
   const allowedHosts = new Set([...LOOPBACK_HOSTS, ...(isLoopback(bind) ? [] : [bind.toLowerCase(), `[${bind.toLowerCase()}]`])]);
   const tokenDigest = token ? digest(token) : null;
   const streams = new Set();
+  const runs = new Map(); // run id -> handle, for runs this server started
 
   const send = (res, r, extra = {}) => {
     const body = JSON.stringify(r.envelope);
@@ -157,7 +161,23 @@ export function createHttpHandler({ gw, token, bind = '127.0.0.1', maxBodyBytes 
       if (error) return send(res, error);
       return send(res, await gw.call(`${b}.${c}`, body.input ?? {}, opts));
     }
-    if (a === 'runs') return send(res, deny('UNSUPPORTED', 'orchestrated runs need gw run (roadmap P2); not in this build', 2));
+    if (a === 'runs' && parts.length === 2) {
+      if (!only('POST')) return undefined;
+      const body = await jsonBody(req, res); if (!body) return undefined;
+      const { opts, error } = callOptions({ mode: body.mode, maxCostUsd: body.maxCostUsd }); // request approvals are never read
+      if (error) return send(res, error);
+      const h = await startRun(gw, body.kind === 'flx.factory' ? body : body.factory, { mode: opts.mode, maxCostUsd: opts.maxCostUsd, concurrency: body.concurrency, keepGoing: body.keepGoing === true, dryRun: body.dryRun === true });
+      if (h.error) return send(res, h.error);
+      if (!h.run) return send(res, await h.done); // dryRun
+      runs.set(h.run, h); h.done.then(() => {}, () => {}).then(() => runs.delete(h.run));
+      return send(res, result(ok({ run: h.run, factory: h.factory, state: 'running', status: `/v1/runs/${h.run}`, events: `/v1/events?run=${h.run}` }, [`GET /v1/runs/${h.run}`]), 0));
+    }
+    if (a === 'runs' && parts.length === 3) {
+      if (m === 'GET') return send(res, runStatus(gw, b));
+      if (m === 'DELETE') return send(res, await cancelRun(gw, b, { waitMs: 5000 }));
+      return send(res, deny('METHOD_NOT_ALLOWED', `${m} not allowed on ${url.pathname}`, 2), { allow: 'GET, DELETE' });
+    }
+    if (a === 'runs') return send(res, deny('NOT_FOUND', `no route ${url.pathname}`, 3));
     return send(res, deny('NOT_FOUND', `no route ${url.pathname}`, 3));
   }
 
@@ -176,7 +196,10 @@ export function createHttpHandler({ gw, token, bind = '127.0.0.1', maxBodyBytes 
     }
   }
 
-  return { handle, closeStreams: () => { for (const stop of [...streams]) stop(); } };
+  return {
+    handle, closeStreams: () => { for (const stop of [...streams]) stop(); },
+    closeRuns: async () => { const hs = [...runs.values()]; for (const h of hs) h.cancel(); await Promise.all(hs.map((h) => h.done.catch(() => {}))); },
+  };
 }
 
 /** Starts the server; resolves {server, url, close} or {error} (a gateway result) when the bind is refused. */
@@ -191,7 +214,7 @@ export function startHttp({ gw, bind = '127.0.0.1', port = 7878, token, ...rest 
       const host = bind.includes(':') ? `[${bind}]` : bind;
       resolve({
         server, url: `http://${host}:${server.address().port}`,
-        close: () => new Promise((r) => { handler.closeStreams(); server.close(() => r()); server.closeAllConnections?.(); }),
+        close: async () => { await handler.closeRuns(); await new Promise((r) => { handler.closeStreams(); server.close(() => r()); server.closeAllConnections?.(); }); },
       });
     });
   });

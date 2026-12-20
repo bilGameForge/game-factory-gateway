@@ -7,6 +7,7 @@ import { loadRegistry, defaultDirs, GW_ROOT } from './registry.mjs';
 import { loadPolicyFile } from './policy.mjs';
 import { createGateway } from './gateway.mjs';
 import { servicesOp, describeOp, mechanicsOp, planOp } from './surface.mjs';
+import { startRun, cancelRun } from './orchestrate.mjs';
 import { createMcpServer, serveStdio } from './mcp.mjs';
 import { startHttp } from './http.mjs';
 
@@ -21,13 +22,16 @@ export const USAGE = `gw <command> [args] [--json]
   health [svc] [--timeout-ms N]     run each service's health check
   plan <factory.json> [--mode M] [--max-cost USD] [--approve ..]   topological order + policy verdicts; executes nothing
   serve [--port N] [--bind ADDR]    local HTTP surface (loopback; default port 7878); non-loopback --bind needs GW_HTTP_TOKEN
+  run <factory.json> [--mode M] [--max-cost USD] [--approve ..] [--concurrency N] [--keep-going] [--dry-run]
+      [--resume <run-id>] [--idempotency-key K] [--timeout-ms N]   execute the factory graph (SPEC/05); Ctrl-C cancels
+  cancel <run-id>                   stop a running gw run (signals its process after proving the run lock's identity)
   mcp                               MCP server on stdio (stdout carries only protocol messages)
 Global: --json  --policy FILE  --services-dir DIR  --flx-dir DIR  --trust-project  --help
 Env: GW_POLICY, GW_SERVICES_DIR, GW_TRUST_PROJECT_DESCRIPTORS=1, GW_APPROVE=<grants>, GW_FACTORY, GW_HTTP_TOKEN, <SERVICE>_CMD overrides.
-Exit codes: 0 ok, 1 failed, 2 bad usage/input, 3 not found, 4 conflict.`;
+Exit codes: 0 ok, 1 failed, 2 bad usage/input, 3 not found, 4 conflict (LOCKED, IDEMPOTENCY_CONFLICT).`;
 
-const VALUE = new Set(['input', 'mode', 'max-cost', 'approve', 'factory', 'run', 'station', 'line', 'timeout-ms', 'policy', 'services-dir', 'flx-dir', 'gm', 'port', 'bind']);
-const BOOL = new Set(['json', 'no-events', 'trust-project', 'help', 'version']);
+const VALUE = new Set(['input', 'mode', 'max-cost', 'approve', 'factory', 'run', 'station', 'line', 'timeout-ms', 'policy', 'services-dir', 'flx-dir', 'gm', 'port', 'bind', 'concurrency', 'resume', 'idempotency-key']);
+const BOOL = new Set(['json', 'no-events', 'trust-project', 'help', 'version', 'keep-going', 'dry-run']);
 
 export function parseArgs(argv) {
   const pos = [], flags = {}, approve = [];
@@ -125,13 +129,26 @@ export async function main(argv, { env = process.env, cwd = process.cwd(), stdou
       return emit(await gw.call(rest[0], input, { mode, maxCostUsd: num(flags['max-cost'], 'max-cost'), run: flags.run, station: flags.station, line: flags.line, timeoutMs: flags['timeout-ms'] ? num(flags['timeout-ms'], 'timeout-ms') : undefined }));
     }
     if (cmd === 'health') return emit(await gw.health(rest[0], { timeoutMs: flags['timeout-ms'] ? num(flags['timeout-ms'], 'timeout-ms') : undefined }));
-    if (cmd === 'plan') {
-      if (!rest[0]) return emit(result(fail('BAD_INPUT', 'usage: gw plan <factory.json>'), 2));
+    if (cmd === 'plan' || cmd === 'run') {
+      if (!rest[0]) return emit(result(fail('BAD_INPUT', `usage: gw ${cmd} <factory.json>`), 2));
       const f = resolve(cwd, rest[0]);
       if (!existsSync(f)) return emit(result(fail('NOT_FOUND', `no such file: ${rest[0]}`)));
       let doc;
       try { doc = JSON.parse(readFileSync(f, 'utf8')); } catch (e) { return emit(result(fail('BAD_INPUT', `${rest[0]} is not valid JSON: ${e.message}`))); }
-      return emit(planOp(gw, doc, { mode: flags.mode, approvals: grants, maxCostUsd: num(flags['max-cost'], 'max-cost') }));
+      const mode = flags.mode, maxCostUsd = num(flags['max-cost'], 'max-cost');
+      if (cmd === 'plan') return emit(planOp(gw, doc, { mode, approvals: grants, maxCostUsd }));
+      if (mode !== undefined && !['fake', 'offline', 'real'].includes(mode)) return emit(result(fail('BAD_INPUT', '--mode must be fake, offline or real'), 2));
+      const conc = flags.concurrency === undefined ? 2 : Number(flags.concurrency);
+      const h = await startRun(gw, doc, { mode, approvals: grants, maxCostUsd, concurrency: conc, keepGoing: !!flags['keep-going'], dryRun: !!flags['dry-run'], resume: flags.resume, idempotencyKey: flags['idempotency-key'], timeoutMs: flags['timeout-ms'] ? num(flags['timeout-ms'], 'timeout-ms') : undefined, signal });
+      if (h.error) return emit(h.error);
+      if (h.run) stderr(`gw: run ${h.run} started (cancel with: gw cancel ${h.run})\n`);
+      const stop = () => h.cancel();
+      process.once('SIGINT', stop); process.once('SIGTERM', stop);
+      try { return emit(await h.done); } finally { process.off('SIGINT', stop); process.off('SIGTERM', stop); }
+    }
+    if (cmd === 'cancel') {
+      if (!rest[0]) return emit(result(fail('BAD_INPUT', 'usage: gw cancel <run-id>'), 2));
+      return emit(await cancelRun(gw, rest[0], { waitMs: flags['timeout-ms'] ? num(flags['timeout-ms'], 'timeout-ms') : undefined }));
     }
     return emit(result(fail('UNKNOWN_COMMAND', `unknown command "${cmd}"`, undefined, ['gw --help']), 2));
   } catch (e) {

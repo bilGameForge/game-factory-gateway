@@ -28,8 +28,8 @@ these pages are the user and system documentation. Back to the [root README](../
 
 ## Status in one line
 
-Built: registry, dialects, policy, `call`, `describe`, `health`, `plan`, `mechanics`, FLX events.
-`gw serve` (local HTTP + OpenAPI) and `gw mcp` (MCP over stdio) are built. **Planned, not built:** `gw run` (orchestration, not even a recognised command yet).
+Built: registry, dialects, policy, `call`, `describe`, `health`, `plan`, `run`, `cancel`, `mechanics`, FLX events.
+`gw serve` (local HTTP + OpenAPI, including `/v1/runs`) and `gw mcp` (MCP over stdio) are built. **Planned, not built:** `sync-capabilities`.
 See [SPEC/11-roadmap.md](../SPEC/11-roadmap.md).
 
 ## Brand and regeneration

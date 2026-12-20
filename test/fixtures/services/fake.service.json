@@ -58,6 +58,24 @@
       "inputSchema": { "type": "object", "properties": { "ms": { "type": "string" } } }, "argv": ["sleep", { "pos": "ms", "optional": true }]
     },
     {
+      "name": "slow", "summary": "slow with a long timeout (cancel tests)", "risk": "read", "timeoutMs": 60000,
+      "inputSchema": { "type": "object", "properties": { "ms": { "type": "string" } } }, "argv": ["sleep", { "pos": "ms", "optional": true }]
+    },
+    {
+      "name": "nap", "summary": "slow and idempotent", "risk": "read", "idempotent": true, "timeoutMs": 300,
+      "inputSchema": { "type": "object", "properties": { "ms": { "type": "string" } } }, "argv": ["sleep", { "pos": "ms", "optional": true }]
+    },
+    {
+      "name": "flaky", "summary": "fails retryably N times (counter file)", "risk": "read",
+      "inputSchema": { "type": "object", "required": ["counter"], "properties": { "counter": { "type": "string" }, "failures": { "type": "string" } } },
+      "argv": ["flaky", { "pos": "counter" }, { "pos": "failures", "optional": true }]
+    },
+    {
+      "name": "cached", "summary": "reports a cache hit; billable in real mode", "risk": "read", "modes": ["fake", "real"], "approval": "never",
+      "cost": { "model": "fixed", "fixedUsd": 0.5, "billableModes": ["real"] },
+      "inputSchema": { "type": "object", "properties": {} }, "argv": ["cached"]
+    },
+    {
       "name": "env", "summary": "show child env", "risk": "read", "modes": ["fake", "real"], "approval": "never",
       "inputSchema": { "type": "object", "properties": {} }, "argv": ["env"]
     },
