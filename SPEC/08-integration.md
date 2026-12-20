@@ -47,9 +47,14 @@ anything not listed, so new capabilities are reachable before the descriptor cat
 Once those exist the descriptor flips them to `available` and `gw mechanics` shows live coverage. Until then the
 descriptor tags are the single source for "who implements what".
 
-**A `sync-capabilities` helper (P2).** game-factory's `capabilities` command already lists names, summaries and
-schemas. The gateway can diff a descriptor against that listing and report added, removed and changed
-capabilities, which keeps the starter descriptors honest.
+**`gw sync-capabilities game-factory` (built).** game-factory's `capabilities` command lists names, summaries,
+risks and schemas; the descriptor's `sync` block points at it, and the command reports added, removed and changed
+capabilities ([02](02-service-registry.md#keeping-descriptors-in-step-sync-capabilities)). First live run
+(2026-12-20, game-factory `main`): 139 listed, 118 not in the descriptor, all 20 listed descriptor entries
+changed. Among them, `combat3d.validate/simulate` and `fighter.validate/simulate` take `input`/`fighters` with
+`additionalProperties: false` where the descriptor still declares `file`, so calls through those entries with
+`file` are rejected by game-factory until the descriptor is synced. `--write` was not run on the builtin descriptor: the new path inputs need `x-path` review
+first.
 
 ## game-pipeline
 
@@ -142,5 +147,5 @@ the event log and the descriptors, which the lines exporter can render (services
 
 1. (done) descriptors for the four subsystems; dialect tests against fixtures.
 2. Contract tests against the **live** subsystems in `fake` mode (P1).
-3. `sync-capabilities` and `mechanics.catalog` (P2/P3).
+3. (done) `sync-capabilities`; `mechanics.catalog` (P3).
 4. game-factory calls the gateway for `pipeline.*` (P4).

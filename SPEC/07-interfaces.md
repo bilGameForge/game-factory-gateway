@@ -48,6 +48,7 @@ gw mcp                                             # MCP over stdio
 gw run <factory.json> [--mode M] [--max-cost USD] [--approve ...] [--concurrency N] [--keep-going] [--dry-run]
         [--resume <run-id>] [--idempotency-key K] [--timeout-ms N]   # execute the graph; run id on stderr; Ctrl-C cancels
 gw cancel <run-id> [--timeout-ms N]                # SIGTERM the run's process after proving the lock identity
+gw sync-capabilities <service> [--from FILE] [--write [--prune]] [--check]   # descriptor vs subsystem listing (SPEC/02)
 Global: --json  --policy FILE  --services-dir DIR  --flx-dir DIR  --trust-project  --help  --version
 ```
 

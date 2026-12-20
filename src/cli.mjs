@@ -8,6 +8,7 @@ import { loadPolicyFile } from './policy.mjs';
 import { createGateway } from './gateway.mjs';
 import { servicesOp, describeOp, mechanicsOp, planOp } from './surface.mjs';
 import { startRun, cancelRun } from './orchestrate.mjs';
+import { syncCapabilitiesOp } from './sync.mjs';
 import { createMcpServer, serveStdio } from './mcp.mjs';
 import { startHttp } from './http.mjs';
 
@@ -25,13 +26,16 @@ export const USAGE = `gw <command> [args] [--json]
   run <factory.json> [--mode M] [--max-cost USD] [--approve ..] [--concurrency N] [--keep-going] [--dry-run]
       [--resume <run-id>] [--idempotency-key K] [--timeout-ms N]   execute the factory graph (SPEC/05); Ctrl-C cancels
   cancel <run-id>                   stop a running gw run (signals its process after proving the run lock's identity)
+  sync-capabilities <svc> [--from FILE] [--write [--prune]] [--check]
+                                    diff a descriptor against the subsystem's own capability listing; report only
+                                    unless --write; --prune deletes capabilities the listing dropped; --check exits 1 on drift
   mcp                               MCP server on stdio (stdout carries only protocol messages)
 Global: --json  --policy FILE  --services-dir DIR  --flx-dir DIR  --trust-project  --help
 Env: GW_POLICY, GW_SERVICES_DIR, GW_TRUST_PROJECT_DESCRIPTORS=1, GW_APPROVE=<grants>, GW_FACTORY, GW_HTTP_TOKEN, <SERVICE>_CMD overrides.
 Exit codes: 0 ok, 1 failed, 2 bad usage/input, 3 not found, 4 conflict (LOCKED, IDEMPOTENCY_CONFLICT).`;
 
-const VALUE = new Set(['input', 'mode', 'max-cost', 'approve', 'factory', 'run', 'station', 'line', 'timeout-ms', 'policy', 'services-dir', 'flx-dir', 'gm', 'port', 'bind', 'concurrency', 'resume', 'idempotency-key']);
-const BOOL = new Set(['json', 'no-events', 'trust-project', 'help', 'version', 'keep-going', 'dry-run']);
+const VALUE = new Set(['input', 'mode', 'max-cost', 'approve', 'factory', 'run', 'station', 'line', 'timeout-ms', 'policy', 'services-dir', 'flx-dir', 'gm', 'port', 'bind', 'concurrency', 'resume', 'idempotency-key', 'from']);
+const BOOL = new Set(['json', 'no-events', 'trust-project', 'help', 'version', 'keep-going', 'dry-run', 'write', 'prune', 'check']);
 
 export function parseArgs(argv) {
   const pos = [], flags = {}, approve = [];
@@ -145,6 +149,16 @@ export async function main(argv, { env = process.env, cwd = process.cwd(), stdou
       const stop = () => h.cancel();
       process.once('SIGINT', stop); process.once('SIGTERM', stop);
       try { return emit(await h.done); } finally { process.off('SIGINT', stop); process.off('SIGTERM', stop); }
+    }
+    if (cmd === 'sync-capabilities') {
+      if (rest.length !== 1) return emit(result(fail('BAD_INPUT', 'usage: gw sync-capabilities <service> [--from FILE] [--write [--prune]] [--check]'), 2));
+      let fromDoc;
+      if (flags.from !== undefined) {
+        const f = resolve(cwd, flags.from);
+        if (!existsSync(f)) return emit(result(fail('NOT_FOUND', `no such file: ${flags.from}`)));
+        try { fromDoc = JSON.parse(readFileSync(f, 'utf8')); } catch (e) { return emit(result(fail('BAD_INPUT', `${flags.from} is not valid JSON: ${e.message}`))); }
+      }
+      return emit(await syncCapabilitiesOp(gw, rest[0], { fromDoc, fromFile: flags.from, write: !!flags.write, prune: !!flags.prune, check: !!flags.check }));
     }
     if (cmd === 'cancel') {
       if (!rest[0]) return emit(result(fail('BAD_INPUT', 'usage: gw cancel <run-id>'), 2));

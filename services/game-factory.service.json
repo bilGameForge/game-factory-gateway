@@ -2,7 +2,7 @@
   "gw": 1,
   "id": "game-factory",
   "title": "game-factory: capability registry behind CLI/HTTP/MCP",
-  "description": "Node CLI `factory call <capability> '<json>' --json` returns {ok,data,error,next}; exit 0/1/2/3/4. Command: $GAME_FACTORY_CMD, else a sibling checkout (node), else `factory` on PATH. Static starter capabilities only; `gw sync-capabilities` (roadmap P2) will generate the full list and exact schemas from `factory capabilities --json`.",
+  "description": "Node CLI `factory call <capability> '<json>' --json` returns {ok,data,error,next}; exit 0/1/2/3/4. Command: $GAME_FACTORY_CMD, else a sibling checkout (node), else `factory` on PATH. Hand-maintained subset of the capabilities; `gw sync-capabilities game-factory` diffs it against `factory capabilities --json` (--write updates it).",
   "version": "0.1.0",
   "kind": "cli",
   "prefix": "gf",
@@ -54,6 +54,12 @@
   "defaults": {
     "timeoutMs": 1800000,
     "maxOutputBytes": 33554432
+  },
+  "sync": {
+    "capability": "capabilities",
+    "listPath": "capabilities",
+    "argv": ["call", "{name}", { "jsonInput": true }, "--json"],
+    "exclude": ["capabilities", "call"]
   },
   "capabilities": [
     {

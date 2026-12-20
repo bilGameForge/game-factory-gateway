@@ -35,7 +35,7 @@ to say "no more than $5 today" or to see what happened.
 * Not a replacement for the subsystems' own orchestration. game-pipeline already runs its DAG; the gateway orchestrates across subsystems.
 * Not an authentication system for remote users. Approval is a property of the operator's session.
 * Built: `gw serve` (local HTTP + OpenAPI) and `gw mcp` (MCP over stdio); see [SPEC/07](../SPEC/07-interfaces.md).
-* Built: `gw run` / `gw cancel` (orchestration across subsystems), specified in [SPEC/05](../SPEC/05-orchestration.md). Not built: `sync-capabilities` ([SPEC/11](../SPEC/11-roadmap.md)).
+* Built: `gw run` / `gw cancel` (orchestration across subsystems), specified in [SPEC/05](../SPEC/05-orchestration.md). Built: `gw sync-capabilities` (keeps descriptors in step with each subsystem's own capability listing), specified in [SPEC/02](../SPEC/02-service-registry.md#keeping-descriptors-in-step-sync-capabilities).
 
 ## Threat model and trust boundaries
 

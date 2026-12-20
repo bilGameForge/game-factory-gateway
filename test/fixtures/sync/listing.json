@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "data": {
+    "capabilities": [
+      { "name": "same", "summary": "unchanged capability", "risk": "read",
+        "inputSchema": { "type": "object", "properties": { "project": { "type": "string", "description": "descriptions are ignored by the diff" } } } },
+      { "name": "validate", "summary": "validate a spec (semantic checks too)", "risk": "read",
+        "inputSchema": { "type": "object", "additionalProperties": false, "required": ["input"], "properties": { "project": { "type": "string" }, "input": { "type": "string" } } } },
+      { "name": "risky", "summary": "became dangerous upstream", "risk": "exec", "inputSchema": { "type": "object", "properties": {} } },
+      { "name": "safe", "summary": "upstream says read, descriptor is stricter", "risk": "read", "inputSchema": { "type": "object", "properties": {} } },
+      { "name": "flagged", "summary": "argv reads an input the listing drops", "risk": "read", "inputSchema": { "type": "object", "properties": { "y": { "type": "string" } } } },
+      { "name": "soon", "summary": "now shipped", "risk": "read", "inputSchema": { "type": "object", "properties": {} } },
+      { "name": "fresh", "summary": "new upstream capability", "risk": "write",
+        "inputSchema": { "type": "object", "properties": { "dir": { "type": "string" }, "shape": { "oneOf": [{ "type": "string" }, { "type": "object" }] } } } }
+    ]
+  },
+  "error": null,
+  "next": []
+}

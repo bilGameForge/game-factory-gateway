@@ -5,8 +5,7 @@ GW-PLN-001..006). **`gw run` and `gw cancel` are built** (roadmap P2, `src/orche
 GW-CLI-016/017, GW-HTTP-009). This document is the contract; where it says "must" it is a requirement. Deliberately
 deferred: a `when:` condition on stations (so `skipped` only ever means budget), a `cached` verdict from a `plan`
 call before dispatching `build` (a station is one call), and replaying a station result across a `--resume` (the
-replay memo is per process; resume already skips `succeeded`/`cached` stations). `sync-capabilities` stays P2-open
-([11](11-roadmap.md)).
+replay memo is per process; resume already skips `succeeded`/`cached` stations).
 
 ## Scope: across subsystems, not inside them
 

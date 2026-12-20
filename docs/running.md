@@ -38,6 +38,7 @@ raw envelope with `--json`.
 | `plan <factory.json>` | order, waves, verdicts, estimated cost | none | `--mode`, `--max-cost`, `--approve` apply to every station |
 | `run <factory.json>` | execute the factory graph: schedule, dispatch through the same pipeline as `call`, retry, resume | whatever its stations do; policy, caps and budgets apply per station | `--mode`, `--max-cost`, `--approve`, `--concurrency N` (2), `--keep-going`, `--dry-run`, `--resume <run-id>`, `--idempotency-key K`, `--timeout-ms N`; prints the run id on stderr; Ctrl-C cancels |
 | `cancel <run-id>` | stop a running `gw run` (SIGTERM to its process, after proving the run lock's identity) | none | `--timeout-ms N` = how long to wait for it to stop (10 s) |
+| `sync-capabilities <svc>` | diff the descriptor against the subsystem's own capability listing: added, removed, changed, risk escalations, unconfined path inputs | calls the descriptor's `sync.capability` (a read capability) unless `--from FILE` | report only; `--check` exits 1 on drift; `--write` updates the descriptor (never lowers a risk), `--prune` also deletes dropped entries. CLI only |
 | `serve [--port N] [--bind ADDR]` | local HTTP + generated OpenAPI + SSE events | surface `http`: read/write only by default | non-loopback `--bind` needs `GW_HTTP_TOKEN` |
 | `mcp` | MCP over stdio | surface `mcp`: read/write only by default | stdout carries protocol messages only |
 
