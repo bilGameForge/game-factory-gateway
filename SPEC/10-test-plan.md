@@ -188,7 +188,7 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 | GW-CLI-007 | health: up exits 0; down exits 1 with SERVICE_DOWN | done | `test/cli.test.mjs` |
 | GW-CLI-008 | plan: executes nothing, exit 0 with verdicts; cycle exit 2; missing file exit 3; bad JSON exit 2 | done | `test/cli.test.mjs` |
 | GW-CLI-009 | mechanics: index, concept lookup (bare or gm: prefix), unknown (3), malformed (2); services --gm filters | done | `test/cli.test.mjs` |
-| GW-CLI-010 | serve and mcp are explicit NOT_IMPLEMENTED stubs (exit 1) | done | `test/cli.test.mjs` |
+| GW-CLI-010 | serve and mcp: usage errors exit 2; serve starts on loopback and stops cleanly | done | `test/cli.test.mjs` |
 | GW-CLI-011 | usage: no args/--help print usage (exit 0); unknown command and unknown option exit 2 | done | `test/cli.test.mjs` |
 | GW-CLI-012 | parseArgs: repeated and comma-separated --approve, inline = values | done | `test/cli.test.mjs` |
 | GW-CLI-013 | project descriptors are skipped unless --trust-project; skipped ones produce a warning | done | `test/cli.test.mjs` |
@@ -239,25 +239,26 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 
 | ID | Case | Status | File |
 |---|---|---|---|
-| GW-HTTP-001 | `gw serve` binds loopback only and refuses other addresses without a token | P3 | |
-| GW-HTTP-002 | requests with a non-loopback `Host` header are rejected (DNS rebinding) | P3 | |
-| GW-HTTP-003 | `/openapi.json` validates and lists every available capability with its input schema | P3 | |
-| GW-HTTP-004 | `POST /v1/call/...` returns the envelope; status codes follow the mapping table | P3 | |
-| GW-HTTP-005 | `exec` and `net` capabilities are refused over HTTP; an approval field in the body is ignored | P3 | |
-| GW-HTTP-006 | request body size limit | P3 | |
-| GW-HTTP-007 | `/v1/events` streams new events and honours the `run` filter | P3 | |
-| GW-HTTP-008 | no CORS headers by default; bearer token enforced when configured | P3 | |
+| GW-HTTP-001 | `gw serve` binds loopback only and refuses other addresses without a token | done | `test/http.test.mjs` |
+| GW-HTTP-002 | requests with a non-loopback `Host` header are rejected (DNS rebinding) | done | `test/http.test.mjs` |
+| GW-HTTP-003 | `/openapi.json` validates and lists every available capability with its input schema | done | `test/http.test.mjs` |
+| GW-HTTP-004 | `POST /v1/call/...` returns the envelope; status codes follow the mapping table | done | `test/http.test.mjs` |
+| GW-HTTP-005 | `exec` and `net` capabilities are refused over HTTP; an approval field in the body is ignored | done | `test/http.test.mjs` |
+| GW-HTTP-006 | request body size limit | done | `test/http.test.mjs` |
+| GW-HTTP-007 | `/v1/events` streams new events and honours the `run` filter | done | `test/http.test.mjs` |
+| GW-HTTP-008 | no CORS headers by default; bearer token enforced when configured | done | `test/http.test.mjs` |
 
 ## MCP surface (`gw mcp`)
 
 | ID | Case | Status | File |
 |---|---|---|---|
-| GW-MCP-001 | `initialize` and `tools/list` produce one tool per available capability plus the discovery tools | P3 | |
-| GW-MCP-002 | tool results are envelopes with `isError` derived from `ok` | P3 | |
-| GW-MCP-003 | `exec` and `net` tools are not exposed by default | P3 | |
-| GW-MCP-004 | an `approve` argument is not accepted by any tool | P3 | |
-| GW-MCP-005 | `proposed` capabilities are listed as proposed and fail with `UNSUPPORTED` | P3 | |
-| GW-MCP-006 | malformed JSON-RPC and unknown methods return protocol errors without crashing | P3 | |
+| GW-MCP-001 | `initialize` and `tools/list` produce one tool per capability the mcp surface may call (proposed ones included) plus the discovery tools | done | `test/mcp.test.mjs` |
+| GW-MCP-002 | tool results are envelopes with `isError` derived from `ok` | done | `test/mcp.test.mjs` |
+| GW-MCP-003 | `exec` and `net` tools are not exposed by default | done | `test/mcp.test.mjs` |
+| GW-MCP-004 | an `approve` argument is not accepted by any tool | done | `test/mcp.test.mjs` |
+| GW-MCP-005 | `proposed` capabilities are listed as proposed and fail with `UNSUPPORTED` | done | `test/mcp.test.mjs` |
+| GW-MCP-006 | malformed JSON-RPC and unknown methods return protocol errors without crashing | done | `test/mcp.test.mjs` |
+| GW-MCP-007 | `gw mcp` over real stdio: stdout carries only protocol messages | done | `test/mcp.test.mjs` |
 
 ## Capability sync
 

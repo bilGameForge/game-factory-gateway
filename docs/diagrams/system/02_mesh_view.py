@@ -19,5 +19,5 @@ def diagram() -> Diagram:
         gw >> d.edge("argv") >> gp
         gw >> d.edge("argv") >> ab
         gw >> d.edge("argv") >> aa
-        d.caption("**Figure 2:** mesh view; each spoke speaks its own dialect, the hub returns one envelope. HTTP and MCP front doors are planned, not built")
+        d.caption("**Figure 2:** mesh view; each spoke speaks its own dialect, the hub returns one envelope. HTTP and MCP front doors are built")
     return d

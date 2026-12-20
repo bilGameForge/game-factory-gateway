@@ -50,7 +50,7 @@ check on; `gw plan` and `gw run --dry-run` agree on order and verdicts.
 ## P3: surfaces and mechanics routing
 
 * `gw serve` (loopback HTTP, OpenAPI 3.1 generated from the registry, SSE event stream) and `gw mcp` (stdio),
-  both honouring `surfaceRisks`; GW-HTTP-001..008 and GW-MCP-001..006.
+  both honouring `surfaceRisks`; **delivered**, GW-HTTP-001..008 and GW-MCP-001..007 pass.
 * game-factory ships `mechanics.catalog` and `mechanics.check` (a proposal in game-factory, [08](08-integration.md));
   the gateway flips the two descriptor entries from `proposed` to `available`; GW-INT-007 and GW-INT-008.
 * `gw mechanics` hierarchy expansion driven by the vendored `gm` vocabulary is already built; P3 adds coverage

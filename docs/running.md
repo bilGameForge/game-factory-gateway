@@ -16,9 +16,10 @@ gw <command> [args] [--json]
        [--factory ID] [--run ID] [--station ID] [--line ID] [--timeout-ms N] [--no-events]
   health [svc] [--timeout-ms N]     run each service's health check
   plan <factory.json> [--mode M] [--max-cost USD] [--approve ..]   topological order + policy verdicts; executes nothing
-  serve | mcp                       local HTTP / MCP stdio surfaces (not in this build; see SPEC/11-roadmap.md)
+  serve [--port N] [--bind ADDR]    local HTTP surface (default 127.0.0.1:7878; --port 0 picks a free port)
+  mcp                               MCP over stdio (newline-delimited JSON-RPC)
 Global: --json  --policy FILE  --services-dir DIR  --flx-dir DIR  --trust-project  --help
-Env: GW_POLICY, GW_SERVICES_DIR, GW_TRUST_PROJECT_DESCRIPTORS=1, GW_APPROVE=<grants>, GW_FACTORY, <SERVICE>_CMD overrides.
+Env: GW_HTTP_TOKEN, GW_POLICY, GW_SERVICES_DIR, GW_TRUST_PROJECT_DESCRIPTORS=1, GW_APPROVE=<grants>, GW_FACTORY, <SERVICE>_CMD overrides.
 Exit codes: 0 ok, 1 failed, 2 bad usage/input, 3 not found, 4 conflict.
 ```
 
@@ -35,11 +36,30 @@ raw envelope with `--json`.
 | `call <svc>.<cap>` | policy, spawn, normalise, emit events | per capability | logical names such as `audio.build` also work |
 | `health [svc]` | runs the health check of one or all services | spawns a harmless probe | exit 1 `SERVICE_DOWN` if any is down |
 | `plan <factory.json>` | order, waves, verdicts, estimated cost | none | `--mode`, `--max-cost`, `--approve` apply to every station |
-| `serve` | planned HTTP + OpenAPI | | exits 1 `NOT_IMPLEMENTED` today |
-| `mcp` | planned MCP over stdio | | exits 1 `NOT_IMPLEMENTED` today |
+| `serve [--port N] [--bind ADDR]` | local HTTP + generated OpenAPI + SSE events | surface `http`: read/write only by default | non-loopback `--bind` needs `GW_HTTP_TOKEN` |
+| `mcp` | MCP over stdio | surface `mcp`: read/write only by default | stdout carries protocol messages only |
 
 `gw run` (orchestration) is specified in [SPEC/05](../SPEC/05-orchestration.md) but is **not a command yet**: it prints
 `UNKNOWN_COMMAND` and exits 2.
+
+## HTTP and MCP surfaces
+
+```
+gw serve --port 7878                    # prints: gw serve listening on http://127.0.0.1:7878
+curl -s localhost:7878/v1/services
+curl -s -X POST localhost:7878/v1/call/<svc>/<cap> -d '{"input":{},"mode":"fake"}'
+curl -s localhost:7878/openapi.json     # raw OpenAPI 3.1 document, not an envelope
+```
+
+Other routes: `/v1/services/{id}`, `/v1/mechanics`, `POST /v1/plan`, `/v1/health`, `/v1/events` (SSE, `?run=`). Every response
+except `/openapi.json` is the envelope; `/v1/runs*` returns 501 until `gw run` exists. Approvals come from the server's own
+`GW_APPROVE` / `--approve`; an `approval` field in a body is ignored. A non-loopback `--bind` is refused (exit 2) unless
+`GW_HTTP_TOKEN` is set (16+ characters), and then every request needs `Authorization: Bearer <token>`. Requests with a
+non-loopback `Host` header get `HOST_DENIED` (403). There are no CORS headers and bodies are capped at 1 MiB.
+
+MCP client config: `{"command": "gw", "args": ["mcp"]}`. Tools: `gw_services`, `gw_describe`, `gw_mechanics`, `gw_plan`,
+`gw_call`, `gw_health`, plus one tool per capability the `mcp` surface allows (`<service>__<capability>`, or the
+descriptor's `tool` field). An `approve` argument is rejected with `BAD_INPUT`.
 
 ## Flags
 
@@ -63,6 +83,7 @@ raw envelope with `--json`.
 
 | Variable | Effect |
 |---|---|
+| `GW_HTTP_TOKEN` | bearer token for `gw serve` (16+ characters); required for a non-loopback `--bind` |
 | `GW_POLICY` | path to the policy file |
 | `GW_SERVICES_DIR` | extra descriptors directory |
 | `GW_TRUST_PROJECT_DESCRIPTORS=1` | same as `--trust-project` |
@@ -101,7 +122,7 @@ Policy fields and defaults are in [SPEC/04](../SPEC/04-routing-and-policy.md#pol
 | Exit | Meaning | Typical codes |
 |---|---|---|
 | 0 | ok | |
-| 1 | failed | `APPROVAL_REQUIRED`, `BUDGET_EXCEEDED`, `FORBIDDEN`, `SERVICE_DOWN`, `TIMEOUT`, `NOT_IMPLEMENTED`, `TASK_FAILED` |
+| 1 | failed | `APPROVAL_REQUIRED`, `BUDGET_EXCEEDED`, `FORBIDDEN`, `SERVICE_DOWN`, `TIMEOUT`, `UNAUTHORIZED`, `HOST_DENIED`, `TASK_FAILED` |
 | 2 | usage or bad input | `BAD_INPUT`, `UNKNOWN_COMMAND`, `PATH_DENIED`, `BUDGET_REQUIRED`, `MODE_UNSUPPORTED`, `CYCLE` |
 | 3 | not found | `UNKNOWN_SERVICE`, `UNKNOWN_CAPABILITY`, `NOT_FOUND`, `SERVICE_NOT_FOUND` |
 | 4 | conflict | `AMBIGUOUS_ROUTE`, `AMBIGUOUS_CONCEPT`, `CONFLICT`, `EXISTS`, `LOCKED` |

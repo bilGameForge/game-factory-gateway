@@ -34,7 +34,8 @@ to say "no more than $5 today" or to see what happened.
 * Not a network proxy or a production API gateway. It is a developer-machine tool for a local factory.
 * Not a replacement for the subsystems' own orchestration. game-pipeline already runs its DAG; the gateway orchestrates across subsystems.
 * Not an authentication system for remote users. Approval is a property of the operator's session.
-* Not built yet: `gw run` (orchestration), `gw serve` (HTTP + OpenAPI), `gw mcp`. They are specified in [SPEC/05](../SPEC/05-orchestration.md) and [SPEC/07](../SPEC/07-interfaces.md) and scheduled in [SPEC/11](../SPEC/11-roadmap.md). Today `gw serve` and `gw mcp` exit 1 with `NOT_IMPLEMENTED`, and `gw run` is an `UNKNOWN_COMMAND` (exit 2).
+* Built: `gw serve` (local HTTP + OpenAPI) and `gw mcp` (MCP over stdio); see [SPEC/07](../SPEC/07-interfaces.md).
+* Not built yet: `gw run` (orchestration). It is specified in [SPEC/05](../SPEC/05-orchestration.md) and [SPEC/07](../SPEC/07-interfaces.md) and scheduled in [SPEC/11](../SPEC/11-roadmap.md). Today `gw run` is an `UNKNOWN_COMMAND` (exit 2).
 
 ## Threat model and trust boundaries
 

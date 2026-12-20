@@ -35,6 +35,6 @@ Calls run in `fake` mode (the subsystem's free, deterministic stub). `real` mode
 
 ## What is not built yet
 
-`gw run` (executing a whole factory graph), `gw serve` (HTTP + OpenAPI) and `gw mcp` are planned
-([roadmap](../../SPEC/11-roadmap.md)). Today `gw serve` and `gw mcp` exit 1 with `NOT_IMPLEMENTED`; `gw run` is an unknown command.
+`gw run` (executing a whole factory graph) is planned
+([roadmap](../../SPEC/11-roadmap.md)); today it is an unknown command. `gw serve` and `gw mcp` are built (see [Running](../running.md#http-and-mcp-surfaces)).
 What exists: `services`, `mechanics`, `describe`, `call`, `health`, `plan`.

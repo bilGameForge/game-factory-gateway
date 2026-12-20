@@ -8,7 +8,10 @@
 |---|---|---|---|
 | `UNKNOWN_SERVICE: no service "x"` | 3 | typo or descriptor not loaded | `gw services`; check `GW_SERVICES_DIR`; project descriptors need `--trust-project` |
 | `UNKNOWN_COMMAND: unknown command "run"` | 2 | `gw run` is not built | use `gw plan` and `gw call` |
-| `NOT_IMPLEMENTED: gw serve ...` | 1 | HTTP / MCP surfaces are planned | none yet ([roadmap](../../SPEC/11-roadmap.md)) |
+| `HOST_DENIED` (HTTP 403) | 1 | request `Host` header is not a loopback name or the bound address (DNS rebinding defence) | call it as `127.0.0.1` or `localhost` |
+| `BAD_INPUT` on `gw serve --bind` | 2 | non-loopback bind without a token | set `GW_HTTP_TOKEN` (16+ characters) first |
+| `UNAUTHORIZED` (HTTP 401) | 1 | `GW_HTTP_TOKEN` is set and the request lacks `Authorization: Bearer <token>` | send the header |
+| `FORBIDDEN` over HTTP or MCP | 1 | `exec`/`net` capabilities are not exposed on those surfaces by default | use the CLI, or widen `surfaceRisks` in the policy |
 | `SERVICE_DOWN` (from `gw health`) | 1 | command not found | set `<SERVICE>_CMD` or check out the sibling repo |
 | `SERVICE_NOT_FOUND` | 3 | spawn `ENOENT` | same |
 | `BAD_INPUT` ... `$.goal: required` | 2 | input fails the schema | `gw describe svc.cap` and fix the JSON |

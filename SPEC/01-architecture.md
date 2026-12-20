@@ -13,8 +13,8 @@ flowchart LR
   end
   subgraph gw["gw (one Node process per invocation)"]
     CLI[cli.mjs]
-    HTTP[HTTP surface P3]:::p
-    MCP[MCP surface P3]:::p
+    HTTP[HTTP surface: gw serve]
+    MCP[MCP surface: gw mcp]
     GWY[gateway.mjs<br/>call / health / services]
     REG[registry.mjs<br/>descriptors + routing]
     CON[concepts.mjs<br/>gm concept resolution]
@@ -39,8 +39,8 @@ flowchart LR
   M --> MCP
   GF --> CLI
   CLI --> GWY
-  HTTP -.-> GWY
-  MCP -.-> GWY
+  HTTP --> GWY
+  MCP --> GWY
   ORC -.-> GWY
   PLAN --> REG
   PLAN --> POL
@@ -138,5 +138,5 @@ exists to manage.
 1. **CLI per call (built).** `gw call ...` is a short-lived process; state lives in files. Works from any agent
    or script.
 2. **Library (built).** `createGateway()` can be imported by another Node program (game-factory's CLI could embed it).
-3. **Local daemon (P3, optional).** `gw serve` binds `127.0.0.1` for IDEs and for `gw run` jobs that outlive a
+3. **Local daemon (built, optional).** `gw serve` binds `127.0.0.1` for IDEs and for `gw run` jobs that outlive a
    terminal. It uses the same library and the same policy; see [07](07-interfaces.md).

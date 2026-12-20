@@ -27,7 +27,7 @@ Nothing is spawned unless every check passes.
 | depth | `LOOP_DETECTED` | a subsystem is calling the gateway recursively; raise `maxDepth` only if intended (default 3) |
 | mode | `MODE_UNSUPPORTED`, `FORBIDDEN` | use a mode the capability supports and `allowModes` permits |
 | risk | `FORBIDDEN` | `allowRisks` |
-| surface | `FORBIDDEN` | applies to the planned HTTP and MCP surfaces |
+| surface | `FORBIDDEN` | applies to the HTTP and MCP surfaces |
 | path | `PATH_DENIED` | keep path inputs inside `roots` (default: the current directory) |
 | approval | `APPROVAL_REQUIRED` | `--approve <svc.cap>` or `GW_APPROVE` |
 | cost | `BUDGET_REQUIRED`, `COST_UNKNOWN`, `BUDGET_EXCEEDED` | `--max-cost`, raise a budget, or choose a cheaper call |

@@ -81,4 +81,4 @@ You get `OK` and the stage list from game-pipeline, normalised. Drop `--no-event
 * [User manual](usermanual/README.md) for the guided tour.
 * [how-to.md](how-to.md) for recipes: a budgeted real call, a factory plan, adding a service.
 * [running.md](running.md) for every flag.
-* Not available yet: `gw run`, `gw serve`, `gw mcp` (see [Status](README.md#status-in-one-line)).
+* Not available yet: `gw run` (see [Status](README.md#status-in-one-line)).

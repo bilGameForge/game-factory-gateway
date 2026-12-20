@@ -5,9 +5,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `gw serve [--port N] [--bind ADDR]`: local HTTP surface (loopback by default, bearer token via `GW_HTTP_TOKEN`), a generated
+  OpenAPI 3.1 document at `/openapi.json`, and a server-sent events stream at `/v1/events`. GW-HTTP-001..008.
+- `gw mcp`: MCP over stdio (newline-delimited JSON-RPC 2.0), one tool per capability the `mcp` surface allows plus
+  `gw_services`, `gw_describe`, `gw_mechanics`, `gw_plan`, `gw_call`, `gw_health`. GW-MCP-001..007.
+- Optional capability field `tool` (MCP tool name override) in `schemas/service.v1.json`.
+- Shared surface operations module `src/surface.mjs` used by both servers.
+- New env var `GW_HTTP_TOKEN`; new flags `--port`, `--bind`.
+
+### Removed
+- The `NOT_IMPLEMENTED` error code is no longer produced.
+
 ### Docs
 - User and system documentation suite under `docs/`: getting started, purpose, architecture, CLI reference, how-to recipes,
-  a seven-chapter user manual, and a diagram gallery. `gw run`, `gw serve` and `gw mcp` are documented as planned.
+  a seven-chapter user manual, and a diagram gallery. `gw run` is documented as planned.
 - Diagrams as code (`docs/diagrams/`, `render.sh`): system context, mesh view, components, request lifecycle sequence,
   policy pipeline, dialect normalisation, plan waves, mechanics routing.
 - Brand kit (`tools/brand/gen.mjs`, `docs/assets/`, `assets/`): sky-blue mesh-router emblem, hero, icon, social card, subsystem icons.
@@ -35,4 +47,4 @@ First release: **P0**, the registry, dialects, policy and single calls.
 - `npm run verify`: static checks plus the `node --test` suite.
 
 ### Not yet built
-- `gw run` orchestration, `gw serve` (HTTP + OpenAPI), `gw mcp`; non-CLI service kinds. See `SPEC/11-roadmap.md`.
+- `gw run` orchestration; non-CLI service kinds. See `SPEC/11-roadmap.md`.
