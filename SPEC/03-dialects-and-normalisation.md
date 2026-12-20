@@ -59,7 +59,6 @@ Gateway-originated codes that do not come from a child (policy and routing):
 | `COST_UNKNOWN` | 1 | unknown cost and `unknownCost: deny` |
 | `LOOP_DETECTED` | 1 | hop depth reached `maxDepth` |
 | `SERVICE_DOWN` | 1 | `gw health` found a service down |
-| `NOT_IMPLEMENTED` | 1 | `gw serve` / `gw mcp` in this build |
 | `INVALID_DESCRIPTOR` | 2 | descriptor validation |
 | `IDEMPOTENCY_CONFLICT` | 4 | orchestrator, P2 |
 | `INTERNAL` | 1 | gateway bug; includes the message |

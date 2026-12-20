@@ -20,7 +20,7 @@ guarded by a hashed manifest and a drift check.
 
 The hub is a hub-and-spokes local mesh: every service is reached by argv, never over a network. Capability counts
 today: game-factory 25, game-pipeline 5, audio-build 7, ai-audio 3. The HTTP (`gw serve`) and MCP (`gw mcp`) front
-doors are **planned**; the CLI is the only surface built.
+doors are **built**, alongside the CLI.
 
 ## Layers and components
 

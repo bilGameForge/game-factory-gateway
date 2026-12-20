@@ -26,8 +26,8 @@ Zero runtime dependencies, Node >= 20 (ESM).
 ## Status
 
 **P0 is built:** descriptor registry, dialect adapters (`gf`, `gp`, `ab`, `aa`, `bare`), policy engine, single calls,
-health checks, `gw plan`, FLX event emission, routing by gameplay concept. **Specified, not built:** `gw run`
-(orchestration), `gw serve` (local HTTP + OpenAPI), `gw mcp`. See [SPEC/11-roadmap.md](SPEC/11-roadmap.md).
+health checks, `gw plan`, FLX event emission, routing by gameplay concept. The local HTTP surface (`gw serve`, with generated OpenAPI) and MCP over stdio (`gw mcp`) are built.
+**Specified, not built:** `gw run` (orchestration). See [SPEC/11-roadmap.md](SPEC/11-roadmap.md).
 
 ## Getting Started
 

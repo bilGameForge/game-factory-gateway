@@ -94,8 +94,20 @@ test('GW-CLI-009 mechanics: index, concept lookup (bare or gm: prefix), unknown 
   const only = await gw(['services', '--gm', 'parry', '--json']);
   assert.deepEqual(only.json.data.services.map((s) => s.id), ['game-factory']);
 });
-test('GW-CLI-010 serve and mcp are explicit NOT_IMPLEMENTED stubs (exit 1)', async () => {
-  for (const c of ['serve', 'mcp']) { const r = await gw([c, '--json']); assert.equal(r.exit, 1); assert.equal(r.json.error.code, 'NOT_IMPLEMENTED'); }
+test('GW-CLI-010 serve and mcp: usage errors exit 2; serve starts on loopback and stops cleanly', async () => {
+  assert.equal((await gw(['serve', '--bind', '0.0.0.0', '--json'])).exit, 2);
+  assert.equal((await gw(['serve', '--port', 'x', '--json'])).exit, 2);
+  assert.equal((await gw(['serve', 'extra', '--json'])).exit, 2);
+  assert.equal((await gw(['mcp', 'extra', '--json'])).exit, 2);
+  const ac = new AbortController(); let out = '', url, status;
+  const exit = await main(['--services-dir', SERVICES, 'serve', '--port', '0', '--json', '--no-events'], {
+    env: fakeEnv(), cwd: tmp(), stdout: (s) => { out += s; }, stderr: () => {}, signal: ac.signal,
+    onReady: (s) => { url = s.url; fetch(`${s.url}/v1/services`).then((r) => { status = r.status; }, () => {}).finally(() => ac.abort()); },
+  });
+  assert.equal(exit, 0);
+  assert.equal(status, 200);
+  assert.match(url, /^http:\/\/127\.0\.0\.1:\d+$/);
+  assert.equal(JSON.parse(out).data.url, url);
 });
 test('GW-CLI-011 usage: no args/--help print usage (exit 0); unknown command and unknown option exit 2', async () => {
   assert.match((await gw([])).out, /gw <command>/);

@@ -23,7 +23,7 @@ export function topoSort(ids, deps) {
   return { order, waves };
 }
 
-export function planFactory(doc, { registry, gateway, mode, approvals = [], maxCostUsd, routes = {} } = {}) {
+export function planFactory(doc, { registry, gateway, mode, approvals = [], maxCostUsd, routes = {}, surface = 'cli' } = {}) {
   const bad = (m, d) => result(fail('BAD_INPUT', m, d));
   if (!doc || doc.flx !== 1 || doc.kind !== 'flx.factory') return bad('not an flx.factory document (needs flx:1, kind "flx.factory")');
   if (!Array.isArray(doc.stations) || !doc.stations.length) return bad('factory has no stations');
@@ -49,7 +49,7 @@ export function planFactory(doc, { registry, gateway, mode, approvals = [], maxC
     const r = registry.resolve(name, { routes });
     if (r.error) return { ...row, runnable: false, verdict: { allow: false, code: r.error.error.code, message: r.error.error.message } };
     const inputErrors = validate(r.capability.inputSchema, s.params ?? {});
-    const v = gateway.policy.evaluate({ service: r.service, capability: r.capability, input: s.params ?? {}, mode, surface: 'cli', approvals, maxCostUsd, depth: 0 });
+    const v = gateway.policy.evaluate({ service: r.service, capability: r.capability, input: s.params ?? {}, mode, surface, approvals, maxCostUsd, depth: 0 });
     return { ...row, resolved: `${r.service.id}.${r.capability.name}`, via: r.via, runnable: v.allow && !inputErrors.length, risk: v.effective.risk, mode: v.effective.mode, billable: v.effective.billable, approvalRequired: v.effective.approvalRequired && !v.effective.approved,
       estimatedUsd: r.capability.cost?.model === 'fixed' && v.effective.billable ? r.capability.cost.fixedUsd : null,
       verdict: inputErrors.length ? { allow: false, code: 'BAD_INPUT', message: inputErrors[0], problems: inputErrors } : v.allow ? { allow: true, code: null } : { allow: false, code: v.deny.code, message: v.deny.message } };

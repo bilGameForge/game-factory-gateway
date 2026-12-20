@@ -29,7 +29,7 @@ these pages are the user and system documentation. Back to the [root README](../
 ## Status in one line
 
 Built: registry, dialects, policy, `call`, `describe`, `health`, `plan`, `mechanics`, FLX events.
-**Planned, not built:** `gw run` (orchestration, not even a recognised command yet), `gw serve` (HTTP + OpenAPI), `gw mcp`.
+`gw serve` (local HTTP + OpenAPI) and `gw mcp` (MCP over stdio) are built. **Planned, not built:** `gw run` (orchestration, not even a recognised command yet).
 See [SPEC/11-roadmap.md](../SPEC/11-roadmap.md).
 
 ## Brand and regeneration

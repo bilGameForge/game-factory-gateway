@@ -4,10 +4,11 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ok, fail, result } from './envelope.mjs';
 import { loadRegistry, defaultDirs, GW_ROOT } from './registry.mjs';
-import { concepts } from './concepts.mjs';
 import { loadPolicyFile } from './policy.mjs';
 import { createGateway } from './gateway.mjs';
-import { planFactory } from './plan.mjs';
+import { servicesOp, describeOp, mechanicsOp, planOp } from './surface.mjs';
+import { createMcpServer, serveStdio } from './mcp.mjs';
+import { startHttp } from './http.mjs';
 
 export const VERSION = JSON.parse(readFileSync(join(GW_ROOT, 'package.json'), 'utf8')).version;
 export const USAGE = `gw <command> [args] [--json]
@@ -19,12 +20,13 @@ export const USAGE = `gw <command> [args] [--json]
        [--factory ID] [--run ID] [--station ID] [--line ID] [--timeout-ms N] [--no-events]
   health [svc] [--timeout-ms N]     run each service's health check
   plan <factory.json> [--mode M] [--max-cost USD] [--approve ..]   topological order + policy verdicts; executes nothing
-  serve | mcp                       local HTTP / MCP stdio surfaces (not in this build; see SPEC/11-roadmap.md)
+  serve [--port N] [--bind ADDR]    local HTTP surface (loopback; default port 7878); non-loopback --bind needs GW_HTTP_TOKEN
+  mcp                               MCP server on stdio (stdout carries only protocol messages)
 Global: --json  --policy FILE  --services-dir DIR  --flx-dir DIR  --trust-project  --help
-Env: GW_POLICY, GW_SERVICES_DIR, GW_TRUST_PROJECT_DESCRIPTORS=1, GW_APPROVE=<grants>, GW_FACTORY, <SERVICE>_CMD overrides.
+Env: GW_POLICY, GW_SERVICES_DIR, GW_TRUST_PROJECT_DESCRIPTORS=1, GW_APPROVE=<grants>, GW_FACTORY, GW_HTTP_TOKEN, <SERVICE>_CMD overrides.
 Exit codes: 0 ok, 1 failed, 2 bad usage/input, 3 not found, 4 conflict.`;
 
-const VALUE = new Set(['input', 'mode', 'max-cost', 'approve', 'factory', 'run', 'station', 'line', 'timeout-ms', 'policy', 'services-dir', 'flx-dir', 'gm']);
+const VALUE = new Set(['input', 'mode', 'max-cost', 'approve', 'factory', 'run', 'station', 'line', 'timeout-ms', 'policy', 'services-dir', 'flx-dir', 'gm', 'port', 'bind']);
 const BOOL = new Set(['json', 'no-events', 'trust-project', 'help', 'version']);
 
 export function parseArgs(argv) {
@@ -65,7 +67,14 @@ function human(res) {
   return lines.join('\n');
 }
 
-export async function main(argv, { env = process.env, cwd = process.cwd(), stdout = (s) => process.stdout.write(s), stderr = (s) => process.stderr.write(s) } = {}) {
+// Waits for SIGINT/SIGTERM, or for `signal` to abort (tests).
+const untilStopped = (signal) => new Promise((resolve) => {
+  const done = () => { process.off('SIGINT', done); process.off('SIGTERM', done); signal?.removeEventListener('abort', done); resolve(); };
+  process.once('SIGINT', done); process.once('SIGTERM', done);
+  if (signal?.aborted) done(); else signal?.addEventListener('abort', done);
+});
+
+export async function main(argv, { env = process.env, cwd = process.cwd(), stdout = (s) => process.stdout.write(s), stderr = (s) => process.stderr.write(s), stdin = process.stdin, stdoutStream = process.stdout, signal, onReady } = {}) {
   let parsed;
   const wantJson = argv.includes('--json');
   const emit = (res) => { stdout(`${wantJson ? JSON.stringify(res.envelope, null, 2) : human(res)}\n`); return res.exit; };
@@ -75,8 +84,6 @@ export async function main(argv, { env = process.env, cwd = process.cwd(), stdou
   if (flags.version) { stdout(`${VERSION}\n`); return 0; }
   if (!cmd || flags.help || cmd === 'help') { stdout(`${USAGE}\n`); return 0; }
   if (cmd === 'version') { stdout(`${VERSION}\n`); return 0; }
-  if (cmd === 'serve' || cmd === 'mcp') return emit(result(fail('NOT_IMPLEMENTED', `gw ${cmd} is specified in SPEC/07-interfaces.md but not built yet (roadmap P3)`, undefined, ['gw call', 'gw plan'])));
-
   try {
     const trustProject = flags['trust-project'] || env.GW_TRUST_PROJECT_DESCRIPTORS === '1';
     const dirs = flags['services-dir'] ? [{ path: resolve(cwd, flags['services-dir']), trust: 'user' }] : defaultDirs({ env, cwd });
@@ -85,35 +92,31 @@ export async function main(argv, { env = process.env, cwd = process.cwd(), stdou
     let policyDoc = {};
     if (policyFile) { try { policyDoc = loadPolicyFile(resolve(cwd, policyFile)); } catch (e) { return emit(result(fail('BAD_INPUT', e.message, e.problems))); } }
     const grants = [...(env.GW_APPROVE ?? '').split(',').filter(Boolean), ...flags.approve];
-    const gw = createGateway({ registry, policyDoc, cwd, env, flxDir: flags['flx-dir'] ? resolve(cwd, flags['flx-dir']) : undefined, events: !flags['no-events'] && env.GW_EVENTS !== 'off', factory: flags.factory, approvals: grants });
+    const surface = cmd === 'serve' ? 'http' : cmd === 'mcp' ? 'mcp' : 'cli';
+    const gw = createGateway({ registry, policyDoc, cwd, env, flxDir: flags['flx-dir'] ? resolve(cwd, flags['flx-dir']) : undefined, events: !flags['no-events'] && env.GW_EVENTS !== 'off', factory: flags.factory, approvals: grants, surface, keepEvents: surface === 'cli' });
     const warn = [...registry.errors.map((x) => `descriptor ${x.file}: ${x.problems[0]}`), ...registry.skipped.map((x) => `skipped ${x.file}: ${x.reason}`)];
-    if (!wantJson) for (const w of warn) stderr(`warning: ${w}\n`);
+    if (!wantJson || cmd === 'mcp') for (const w of warn) stderr(`warning: ${w}\n`);
 
-    if (cmd === 'mechanics') {
-      const idx = registry.concepts();
-      if (!rest[0]) return emit(result(ok({ concepts: [...idx.entries()].map(([concept, providers]) => ({ concept, providers })) }, ['gw mechanics parry']), 0));
-      const r = concepts().resolve(rest[0]);
-      if (r.error === 'BAD_INPUT') return emit(result(fail('BAD_INPUT', `"${rest[0]}" is not a concept (expected e.g. parry, deflect, action.defense or gm:action.defense.parry)`), 2));
-      if (r.error === 'AMBIGUOUS') return emit(result(fail('AMBIGUOUS_CONCEPT', `"${rest[0]}" matches several concepts; use the full CURIE`, { candidates: r.candidates }, r.candidates.map((c) => `gw mechanics ${c}`))));
-      if (r.error === 'UNKNOWN') return emit(result(fail('NOT_FOUND', `"${rest[0]}" is not a concept in the gm vocabulary`, { tagged: [...idx.keys()] }, ['gw mechanics'])));
-      const providers = registry.byConcept(r.curie, { expand: true });
-      if (!providers.length) return emit(result(fail('NOT_FOUND', `no capability implements ${r.curie}`, { concept: r.curie, label: r.label, narrower: r.descendants, tagged: [...idx.keys()] }, ['gw mechanics'])));
-      const callable = providers.filter((p) => p.availability === 'available');
-      return emit(result(ok({ concept: r.curie, label: r.label ?? null, providers }, callable.map((p) => `gw describe ${p.service}.${p.capability}`)), 0));
+    if (cmd === 'mcp') {
+      if (rest.length) return emit(result(fail('BAD_INPUT', 'usage: gw mcp'), 2));
+      return (await serveStdio(createMcpServer({ gw, version: VERSION, warnings: warn }), { input: stdin, output: stdoutStream })).exit;
     }
-    if (cmd === 'services') return emit(result(ok({ services: gw.services({ gm: flags.gm }), ...(warn.length ? { warnings: warn } : {}) }, ['gw describe <service>']), 0));
-    if (cmd === 'describe') {
-      const target = rest[0];
-      if (!target) return emit(result(fail('BAD_INPUT', 'usage: gw describe <service>[.<capability>]'), 2));
-      const dot = target.indexOf('.');
-      const sid = dot < 0 ? target : target.slice(0, dot);
-      const svc = registry.get(sid);
-      if (!svc) return emit(result(fail('UNKNOWN_SERVICE', `no service "${sid}"`, { services: registry.list().map((s) => s.id) }, ['gw services'])));
-      if (dot < 0) return emit(result(ok({ ...svc, capabilities: svc.capabilities.map((c) => ({ name: c.name, summary: c.summary, risk: c.risk, modes: c.modes ?? null, cost: c.cost?.model ?? 'none' })) }, svc.capabilities.slice(0, 2).map((c) => `gw describe ${sid}.${c.name}`)), 0));
-      const cap = registry.capability(sid, target.slice(dot + 1));
-      if (!cap) return emit(result(fail('UNKNOWN_CAPABILITY', `service "${sid}" has no capability "${target.slice(dot + 1)}"`, { available: svc.capabilities.map((c) => c.name) })));
-      return emit(result(ok({ service: sid, ...cap }, [`gw call ${sid}.${cap.name} --input '{}'`]), 0));
+    if (cmd === 'serve') {
+      if (rest.length) return emit(result(fail('BAD_INPUT', 'usage: gw serve [--port N] [--bind ADDR]'), 2));
+      const port = flags.port === undefined ? 7878 : Number(flags.port);
+      if (!Number.isInteger(port) || port < 0 || port > 65535) return emit(result(fail('BAD_INPUT', '--port must be an integer 0..65535'), 2));
+      const started = await startHttp({ gw, bind: flags.bind ?? '127.0.0.1', port, token: env.GW_HTTP_TOKEN || undefined, version: VERSION, warnings: warn });
+      if (started.error) return emit(started.error);
+      if (wantJson) stdout(`${JSON.stringify(ok({ url: started.url, surface: 'http', auth: env.GW_HTTP_TOKEN ? 'bearer' : 'none' }, [`curl ${started.url}/v1/services`]))}\n`);
+      else stdout(`gw serve listening on ${started.url} (Ctrl-C to stop)\n`);
+      onReady?.(started);
+      await untilStopped(signal);
+      await started.close();
+      return 0;
     }
+    if (cmd === 'mechanics') return emit(mechanicsOp(registry, rest[0]));
+    if (cmd === 'services') return emit(servicesOp(gw, { gm: flags.gm, warnings: warn }));
+    if (cmd === 'describe') return emit(describeOp(registry, rest[0]));
     if (cmd === 'call') {
       if (!rest[0]) return emit(result(fail('BAD_INPUT', 'usage: gw call <service>.<capability> [--input JSON]'), 2));
       const input = readInput(flags.input, cwd);
@@ -128,7 +131,7 @@ export async function main(argv, { env = process.env, cwd = process.cwd(), stdou
       if (!existsSync(f)) return emit(result(fail('NOT_FOUND', `no such file: ${rest[0]}`)));
       let doc;
       try { doc = JSON.parse(readFileSync(f, 'utf8')); } catch (e) { return emit(result(fail('BAD_INPUT', `${rest[0]} is not valid JSON: ${e.message}`))); }
-      return emit(planFactory(doc, { registry, gateway: gw, mode: flags.mode, approvals: grants, maxCostUsd: num(flags['max-cost'], 'max-cost'), routes: gw.policy.doc.routes }));
+      return emit(planOp(gw, doc, { mode: flags.mode, approvals: grants, maxCostUsd: num(flags['max-cost'], 'max-cost') }));
     }
     return emit(result(fail('UNKNOWN_COMMAND', `unknown command "${cmd}"`, undefined, ['gw --help']), 2));
   } catch (e) {
