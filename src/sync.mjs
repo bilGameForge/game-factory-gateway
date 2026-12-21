@@ -11,7 +11,7 @@ import { validateDescriptor, RISKS } from './registry.mjs';
 const NAME = /^[a-z][a-z0-9_.-]{0,63}$/;
 const SUMMARY_MAX = 600;
 const PATHY = /^(project|dir|directory|root|file|files|path|paths|input|inputs|out|output|outdir|manifest)$/i;
-const SUPPORTED = new Set(['type', 'enum', 'const', 'minLength', 'maxLength', 'pattern', 'minimum', 'maximum', 'minItems', 'maxItems', 'items', 'required', 'properties', 'additionalProperties', 'anyOf', '$ref', '$defs', 'description', 'title', 'default', 'examples', 'x-path']);
+const SUPPORTED = new Set(['type', 'enum', 'const', 'minLength', 'maxLength', 'pattern', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'minItems', 'maxItems', 'items', 'required', 'properties', 'additionalProperties', 'anyOf', '$ref', '$defs', 'description', 'title', 'default', 'examples', 'x-path']);
 
 const dig = (obj, path) => path.split('.').reduce((a, k) => (a && typeof a === 'object' ? a[k] : undefined), obj);
 const strip = (v) => (Array.isArray(v) ? v.map(strip) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).filter((k) => k !== 'x-path' && k !== 'description').sort().map((k) => [k, strip(v[k])])) : v);

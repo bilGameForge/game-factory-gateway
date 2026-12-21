@@ -54,6 +54,7 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 | GW-REG-011 | published descriptors contain no absolute or private paths | done | `test/registry.test.mjs` |
 | GW-REG-012 | every starter descriptor has a health check and env secrets only for real mode | done | `test/registry.test.mjs` |
 | GW-REG-013 | fixture registry loads | done | `test/registry.test.mjs` |
+| GW-REG-014 | input validation enforces `exclusiveMinimum`/`exclusiveMaximum` (used by synced game-factory schemas) | done | `test/registry.test.mjs` |
 
 ## Routing by concept (`implements[]`, `gw mechanics`)
 

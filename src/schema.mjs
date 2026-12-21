@@ -1,5 +1,5 @@
 // Zero-dep JSON-Schema subset validator (same family as game-factory's factory-core/schema.mjs):
-// type, enum, const, minLength/maxLength/pattern, minimum/maximum, minItems/maxItems/items, required,
+// type, enum, const, minLength/maxLength/pattern, minimum/maximum, exclusiveMinimum/exclusiveMaximum, minItems/maxItems/items, required,
 // properties, additionalProperties (bool|schema), anyOf, and local $ref ("#/$defs/name").
 // TODO(vendor): the vendored lines validator (vendor/flx/src/schema.mjs) could replace this once it supports
 // every keyword the descriptor schema uses (P1 in SPEC/11-roadmap.md); until then this copy is exercised by tests.
@@ -28,6 +28,8 @@ export function validate(schema, value, root = schema, path = '$') {
     if (typeof v === 'number') {
       if (s.minimum !== undefined && v < s.minimum) errs.push(`${p}: below ${s.minimum}`);
       if (s.maximum !== undefined && v > s.maximum) errs.push(`${p}: above ${s.maximum}`);
+      if (typeof s.exclusiveMinimum === 'number' && v <= s.exclusiveMinimum) errs.push(`${p}: must be > ${s.exclusiveMinimum}`);
+      if (typeof s.exclusiveMaximum === 'number' && v >= s.exclusiveMaximum) errs.push(`${p}: must be < ${s.exclusiveMaximum}`);
     }
     if (Array.isArray(v)) {
       if (s.minItems !== undefined && v.length < s.minItems) errs.push(`${p}: needs >= ${s.minItems} items`);
