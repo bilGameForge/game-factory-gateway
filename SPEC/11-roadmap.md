@@ -36,14 +36,14 @@ cleanly elsewhere; every GW-INT-00x P1 case is `done`.
 ## P2: orchestration (`gw run`)
 
 Status: **`gw run` / `gw cancel` delivered** (GW-ORC-001..017, GW-CLI-016/017, GW-HTTP-009), including `/v1/runs*` and
-`defaults.maxConcurrent`. **`sync-capabilities` delivered** (GW-CAP-001..006). **Still open in P2:** the fuzz tests
+`defaults.maxConcurrent`. **`sync-capabilities` delivered** (GW-CAP-001..007). **Still open in P2:** the fuzz tests
 (GW-SEC-002).
 
 * `gw run <factory.json>`, `gw cancel <run>`, `--resume`, `--concurrency`, `--keep-going` as specified in
   [05](05-orchestration.md): DAG scheduler over waves, FLX state machine, retries with backoff and the
   billing-safety rule, idempotency keys, budgets re-evaluated before each dispatch, run lock, orphan recovery.
 * `sync-capabilities`: diff a descriptor against a subsystem's own capability listing; report only, `--write`
-  to update (GW-CAP-001..006, delivered; rules in [02](02-service-registry.md#keeping-descriptors-in-step-sync-capabilities)).
+  to update (GW-CAP-001..007, delivered; rules in [02](02-service-registry.md#keeping-descriptors-in-step-sync-capabilities)).
 * Descriptor field `defaults.maxConcurrent` (delivered).
 * Fuzz tests for hostile input (GW-SEC-002).
 

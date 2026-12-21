@@ -12,7 +12,9 @@ All notable changes to this project are documented here. The format follows
   capabilities, path-like inputs without `x-path`, and schema keywords the gateway does not enforce. Report only by
   default; `--check` exits 1 (`DRIFT`); `--write` keeps gateway-owned fields, never lowers a declared risk, refuses a
   result that would not validate and bumps the descriptor version; `--prune` deletes dropped capabilities.
-  The game-factory descriptor declares `sync` (listing via `factory capabilities --json`). GW-CAP-001..006.
+  `--write` also adds `x-path` to every path-like input it touches, so synced capabilities are confined to the policy
+  roots (threat T-21). The game-factory descriptor declares `sync` (listing via `factory capabilities --json`).
+  GW-CAP-001..007.
 - `gw run <factory.json>` and `gw cancel <run-id>` (P2, `src/orchestrate.mjs`): schedule an `flx.factory` graph through
   `gateway.call` with `--concurrency` (and per-service `defaults.maxConcurrent`), retries with full-jitter backoff under
   the billing-safety rule, run-scoped idempotency (replay of identical dispatches, `--idempotency-key` with

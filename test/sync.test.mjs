@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync, mkdirSync, statSync, copyFileSync } from '
 import { join } from 'node:path';
 import { main } from '../src/cli.mjs';
 import { loadRegistry, validateDescriptor } from '../src/registry.mjs';
-import { readListing } from '../src/sync.mjs';
+import { readListing, diffDescriptor } from '../src/sync.mjs';
+import { createPolicy } from '../src/policy.mjs';
 import { FIXTURE_DIR, fakeEnv, tmp } from './helpers.mjs';
 
 const SYNC = join(FIXTURE_DIR, 'sync');
@@ -44,7 +45,8 @@ test('GW-CAP-001 sync-capabilities reports added, removed and changed capabiliti
   assert.equal(changeOf(d, 'safe', 'risk').direction, 'lowered');
   assert.ok(!d.changed.some((c) => ['listing', 'call'].includes(c.name)) && !d.removed.includes('call'), 'excluded entries are not compared');
   assert.ok(d.notes.some((n) => n.startsWith('fresh:') && n.includes('oneOf')), 'unsupported schema keywords are flagged');
-  assert.deepEqual(d.review.map((x) => `${x.capability}.${x.input}`).sort(), ['fresh.dir', 'validate.input'], 'new path-like inputs without x-path are listed for review');
+  assert.deepEqual(d.confined.map((x) => `${x.capability}.${x.input}:${x.xPath}`).sort(), ['fresh.dir:dir', 'validate.input:file'], 'the report previews the x-path --write would add');
+  assert.deepEqual(d.review, [], 'nothing stays unconfined once --write confines the touched inputs');
   assert.deepEqual(r.json.next, ['gw sync-capabilities syncme --from listing.json --write']);
 });
 
@@ -68,7 +70,10 @@ test('GW-CAP-003 --write applies the listing but keeps gateway-owned fields and 
   assert.deepEqual(validateDescriptor(doc), []);
   const cap = (n) => doc.capabilities.find((c) => c.name === n);
   assert.equal(cap('validate').inputSchema.properties.project['x-path'], 'dir', 'x-path carried over by property name');
-  assert.equal(cap('validate').inputSchema.properties.input['x-path'], undefined, 'no x-path is invented');
+  assert.equal(cap('validate').inputSchema.properties.input['x-path'], 'file', 'a renamed path input is confined (T-21)');
+  assert.equal(cap('fresh').inputSchema.properties.dir['x-path'], 'dir', 'a new path input is confined');
+  assert.equal(cap('fresh').inputSchema.properties.shape['x-path'], undefined, 'non-path inputs are left alone');
+  assert.equal(cap('flagged').inputSchema.properties.x['x-path'], undefined);
   assert.deepEqual(cap('validate').inputSchema.required, ['input']);
   assert.deepEqual(cap('validate').implements, ['gm:action.defense.parry']);
   assert.equal(cap('validate').idempotent, true);
@@ -107,6 +112,24 @@ test('GW-CAP-005 without --from the listing is fetched by calling the sync capab
   for (const k of ['added', 'removed', 'changed', 'becameAvailable', 'unchanged']) assert.deepEqual(live.json.data[k], file.json.data[k], k);
   const down = await gw(s, ['sync-capabilities', 'syncme'], { FAKE_SERVICE_CMD: '["definitely-not-installed-xyz"]' });
   assert.equal(down.json.ok, false);
+});
+
+test('GW-CAP-007 --write confines path-like inputs it touches, so policy denies paths outside the roots', () => {
+  const base = JSON.parse(readFileSync(join(SYNC, 'syncme.service.json'), 'utf8'));
+  const listing = [{ name: 'gen', risk: 'write', summary: 'gen', inputSchema: { type: 'object', properties: {
+    out: { type: 'string' }, files: { type: 'array', items: { type: 'string' } }, outDir: { type: 'string' }, title: { type: 'string' }, project: { type: 'string', 'x-path': 'file' },
+  } } }];
+  const { report, doc } = diffDescriptor(base, listing, { write: true });
+  assert.deepEqual(validateDescriptor(doc), []);
+  const gen = doc.capabilities.find((c) => c.name === 'gen'), props = gen.inputSchema.properties;
+  assert.deepEqual([props.out['x-path'], props.files.items['x-path'], props.outDir['x-path'], props.title['x-path'], props.project['x-path']], ['file', 'file', 'dir', undefined, 'file'], 'an upstream x-path is kept');
+  assert.deepEqual(report.confined.map((x) => x.input).sort(), ['files', 'out', 'outDir']);
+  const root = tmp('gw-sync-root-');
+  const policy = createPolicy({}, { cwd: root });
+  const ev = (input) => policy.evaluate({ service: { id: 'syncme' }, capability: gen, input, surface: 'mcp' });
+  assert.equal(ev({ out: 'build/a.json' }).allow, true);
+  assert.equal(ev({ out: '/etc/passwd' }).deny?.code, 'PATH_DENIED');
+  assert.equal(ev({ files: ['ok.txt', '../escape.txt'] }).deny?.code, 'PATH_DENIED');
 });
 
 test('GW-CAP-006 sync block validation, usage and listing errors', async () => {

@@ -182,7 +182,7 @@ The capability lists are hand-maintained snapshots. Keeping them in step with th
 ## Keeping descriptors in step: `sync-capabilities`
 
 `gw sync-capabilities <svc> [--from FILE] [--write [--prune]] [--check]` diffs a descriptor against the
-subsystem's own capability listing (built, GW-CAP-001..006, `src/sync.mjs`).
+subsystem's own capability listing (built, GW-CAP-001..007, `src/sync.mjs`).
 
 The listing comes from `--from FILE` (a recorded listing: an envelope, a data object or a bare array) or, without
 it, from calling the capability named in the descriptor's optional `sync` block through the gateway (policy,
@@ -203,9 +203,10 @@ approvals and events apply as for any call):
 Listing entries are `{name, summary, risk, inputSchema}`; a risk outside `read|write|exec|net` is treated as `exec`.
 The report lists `added`, `removed`, `changed` (per field: `summary`, `risk` with `escalated`/`lowered`, `inputs`
 added/removed/changed, `required`, other `inputSchema` details; `description` and `x-path` are not drift),
-`becameAvailable` (a `proposed` entry the subsystem now ships), `stillProposed`, `unchanged`, `review` (path-like
-string inputs such as `project`, `file`, `out` without `x-path`, which policy does not confine) and `notes`
-(schema keywords `src/schema.mjs` does not enforce, kept risks).
+`becameAvailable` (a `proposed` entry the subsystem now ships), `stillProposed`, `unchanged`, `confined` (the
+`x-path` that `--write` adds, or would add), `review` (path-like string inputs such as `project`, `file`, `out` that
+stay without `x-path` after `--write`, which policy does not confine) and `notes` (schema keywords `src/schema.mjs`
+does not enforce, kept risks).
 
 Rules:
 
@@ -216,7 +217,10 @@ Rules:
   (threat T-18 in [09](09-security.md)).
 * If a capability's `argv` reads an input the listing dropped, its schema is left alone and it is reported under
   `skipped`; the argv needs a human.
-* New capabilities are rendered from `sync.argv` with no `x-path`; review the `review` list before relying on them.
+* New capabilities are rendered from `sync.argv`. Every path-like string input (or string array) on a capability
+  `--write` adds or updates gets `x-path` if it has none: `dir` for `project`, `dir`, `directory`, `root`,
+  `outDir`, otherwise `file` (threat T-21, GW-CAP-007). A path the caller needs outside the roots is then denied
+  (`PATH_DENIED`) instead of passing unchecked; widen `roots` in policy or edit the descriptor by hand.
 * `--prune` (only with `--write`) deletes capabilities the listing no longer has; `proposed` and excluded entries
   are never pruned.
 * The rewritten descriptor must pass the same validation as at load, or nothing is written (`INVALID_DESCRIPTOR`);

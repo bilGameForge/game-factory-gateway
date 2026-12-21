@@ -1,7 +1,8 @@
 // gw sync-capabilities: diff a descriptor against the subsystem's own capability listing (SPEC/02, SPEC/11).
 // Report only by default. --write updates the descriptor file; --prune also deletes capabilities the subsystem no
 // longer lists. Gateway-owned fields (x-path, implements, cost, modes, approval, argv, ...) are never taken from the
-// listing, and a declared risk is never lowered (a stale `read` hiding a new `exec` is threat T-18).
+// listing, and a declared risk is never lowered (a stale `read` hiding a new `exec` is threat T-18). Path-like string
+// inputs that --write touches and that carry no x-path get one, so they are confined to the policy roots (T-21).
 import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { ok, fail, result } from './envelope.mjs';
@@ -89,6 +90,17 @@ const unconfined = (cap) => Object.entries(cap.inputSchema?.properties ?? {})
   .filter(([k, p]) => PATHY.test(k) && ((p?.type === 'string' && !p['x-path']) || (p?.type === 'array' && p.items?.type === 'string' && !p.items['x-path'])))
   .map(([k]) => k);
 
+const DIRISH = /^(project|dir|directory|root|outdir)$/i;
+
+/** Adds x-path to every unconfined path-like input of cap (in place); returns [{input, xPath}]. */
+function confine(cap) {
+  return unconfined(cap).map((k) => {
+    const p = cap.inputSchema.properties[k], xPath = DIRISH.test(k) ? 'dir' : 'file';
+    if (p.type === 'array') p.items['x-path'] = xPath; else p['x-path'] = xPath;
+    return { input: k, xPath };
+  });
+}
+
 function bumpPatch(v) { const m = /^(\d+)\.(\d+)\.(\d+)/.exec(v ?? ''); return m ? `${m[1]}.${m[2]}.${Number(m[3]) + 1}` : v; }
 
 /** Pure diff + (optionally) the rewritten descriptor document. */
@@ -123,7 +135,8 @@ export function diffDescriptor(doc, listing, { write = false, prune = false } = 
   if (!write) return { report };
 
   const next = structuredClone(doc);
-  const skipped = [];
+  const skipped = [], confined = [];
+  const confineAll = (c) => confined.push(...confine(c).map((x) => ({ capability: c.name, ...x })));
   const byName = new Map(next.capabilities.map((c) => [c.name, c]));
   for (const name of new Set([...changed.map((c) => c.name), ...becameAvailable])) {
     const c = byName.get(name), u = up.get(name);
@@ -133,15 +146,19 @@ export function diffDescriptor(doc, listing, { write = false, prune = false } = 
     if (rank(u.risk) > rank(c.risk)) c.risk = u.risk;
     else if (u.risk !== c.risk) notes.push(`${name}: listing says risk "${u.risk}", descriptor keeps the stricter "${c.risk}"`);
     if (lost.length) skipped.push({ name, reason: `argv reads input(s) the listing dropped: ${lost.join(', ')}; inputSchema left as is (fix argv by hand)` });
-    else c.inputSchema = carryPaths(c.inputSchema, u.inputSchema);
+    else { c.inputSchema = carryPaths(c.inputSchema, u.inputSchema); confineAll(c); }
     if (c.availability === 'proposed') delete c.availability;
   }
   if (added.length && !doc.sync?.argv) skipped.push(...added.map((c) => ({ name: c.name, reason: 'descriptor has no sync.argv, so a new capability cannot be rendered' })));
-  else for (const u of added) next.capabilities.push({ name: u.name, summary: u.summary, risk: u.risk, inputSchema: structuredClone(u.inputSchema), argv: doc.sync.argv.map((el) => (typeof el === 'string' ? el.replaceAll('{name}', u.name) : { ...el })) });
+  else for (const u of added) {
+    const c = { name: u.name, summary: u.summary, risk: u.risk, inputSchema: structuredClone(u.inputSchema), argv: doc.sync.argv.map((el) => (typeof el === 'string' ? el.replaceAll('{name}', u.name) : { ...el })) };
+    confineAll(c);
+    next.capabilities.push(c);
+  }
   const pruned = prune ? removed : [];
   if (pruned.length) next.capabilities = next.capabilities.filter((c) => !pruned.includes(c.name));
   next.version = bumpPatch(doc.version);
-  return { report: { ...report, skipped, pruned }, doc: next };
+  return { report: { ...report, skipped, pruned, confined }, doc: next };
 }
 
 /**
@@ -173,7 +190,7 @@ export async function syncCapabilitiesOp(gw, serviceId, { fromDoc, fromFile, wri
   const next = preview.doc;
   const review = next.capabilities.filter((c) => !(doc.sync?.exclude ?? []).includes(c.name) && parsed.list.some((u) => u.name === c.name))
     .flatMap((c) => unconfined(c).map((input) => ({ capability: c.name, input, note: 'path-like input without x-path is not confined by policy' })));
-  const data = { service: serviceId, file: svc.source.file, trust: svc.source.trust, source, listed: parsed.list.length, ...report, review, written: false };
+  const data = { service: serviceId, file: svc.source.file, trust: svc.source.trust, source, listed: parsed.list.length, ...report, confined: preview.report.confined, review, written: false };
   if (write && !report.inSync) {
     const problems = validateDescriptor(next);
     if (problems.length) return result(fail('INVALID_DESCRIPTOR', 'the updated descriptor would not validate; nothing was written', { problems, ...data }));

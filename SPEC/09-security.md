@@ -48,6 +48,7 @@ Status: controls marked **built** have test ids; **proposed** ones belong to the
 | T-18 | **Descriptor drift** hides a dangerous capability (descriptor says `read`, subsystem now writes) | risk is declared in the descriptor, so drift is a review problem; `gw sync-capabilities` diffs descriptors against subsystems, reports risk escalations, and `--write` never lowers a declared risk (GW-CAP-001, GW-CAP-003) | built |
 | T-19 | **Vendored FLX tampering** | `vendor/flx/MANIFEST.json` hashes every file; `npm run verify` fails on local modification or drift from the source | built: GW-SYN-002 |
 | T-20 | **Concept-name confusion** in routing by concept (alias matching two concepts) | ambiguous short names are `AMBIGUOUS_CONCEPT`, never guessed; concept routing returns candidates and never auto-calls | built: GW-MECH-006, GW-CLI-009 |
+| T-21 | **Unconfined synced paths**: a capability added or updated by `gw sync-capabilities --write` takes a path input (`project`, `out`, a renamed `file`) with no `x-path`, so an HTTP/MCP caller can read or write outside the roots | `--write` adds `x-path` to every path-like string input it touches (`dir` for `project`/`dir`/`directory`/`root`/`outDir`, otherwise `file`); the report previews them as `confined`; inputs on untouched capabilities stay listed under `review` | built: GW-CAP-001, GW-CAP-003, GW-CAP-007 |
 
 ## Fail-safe defaults
 
