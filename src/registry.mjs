@@ -73,6 +73,12 @@ export function validateDescriptor(doc, { allowRemoteHttp = false } = {}) {
       if (cost.model !== 'none' && !c.modes) e.push(`${at}.cost: billable capabilities must declare "modes"`);
     }
   }
+  if (doc.sync) {
+    const lc = doc.capabilities.find((c) => c.name === doc.sync.capability);
+    if (!lc) e.push(`$.sync.capability: "${doc.sync.capability}" is not a capability of this service`);
+    else if (lc.risk !== 'read') e.push('$.sync.capability: the listing capability must be a read capability');
+    for (const el of doc.sync.argv ?? []) if (typeof el !== 'string' && !(el?.jsonInput === true && Object.keys(el).length === 1)) e.push(`$.sync.argv: only strings and {"jsonInput":true} are allowed (inputs of a new capability are unknown): ${JSON.stringify(el)}`);
+  }
   return e;
 }
 

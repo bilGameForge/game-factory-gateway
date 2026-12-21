@@ -271,8 +271,13 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 
 | ID | Case | Status | File |
 |---|---|---|---|
-| GW-CAP-001 | `sync-capabilities` reports added, removed and changed capabilities against a recorded listing | P2 | |
-| GW-CAP-002 | `sync-capabilities` never rewrites a descriptor without `--write` | P2 | |
+| GW-CAP-001 | `sync-capabilities` reports added, removed and changed capabilities against a recorded listing | done | `test/sync.test.mjs` |
+| GW-CAP-002 | `sync-capabilities` never rewrites a descriptor without `--write` (report, `--check`, live) | done | `test/sync.test.mjs` |
+| GW-CAP-003 | `--write` applies the listing, keeps gateway-owned fields (`x-path`, `implements`, ...), never lowers a declared risk, leaves a schema alone when argv would break, bumps the descriptor version, and the result validates | done | `test/sync.test.mjs` |
+| GW-CAP-004 | `--prune` (only with `--write`) deletes capabilities the listing dropped; excluded and proposed entries stay | done | `test/sync.test.mjs` |
+| GW-CAP-005 | without `--from` the listing comes from the descriptor's `sync.capability`, called through the gateway | done | `test/sync.test.mjs` |
+| GW-CAP-006 | `sync` block validation (read capability, argv limited to strings and `{"jsonInput":true}`), usage and listing errors | done | `test/sync.test.mjs` |
+| GW-CAP-007 | `--write` adds `x-path` to path-like string and string-array inputs it touches (keeps an upstream one, leaves other inputs alone), and policy then denies paths outside the roots | done | `test/sync.test.mjs` |
 
 ## Static checks (`scripts/check.mjs`)
 

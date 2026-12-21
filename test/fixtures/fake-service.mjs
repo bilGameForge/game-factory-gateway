@@ -27,6 +27,9 @@ switch (behaviour) {
   case 'cached': // a subsystem that reports every stage as a cache hit (gp stage CACHED)
     out(env({ stages: { a: { status: 'CACHED' } } }));
     break;
+  case 'listing': // a subsystem's capability listing, read from the file named by FAKE_LISTING
+    out(JSON.stringify(JSON.parse(readFileSync(process.env.FAKE_LISTING, 'utf8'))));
+    break;
   case 'garbage':
     out('this is not json');
     break;

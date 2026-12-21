@@ -1,0 +1,61 @@
+{
+  "gw": 1,
+  "id": "syncme",
+  "title": "sync-capabilities test double (fake service, gp envelope)",
+  "version": "0.0.1",
+  "kind": "cli",
+  "prefix": "gp",
+  "dialect": "gp",
+  "command": {
+    "env": "FAKE_SERVICE_CMD",
+    "candidates": [{ "argv": ["node", "{root}/test/fixtures/fake-service.mjs"] }]
+  },
+  "env": { "pass": ["FAKE_LISTING"] },
+  "sync": { "capability": "listing", "argv": ["call", "{name}", { "jsonInput": true }], "exclude": ["listing", "call"] },
+  "capabilities": [
+    {
+      "name": "listing", "summary": "the subsystem's own capability listing", "risk": "read", "idempotent": true,
+      "inputSchema": { "type": "object", "properties": {} }, "argv": ["listing"]
+    },
+    {
+      "name": "same", "summary": "unchanged capability", "risk": "read",
+      "inputSchema": { "type": "object", "properties": { "project": { "type": "string", "x-path": "dir" } } },
+      "argv": ["call", "same", { "jsonInput": true }]
+    },
+    {
+      "name": "validate", "summary": "validate a spec", "risk": "read", "idempotent": true,
+      "implements": ["gm:action.defense.parry"],
+      "inputSchema": { "type": "object", "properties": { "project": { "type": "string", "x-path": "dir" }, "file": { "type": "string", "x-path": "file" } } },
+      "argv": ["call", "validate", { "jsonInput": true }]
+    },
+    {
+      "name": "risky", "summary": "became dangerous upstream", "risk": "read",
+      "inputSchema": { "type": "object", "properties": {} }, "argv": ["call", "risky", { "jsonInput": true }]
+    },
+    {
+      "name": "safe", "summary": "upstream says read, descriptor is stricter", "risk": "exec",
+      "inputSchema": { "type": "object", "properties": {} }, "argv": ["call", "safe", { "jsonInput": true }]
+    },
+    {
+      "name": "gone", "summary": "no longer listed upstream", "risk": "read",
+      "inputSchema": { "type": "object", "properties": {} }, "argv": ["call", "gone", { "jsonInput": true }]
+    },
+    {
+      "name": "flagged", "summary": "argv reads an input the listing drops", "risk": "read",
+      "inputSchema": { "type": "object", "properties": { "x": { "type": "string" } } }, "argv": ["flagged", { "flag": "--x", "from": "x" }]
+    },
+    {
+      "name": "soon", "summary": "PROPOSED: not shipped yet", "risk": "read", "availability": "proposed",
+      "inputSchema": { "type": "object", "properties": {} }, "argv": ["call", "soon", { "jsonInput": true }]
+    },
+    {
+      "name": "later", "summary": "PROPOSED: still not shipped", "risk": "read", "availability": "proposed",
+      "inputSchema": { "type": "object", "properties": {} }, "argv": ["call", "later", { "jsonInput": true }]
+    },
+    {
+      "name": "call", "summary": "generic passthrough (gateway-only)", "risk": "exec", "approval": "always",
+      "inputSchema": { "type": "object", "required": ["capability"], "properties": { "capability": { "type": "string" }, "input": { "type": "object" } } },
+      "argv": ["call", { "pos": "capability" }, { "json": "input" }]
+    }
+  ]
+}

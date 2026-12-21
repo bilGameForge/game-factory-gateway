@@ -158,6 +158,47 @@
       "minimum": 0,
       "maximum": 1000
     },
+    "sync": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability"
+      ],
+      "description": "How gw sync-capabilities reads the subsystem's own capability listing and renders new entries.",
+      "properties": {
+        "capability": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
+          "description": "A read capability of this service whose result lists the subsystem's capabilities."
+        },
+        "listPath": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*$",
+          "description": "Dotted path to the array inside the listing's data (default \"capabilities\")."
+        },
+        "argv": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "description": "argv template for capabilities added by --write; the string \"{name}\" becomes the capability name."
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Descriptor capabilities that have no counterpart in the listing (gateway-only entries)."
+        }
+      }
+    },
     "capabilities": {
       "type": "array",
       "minItems": 1,

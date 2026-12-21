@@ -39,6 +39,7 @@ and later ones are reported, so a project cannot shadow a builtin by accident.
 | `defaults.timeoutMs` | int | no | default 600000 |
 | `defaults.maxOutputBytes` | int | no | default 16 MiB; the child is killed beyond it (`OUTPUT_TRUNCATED`) |
 | `priority` | 0..1000 | no | the higher value wins when a logical name has several providers and no `routes` entry decides (equal priorities are `AMBIGUOUS_ROUTE`) |
+| `sync` | object | no | how `gw sync-capabilities` reads the subsystem's own listing, see [below](#keeping-descriptors-in-step-sync-capabilities) |
 | `capabilities` | array | yes | see below |
 
 ### `command`
@@ -175,6 +176,52 @@ Problems are reported per file and the file is not loaded; other descriptors sti
 | `audio-build` | `ab` | `AUDIO_BUILD_CMD` | `providers`, `doctor`, `usage`, `probe`, `plan`, `build` (real only; estimator = `plan`), `gen` |
 | `ai-audio` | `aa` | `AI_AUDIO_CMD` | `generate-music`, `verify-sync`, `crossfade-loop` |
 
-The capability lists are hand-maintained snapshots. Keeping them in step with the subsystems is the job of a
-`sync-capabilities` command (P2, [11](11-roadmap.md)) that diffs a descriptor against the subsystem's own
-capability listing.
+The capability lists are hand-maintained snapshots. Keeping them in step with the subsystems is the job of
+`gw sync-capabilities` (below).
+
+## Keeping descriptors in step: `sync-capabilities`
+
+`gw sync-capabilities <svc> [--from FILE] [--write [--prune]] [--check]` diffs a descriptor against the
+subsystem's own capability listing (built, GW-CAP-001..007, `src/sync.mjs`).
+
+The listing comes from `--from FILE` (a recorded listing: an envelope, a data object or a bare array) or, without
+it, from calling the capability named in the descriptor's optional `sync` block through the gateway (policy,
+approvals and events apply as for any call):
+
+```json
+"sync": { "capability": "capabilities", "listPath": "capabilities",
+          "argv": ["call", "{name}", {"jsonInput": true}, "--json"], "exclude": ["capabilities", "call"] }
+```
+
+| Field | Meaning |
+|---|---|
+| `capability` | a **read** capability of the same service whose result lists the subsystem's capabilities (load-time check) |
+| `listPath` | dotted path to the array inside the result data (default `capabilities`) |
+| `argv` | template for capabilities added by `--write`; `"{name}"` becomes the name. Only strings and `{"jsonInput":true}` are allowed, because a new capability's inputs are unknown |
+| `exclude` | gateway-only entries with no counterpart in the listing (the listing capability itself, a generic `call`) |
+
+Listing entries are `{name, summary, risk, inputSchema}`; a risk outside `read|write|exec|net` is treated as `exec`.
+The report lists `added`, `removed`, `changed` (per field: `summary`, `risk` with `escalated`/`lowered`, `inputs`
+added/removed/changed, `required`, other `inputSchema` details; `description` and `x-path` are not drift),
+`becameAvailable` (a `proposed` entry the subsystem now ships), `stillProposed`, `unchanged`, `confined` (the
+`x-path` that `--write` adds, or would add), `review` (path-like string inputs such as `project`, `file`, `out` that
+stay without `x-path` after `--write`, which policy does not confine) and `notes` (schema keywords `src/schema.mjs`
+does not enforce, kept risks).
+
+Rules:
+
+* Without `--write` nothing is written (GW-CAP-002). `--check` turns drift into `DRIFT`, exit 1, for CI.
+* `--write` takes summaries and input schemas from the listing and keeps every gateway-owned field (`x-path`
+  carried over by property name, `implements`, `modes`, `cost`, `approval`, `idempotent`, `argv`, ...).
+* A declared risk is **never lowered**: an escalation is applied, a lower upstream risk is kept as is and noted
+  (threat T-18 in [09](09-security.md)).
+* If a capability's `argv` reads an input the listing dropped, its schema is left alone and it is reported under
+  `skipped`; the argv needs a human.
+* New capabilities are rendered from `sync.argv`. Every path-like string input (or string array) on a capability
+  `--write` adds or updates gets `x-path` if it has none: `dir` for `project`, `dir`, `directory`, `root`,
+  `outDir`, otherwise `file` (threat T-21, GW-CAP-007). A path the caller needs outside the roots is then denied
+  (`PATH_DENIED`) instead of passing unchecked; widen `roots` in policy or edit the descriptor by hand.
+* `--prune` (only with `--write`) deletes capabilities the listing no longer has; `proposed` and excluded entries
+  are never pruned.
+* The rewritten descriptor must pass the same validation as at load, or nothing is written (`INVALID_DESCRIPTOR`);
+  a successful write bumps the descriptor's patch version.
