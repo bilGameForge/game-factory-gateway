@@ -27,7 +27,7 @@ Exit criteria (all true now):
   local shape check; replace `src/schema.mjs` with the vendored schema module if it covers the descriptor
   schema's keywords.
 * Fix the descriptor details the real CLIs disprove (estimator paths, flag spellings).
-* Add `GW-SEC-003`: end-to-end test for untrusted project descriptors.
+* Add `GW-SEC-003`: end-to-end test for untrusted project descriptors (delivered, `test/project-trust.test.mjs`).
 * Write the audio-build and game-pipeline proposals from [08](08-integration.md) as issues in those repos.
 
 Exit criteria: `npm run verify:live` (new script) passes on a machine with the siblings checked out and is skipped

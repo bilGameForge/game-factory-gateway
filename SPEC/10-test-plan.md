@@ -107,7 +107,7 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 |---|---|---|---|
 | GW-SEC-001 | redaction patterns and verbatim env secrets | done | `test/argv-run.test.mjs` |
 | GW-SEC-002 | fuzz: oversized, nested and prototype-polluting input JSON never reaches argv or crashes the gateway (input guard; argv count/total caps; seeded fuzz through `gateway.call`, HTTP `/v1/call` `/v1/plan` `/v1/runs` and MCP; 1 MiB cap on HTTP body, MCP line and CLI `--input`; malformed factory documents are 400, not 500) | done | `test/fuzz.test.mjs` |
-| GW-SEC-003 | a hostile descriptor in `.gw/services` is skipped by default (end to end through `gw call`) | P1 | |
+| GW-SEC-003 | a hostile descriptor in `.gw/services` is skipped by default (end to end through `gw call`, `gw plan`, `gw run`, `gw mcp` and `gw serve`; it cannot take a builtin logical name); with `--trust-project` it still cannot replace a builtin id; control: the same command does run once trusted | done | `test/project-trust.test.mjs` |
 
 ## Policy engine
 
