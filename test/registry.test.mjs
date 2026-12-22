@@ -139,3 +139,15 @@ test('GW-MECH-006 concept resolution: short names, aliases, ambiguity and bad in
   assert.equal(c.resolve('').error, 'BAD_INPUT');
 });
 test('GW-REG-013 fixture registry loads', () => { assert.deepEqual(fakeRegistry().errors, []); });
+
+test('GW-REG-014 input validation enforces exclusiveMinimum/exclusiveMaximum (synced game-factory schemas use them)', async () => {
+  const { validate } = await import('../src/schema.mjs');
+  const s = { type: 'object', properties: { n: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 10 } } };
+  assert.deepEqual(validate(s, { n: 5 }), []);
+  assert.equal(validate(s, { n: 0 }).length, 1);
+  assert.equal(validate(s, { n: 10 }).length, 1);
+  assert.equal(validate(s, { n: -1 }).length, 1);
+  // the synced builtin descriptor really uses it, so the gateway must reject what upstream rejects
+  const users = starter().get('game-factory').capabilities.filter((c) => JSON.stringify(c.inputSchema ?? {}).includes('"exclusiveMinimum"'));
+  assert.ok(users.length >= 1, 'expected a game-factory capability using exclusiveMinimum');
+});

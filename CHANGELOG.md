@@ -34,6 +34,12 @@ All notable changes to this project are documented here. The format follows
 - New env var `GW_HTTP_TOKEN`; new flags `--port`, `--bind`.
 
 ### Changed
+- Builtin `services/game-factory.service.json` synced from game-factory's own listing (`gw sync-capabilities
+  game-factory --write`, descriptor 0.1.1): 139 capabilities (118 added, 21 updated), 146 path-like inputs confined with
+  `x-path`, still-proposed `mechanics.catalog`/`mechanics.check` kept. Fixes `combat3d.*`/`fighter.*` calls, which
+  upstream renamed from `file` to `input`/`fighters`.
+- Input validation (`src/schema.mjs`) now enforces `exclusiveMinimum`/`exclusiveMaximum` (GW-REG-014); seven synced
+  game-factory capabilities use them, so the gateway no longer validates less than upstream.
 - `gateway.call` accepts `stationState: false`, `onStart` and `eventData` (used by the orchestrator), returns `mayBill` and `states`,
   and books no `flx:cost.incurred` when the subsystem reports a cache hit (`cached`). `createGateway` gains `fork()` and `flxDir`.
 - `gw plan` `next` now reads `gw run <factory.json> executes this plan`.
