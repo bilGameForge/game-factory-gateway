@@ -1,8 +1,8 @@
 // `gw mcp`: MCP over stdio (newline-delimited JSON-RPC 2.0), zero dependencies. Tools are the discovery operations
 // plus one typed tool per capability the mcp surface may call. Approvals come only from the server's own
 // configuration (GW_APPROVE / --approve at start), never from a tool argument.
-import { createInterface } from 'node:readline';
 import { ok, fail, result } from './envelope.mjs';
+import { MAX_INPUT_BYTES } from './input-guard.mjs';
 import { servicesOp, describeOp, mechanicsOp, planOp, callOptions, surfaceAllows } from './surface.mjs';
 
 export const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -125,14 +125,30 @@ export function createMcpServer({ gw, version = '0.0.0', warnings = [] }) {
   return { handle, handleLine, callTool, tools: () => [...DISCOVERY, ...capabilityTools().map((t) => t.tool)] };
 }
 
-/** Serves until input ends; responses are written as they complete (each carries its request id). */
-export async function serveStdio(server, { input = process.stdin, output = process.stdout } = {}) {
-  const rl = createInterface({ input, crlfDelay: Infinity });
+/**
+ * Serves until input ends; responses are written as they complete (each carries its request id).
+ * A line longer than maxLineBytes is answered with -32600 and discarded without being buffered whole.
+ */
+export async function serveStdio(server, { input = process.stdin, output = process.stdout, maxLineBytes = MAX_INPUT_BYTES } = {}) {
   const pending = new Set();
-  for await (const line of rl) {
-    const p = server.handleLine(line).then((res) => { if (res) output.write(`${JSON.stringify(res)}\n`); });
-    pending.add(p); p.finally(() => pending.delete(p));
+  const reply = (res) => { if (res) output.write(`${JSON.stringify(res)}\n`); };
+  const dispatch = (buf) => { const p = server.handleLine(buf.toString('utf8')).then(reply); pending.add(p); p.finally(() => pending.delete(p)); };
+  const tooLarge = () => reply(rpcError(null, -32600, `Invalid Request: message exceeds ${maxLineBytes} bytes`));
+  let parts = [], size = 0, skipping = false;
+  for await (const chunk of input) {
+    let c = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    for (let i = c.indexOf(10); i !== -1; i = c.indexOf(10)) {
+      const head = c.subarray(0, i); c = c.subarray(i + 1);
+      if (skipping) skipping = false;
+      else if (size + head.length > maxLineBytes) tooLarge();
+      else dispatch(Buffer.concat([...parts, head]));
+      parts = []; size = 0;
+    }
+    if (skipping || !c.length) continue;
+    size += c.length; parts.push(c);
+    if (size > maxLineBytes) { tooLarge(); skipping = true; parts = []; size = 0; }
   }
+  if (!skipping && size) dispatch(Buffer.concat(parts));
   await Promise.all(pending);
   return result(ok({ stopped: 'stdin closed' }), 0);
 }

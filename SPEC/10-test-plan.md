@@ -106,7 +106,7 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 | ID | Case | Status | File |
 |---|---|---|---|
 | GW-SEC-001 | redaction patterns and verbatim env secrets | done | `test/argv-run.test.mjs` |
-| GW-SEC-002 | fuzz: oversized, nested and prototype-polluting input JSON never reaches argv or crashes the gateway | P2 | |
+| GW-SEC-002 | fuzz: oversized, nested and prototype-polluting input JSON never reaches argv or crashes the gateway (input guard; argv count/total caps; seeded fuzz through `gateway.call`, HTTP `/v1/call` `/v1/plan` `/v1/runs` and MCP; 1 MiB cap on HTTP body, MCP line and CLI `--input`; malformed factory documents are 400, not 500) | done | `test/fuzz.test.mjs` |
 | GW-SEC-003 | a hostile descriptor in `.gw/services` is skipped by default (end to end through `gw call`) | P1 | |
 
 ## Policy engine

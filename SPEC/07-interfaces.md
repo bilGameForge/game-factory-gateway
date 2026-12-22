@@ -67,7 +67,8 @@ Global: --json  --policy FILE  --services-dir DIR  --flx-dir DIR  --trust-projec
   defence); sends no CORS headers by default.
 * Surface restriction: `surfaceRisks.http` applies, so by default only `read` and `write` capabilities are
   callable over HTTP.
-* Request bodies are capped (default 1 MiB). Request approvals are ignored ([04](04-routing-and-policy.md)); approvals come from the server's own `GW_APPROVE` / `--approve`.
+* Request bodies are capped (default 1 MiB, the same cap as an MCP message line and CLI `--input`). A malformed
+  `flx.factory` body for `/v1/plan` or `/v1/runs` is 400 `BAD_INPUT`. Request approvals are ignored ([04](04-routing-and-policy.md)); approvals come from the server's own `GW_APPROVE` / `--approve`.
 * Every response except `/openapi.json` is the envelope. HTTP status comes from `error.code`: `FORBIDDEN`, `APPROVAL_REQUIRED`,
   `LOOP_DETECTED`, `HOST_DENIED` 403; `UNAUTHORIZED` 401; `BUDGET_EXCEEDED` 402; `PAYLOAD_TOO_LARGE` 413;
   `METHOD_NOT_ALLOWED` 405; `TIMEOUT` 504; `UNSUPPORTED` 501; otherwise exit 2 is 400, 3 is 404, 4 is 409, other failures 500.

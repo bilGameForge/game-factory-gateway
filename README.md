@@ -29,7 +29,7 @@ Zero runtime dependencies, Node >= 20 (ESM).
 health checks, `gw plan`, FLX event emission, routing by gameplay concept. The local HTTP surface (`gw serve`, with generated OpenAPI) and MCP over stdio (`gw mcp`) are built.
 `gw run` / `gw cancel` (orchestration: concurrency, retries, idempotency, budgets, resume, run lock) and `/v1/runs` are built.
 `gw sync-capabilities <svc>` diffs a descriptor against the subsystem's own capability listing (report only unless
-`--write`). Still open: fuzz tests and non-CLI service kinds. See [SPEC/11-roadmap.md](SPEC/11-roadmap.md).
+`--write`). Hostile-input fuzz tests are in (GW-SEC-002). Still open: non-CLI service kinds. See [SPEC/11-roadmap.md](SPEC/11-roadmap.md).
 
 ## Getting Started
 

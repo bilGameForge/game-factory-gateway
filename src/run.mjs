@@ -4,6 +4,9 @@ import { spawn } from 'node:child_process';
 const BASE_ENV = ['PATH', 'HOME', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TMPDIR', 'TEMP', 'TMP', 'USER', 'LOGNAME', 'TERM', 'NO_COLOR', 'SYSTEMROOT'];
 const BASE_PREFIX = ['XDG_'];
 export const MAX_ARG_BYTES = 32768;
+// Well under Linux ARG_MAX (2 MiB shared with the environment), so oversized input is BAD_INPUT, not spawn E2BIG.
+export const MAX_ARGV_ITEMS = 4096;
+export const MAX_ARGV_TOTAL_BYTES = 1 << 20;
 
 /** Child environment: base allowlist + descriptor `pass` names + `secrets` names (only if allowSecrets) + extra. */
 export function scrubEnv(parent = process.env, { pass = [], secrets = [], allowSecrets = false, extra = {} } = {}) {
@@ -18,11 +21,16 @@ export function scrubEnv(parent = process.env, { pass = [], secrets = [], allowS
 /** Reject argv that could not be passed safely (non-string, NUL, empty program, oversize). Returns string|null. */
 export function argvProblem(argv) {
   if (!Array.isArray(argv) || argv.length === 0) return 'argv must be a non-empty array';
+  if (argv.length > MAX_ARGV_ITEMS) return `argv has ${argv.length} arguments (max ${MAX_ARGV_ITEMS})`;
+  let total = 0;
   for (const [i, a] of argv.entries()) {
     if (typeof a !== 'string') return `argv[${i}] is not a string`;
     if (a.includes('\0')) return `argv[${i}] contains a NUL byte`;
-    if (Buffer.byteLength(a) > MAX_ARG_BYTES) return `argv[${i}] exceeds ${MAX_ARG_BYTES} bytes`;
+    const n = Buffer.byteLength(a);
+    if (n > MAX_ARG_BYTES) return `argv[${i}] exceeds ${MAX_ARG_BYTES} bytes`;
+    total += n + 1;
   }
+  if (total > MAX_ARGV_TOTAL_BYTES) return `argv totals ${total} bytes (max ${MAX_ARGV_TOTAL_BYTES})`;
   if (!argv[0]) return 'argv[0] is empty';
   return null;
 }

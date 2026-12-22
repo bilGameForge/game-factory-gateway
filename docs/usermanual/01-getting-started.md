@@ -35,7 +35,7 @@ Calls run in `fake` mode (the subsystem's free, deterministic stub). `real` mode
 
 ## What is not built yet
 
-Non-CLI service kinds and the fuzz tests are planned ([roadmap](../../SPEC/11-roadmap.md)). `gw run` (executing a whole
+Non-CLI service kinds are planned ([roadmap](../../SPEC/11-roadmap.md)). `gw run` (executing a whole
 factory graph, see [chapter 5](05-planning-factories.md#gw-run)), `gw serve` and `gw mcp` are built (see
 [Running](../running.md#http-and-mcp-surfaces)).
 What exists: `services`, `mechanics`, `describe`, `call`, `health`, `plan`, `run`, `cancel`, `sync-capabilities`.
