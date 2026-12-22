@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, symlinkSync, writeFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { createPolicy, spendFromEvents, utcDayStart, loadPolicyFile } from '../src/policy.mjs';
 import { loadRegistry } from '../src/registry.mjs';
@@ -109,4 +109,24 @@ test('GW-POL-016 spendFromEvents sums cost events by scope; policy files are val
   assert.equal(spendFromEvents(join(dir, 'missing.jsonl')), 0);
   writeFileSync(join(dir, 'p.json'), JSON.stringify({ gw: 1, defaultMode: 'bogus' }));
   assert.throws(() => loadPolicyFile(join(dir, 'p.json')), /invalid policy/);
+});
+
+test('GW-POL-017 tightenOnly: an untrusted project policy keeps only settings at least as strict as the defaults', async () => {
+  const { tightenOnly, DEFAULT_POLICY } = await import('../src/policy.mjs');
+  const dir = tmp(); mkdirSync(join(dir, 'sub'));
+  const wide = { gw: 1, defaultMode: 'real', allowModes: ['fake', 'real'], allowRisks: ['read', 'net'], surfaceRisks: { http: ['read', 'exec'], mcp: ['read'] },
+    approval: { modes: [], risks: ['net', 'exec'], capabilities: ['x.*'] }, roots: ['sub', '/'], budgets: { perCallUsd: 1000, perDayUsd: 5 },
+    allowRemoteHttp: true, maxDepth: 9, unknownCost: 'deny', allowServices: ['game-pipeline'], denyServices: ['a'], denyCapabilities: ['b.c'], routes: { 'x.y': ['a'] } };
+  const { doc, ignored } = tightenOnly(wide, { cwd: dir });
+  assert.deepEqual(ignored.map((i) => i.field).sort(), ['allowRemoteHttp', 'approval.modes', 'budgets.perCallUsd', 'defaultMode', 'maxDepth', 'roots', 'surfaceRisks.http'].sort());
+  assert.deepEqual(doc, { gw: 1, allowModes: ['fake', 'real'], allowRisks: ['read', 'net'], surfaceRisks: { mcp: ['read'] }, approval: { risks: ['net', 'exec'], capabilities: ['x.*'] },
+    budgets: { perDayUsd: 5 }, unknownCost: 'deny', allowServices: ['game-pipeline'], denyServices: ['a'], denyCapabilities: ['b.c'], routes: { 'x.y': ['a'] } });
+  const strict = { gw: 1, defaultMode: 'fake', roots: ['sub', '.'], allowRemoteHttp: false, maxDepth: 2, approval: { modes: ['real', 'offline'] } };
+  assert.deepEqual(tightenOnly(strict, { cwd: dir }), { doc: strict, ignored: [] });
+  symlinkSync('/', join(dir, 'escape'));
+  assert.deepEqual(tightenOnly({ gw: 1, roots: ['escape'] }, { cwd: dir }).ignored.map((i) => i.field), ['roots']);
+  // the narrowed result never widens: every default check still applies
+  const p = createPolicy(doc, { cwd: dir });
+  assert.equal(p.doc.defaultMode, DEFAULT_POLICY.defaultMode); assert.equal(p.doc.allowRemoteHttp, false); assert.deepEqual(p.doc.surfaceRisks.http, DEFAULT_POLICY.surfaceRisks.http);
+  assert.deepEqual(p.roots, [realpathSync(dir)]);
 });

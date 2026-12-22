@@ -63,7 +63,7 @@ exit code and error code are always kept in `error.details.native`.
 * Commands are argv arrays; there is no shell. Values that look like options are rejected.
 * Path inputs are confined to the project (symlink-aware); the child sees a scrubbed environment; keys are passed
   only in `real` mode and redacted from everything that comes back.
-* Descriptors found in a game repo (`.gw/services/`) are ignored unless you pass `--trust-project`.
+* Descriptors found in a game repo (`.gw/services/`) are ignored unless you pass `--trust-project`, and a repo's `gw.policy.json` may only tighten the defaults.
 
 ## Layout
 

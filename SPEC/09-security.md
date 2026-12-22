@@ -49,6 +49,7 @@ Status: controls marked **built** have test ids; **proposed** ones belong to the
 | T-19 | **Vendored FLX tampering** | `vendor/flx/MANIFEST.json` hashes every file; `npm run verify` fails on local modification or drift from the source | built: GW-SYN-002 |
 | T-20 | **Concept-name confusion** in routing by concept (alias matching two concepts) | ambiguous short names are `AMBIGUOUS_CONCEPT`, never guessed; concept routing returns candidates and never auto-calls | built: GW-MECH-006, GW-CLI-009 |
 | T-21 | **Unconfined synced paths**: a capability added or updated by `gw sync-capabilities --write` takes a path input (`project`, `out`, a renamed `file`) with no `x-path`, so an HTTP/MCP caller can read or write outside the roots | `--write` adds `x-path` to every path-like string input it touches (`dir` for `project`/`dir`/`directory`/`root`/`outDir`, otherwise `file`); the report previews them as `confined`; inputs on untouched capabilities stay listed under `review` | built: GW-CAP-001, GW-CAP-003, GW-CAP-007 |
+| T-22 | **Untrusted project policy**: a cloned repo ships `gw.policy.json` with `roots:["/"]`, no `net` approval, `exec`/`net` opened to HTTP/MCP, `defaultMode:"real"` or a `perCallUsd` that waives `--max-cost` | an auto-discovered project policy goes through `tightenOnly` (`src/policy.mjs`): each field is kept only if at least as strict as the default, else ignored with a warning; full effect needs `--trust-project`, `--policy` or `GW_POLICY` | built: GW-POL-017, GW-CLI-018 |
 
 ## Fail-safe defaults
 

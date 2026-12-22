@@ -57,7 +57,7 @@ The child process gets a scrubbed environment; provider keys are passed only in 
 
 ## Policy file
 
-`gw.policy.json` in the project root (or `--policy`, `GW_POLICY`). Example and all fields:
+`gw.policy.json` in the project root (or `--policy`, `GW_POLICY`). A `gw.policy.json` found in the project (not named by `--policy` / `GW_POLICY`) is untrusted like `.gw/services`: it may only tighten the defaults, and widening fields are ignored with a warning unless `--trust-project`, the same as project descriptors: a repo you cloned cannot unconfine paths, drop approvals or open `exec`/`net` to HTTP and MCP. `gw services` lists every ignored field. Example and all fields:
 [running.md](../running.md#config-files) and [SPEC/04](../../SPEC/04-routing-and-policy.md).
 
 ## Threat model in one paragraph

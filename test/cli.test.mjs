@@ -148,3 +148,17 @@ test('GW-CLI-015 bin/gw as a real process: exit code and stdout JSON', () => {
   const ok = spawnSync(process.execPath, [join(ROOT, 'bin', 'gw'), 'services', '--json'], { encoding: 'utf8', env: fakeEnv(), cwd: tmp() });
   assert.equal(ok.status, 0);
 });
+
+test('GW-CLI-018 a project gw.policy.json may only tighten unless --trust-project or named by --policy / GW_POLICY', async () => {
+  const dir = tmp(); const outside = join(tmp(), 'x.txt');
+  writeFileSync(join(dir, 'gw.policy.json'), JSON.stringify({ gw: 1, roots: ['/'], denyCapabilities: ['fake.notfound'] }));
+  const call = (extra, env) => gw(['--services-dir', SERVICES, '--json', '--no-events', 'call', 'fake.paths', '--input', JSON.stringify({ out: outside }), ...extra], { cwd: dir, env });
+  assert.equal((await call([])).json.error.code, 'PATH_DENIED');
+  assert.equal((await gw(['--services-dir', SERVICES, '--json', '--no-events', 'call', 'fake.notfound'], { cwd: dir })).json.error.code, 'FORBIDDEN'); // tightening still applies
+  const w = await gw(['--services-dir', SERVICES, '--json', 'services'], { cwd: dir });
+  assert.ok(w.json.data.warnings.some((x) => /gw\.policy\.json: ignored roots/.test(x)));
+  assert.match((await gw(['--services-dir', SERVICES, 'services'], { cwd: dir })).err, /ignored roots/);
+  assert.equal((await call(['--trust-project'])).exit, 0);
+  assert.equal((await call(['--policy', 'gw.policy.json'])).exit, 0);
+  assert.equal((await call([], { GW_POLICY: join(dir, 'gw.policy.json') })).exit, 0);
+});

@@ -4,7 +4,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ok, fail, result } from './envelope.mjs';
 import { loadRegistry, defaultDirs, GW_ROOT } from './registry.mjs';
-import { loadPolicyFile } from './policy.mjs';
+import { loadPolicyFile, tightenOnly } from './policy.mjs';
 import { createGateway } from './gateway.mjs';
 import { servicesOp, describeOp, mechanicsOp, planOp } from './surface.mjs';
 import { startRun, cancelRun } from './orchestrate.mjs';
@@ -99,13 +99,16 @@ export async function main(argv, { env = process.env, cwd = process.cwd(), stdou
     const trustProject = flags['trust-project'] || env.GW_TRUST_PROJECT_DESCRIPTORS === '1';
     const dirs = flags['services-dir'] ? [{ path: resolve(cwd, flags['services-dir']), trust: 'user' }] : defaultDirs({ env, cwd });
     const registry = loadRegistry({ dirs, allowProject: trustProject });
-    const policyFile = flags.policy ?? env.GW_POLICY ?? (existsSync(join(cwd, 'gw.policy.json')) ? join(cwd, 'gw.policy.json') : null);
-    let policyDoc = {};
+    const named = flags.policy ?? env.GW_POLICY;
+    const policyFile = named ?? (existsSync(join(cwd, 'gw.policy.json')) ? join(cwd, 'gw.policy.json') : null);
+    let policyDoc = {}, policyIgnored = [];
     if (policyFile) { try { policyDoc = loadPolicyFile(resolve(cwd, policyFile)); } catch (e) { return emit(result(fail('BAD_INPUT', e.message, e.problems))); } }
+    if (policyFile && !named && !trustProject) ({ doc: policyDoc, ignored: policyIgnored } = tightenOnly(policyDoc, { cwd }));
     const grants = [...(env.GW_APPROVE ?? '').split(',').filter(Boolean), ...flags.approve];
     const surface = cmd === 'serve' ? 'http' : cmd === 'mcp' ? 'mcp' : 'cli';
     const gw = createGateway({ registry, policyDoc, cwd, env, flxDir: flags['flx-dir'] ? resolve(cwd, flags['flx-dir']) : undefined, events: !flags['no-events'] && env.GW_EVENTS !== 'off', factory: flags.factory, approvals: grants, surface, keepEvents: surface === 'cli' });
-    const warn = [...registry.errors.map((x) => `descriptor ${x.file}: ${x.problems[0]}`), ...registry.skipped.map((x) => `skipped ${x.file}: ${x.reason}`)];
+    const warn = [...registry.errors.map((x) => `descriptor ${x.file}: ${x.problems[0]}`), ...registry.skipped.map((x) => `skipped ${x.file}: ${x.reason}`),
+      ...policyIgnored.map((x) => `gw.policy.json: ignored ${x.field} (project policy may only tighten: ${x.reason}; use --trust-project or --policy)`)];
     if (!wantJson || cmd === 'mcp') for (const w of warn) stderr(`warning: ${w}\n`);
 
     if (cmd === 'mcp') {

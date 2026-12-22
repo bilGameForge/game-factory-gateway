@@ -82,7 +82,7 @@ descriptor's `tool` field). An `approve` argument is rejected with `BAD_INPUT`.
 | `--factory ID`, `--run ID`, `--station ID`, `--line ID` | `call` | tag events; `--station` adds `flx:station.state` and a `state` to events |
 | `--timeout-ms N` | `call`, `health` | override the capability or health timeout |
 | `--no-events` | `call` | write no FLX events (same as `GW_EVENTS=off`) |
-| `--policy FILE` | all | policy file (else `$GW_POLICY`, else `gw.policy.json` in the project) |
+| `--policy FILE` | all | policy file (else `$GW_POLICY`, else `gw.policy.json` in the project, which may only tighten the defaults unless `--trust-project`) |
 | `--services-dir DIR` | all | extra descriptor directory (else `$GW_SERVICES_DIR`) |
 | `--flx-dir DIR` | `call` | where `events/gateway.jsonl` goes (default `./.flx`) |
 | `--trust-project` | all | also load `.gw/services/` descriptors from the project |
