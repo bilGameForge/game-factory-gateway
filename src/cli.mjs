@@ -1,6 +1,6 @@
 // gw CLI. Every command accepts --json (full {ok,data,error,next} envelope). Exit codes: 0 ok, 1 failed,
 // 2 bad usage/input, 3 not found, 4 conflict. main() is pure over its arguments so tests can call it directly.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ok, fail, result } from './envelope.mjs';
 import { loadRegistry, defaultDirs, GW_ROOT } from './registry.mjs';
@@ -11,6 +11,7 @@ import { startRun, cancelRun } from './orchestrate.mjs';
 import { syncCapabilitiesOp } from './sync.mjs';
 import { createMcpServer, serveStdio } from './mcp.mjs';
 import { startHttp } from './http.mjs';
+import { MAX_INPUT_BYTES } from './input-guard.mjs';
 
 export const VERSION = JSON.parse(readFileSync(join(GW_ROOT, 'package.json'), 'utf8')).version;
 export const USAGE = `gw <command> [args] [--json]
@@ -58,8 +59,10 @@ function readInput(spec, cwd) {
   if (spec.startsWith('@')) {
     const f = resolve(cwd, spec.slice(1));
     if (!existsSync(f)) throw Object.assign(new Error(`input file not found: ${spec.slice(1)}`), { code: 'BAD_INPUT' });
+    if (statSync(f).size > MAX_INPUT_BYTES) throw Object.assign(new Error(`input file exceeds ${MAX_INPUT_BYTES} bytes`), { code: 'BAD_INPUT' });
     text = readFileSync(f, 'utf8');
   }
+  if (Buffer.byteLength(text) > MAX_INPUT_BYTES) throw Object.assign(new Error(`--input exceeds ${MAX_INPUT_BYTES} bytes`), { code: 'BAD_INPUT' });
   let v;
   try { v = JSON.parse(text); } catch { throw Object.assign(new Error('--input must be JSON (or @file containing JSON)'), { code: 'BAD_INPUT' }); }
   if (!v || typeof v !== 'object' || Array.isArray(v)) throw Object.assign(new Error('--input must be a JSON object'), { code: 'BAD_INPUT' });

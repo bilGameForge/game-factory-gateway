@@ -33,6 +33,17 @@ All notable changes to this project are documented here. The format follows
 - Shared surface operations module `src/surface.mjs` used by both servers.
 - New env var `GW_HTTP_TOKEN`; new flags `--port`, `--bind`.
 
+### Security
+- Hostile-input guard (`src/input-guard.mjs`, threat T-17): every capability input, and every `gw plan` station's
+  params, is refused with `BAD_INPUT` when it holds a `__proto__` or `constructor.prototype` key, nests deeper than 64
+  levels or has more than 100 000 values. Before, `{jsonInput}`/`{json}` argv passed `__proto__` keys to the subsystem.
+- Rendered argv is capped at 4096 arguments and 1 MiB total, so oversized input is `BAD_INPUT` before spawn instead of
+  `SPAWN_FAILED` (`E2BIG`).
+- One 1 MiB input cap (`MAX_INPUT_BYTES`) for HTTP bodies, MCP stdin lines (an oversized line gets JSON-RPC -32600
+  and is discarded without being buffered whole) and CLI `--input`/`@file`.
+- A malformed `flx.factory` (null station, non-object `machine`/`params`/edges) is 400 `BAD_INPUT` on `/v1/plan` and
+  `/v1/runs` instead of 500 `INTERNAL`. GW-SEC-002 (`test/fuzz.test.mjs`, seeded fuzz over the gateway, HTTP and MCP).
+
 ### Changed
 - Builtin `services/game-factory.service.json` synced from game-factory's own listing (`gw sync-capabilities
   game-factory --write`, descriptor 0.1.1): 139 capabilities (118 added, 21 updated), 146 path-like inputs confined with

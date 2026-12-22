@@ -3,6 +3,7 @@
 // needs the source's `done` (control edges run `x.done` -> `y.start`). Ports ("station.port") reduce to stations.
 import { ok, fail, result } from './envelope.mjs';
 import { validate } from './schema.mjs';
+import { inputProblem } from './input-guard.mjs';
 
 const EDGE_TYPES = new Set(['flx:dataflow', 'flx:feeds', 'flx:dependsOn']);
 export const stationOf = (ref) => String(ref).split('.')[0];
@@ -27,6 +28,12 @@ export function planFactory(doc, { registry, gateway, mode, approvals = [], maxC
   const bad = (m, d) => result(fail('BAD_INPUT', m, d));
   if (!doc || doc.flx !== 1 || doc.kind !== 'flx.factory') return bad('not an flx.factory document (needs flx:1, kind "flx.factory")');
   if (!Array.isArray(doc.stations) || !doc.stations.length) return bad('factory has no stations');
+  const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const shape = doc.stations.flatMap((s, i) => (!isObj(s) || typeof s.id !== 'string' || !s.id ? [`stations[${i}]: needs an object with a string id`]
+    : s.machine != null && !(isObj(s.machine) && typeof s.machine.service === 'string' && typeof s.machine.capability === 'string') ? [`stations[${i}] (${s.id}): machine needs string service and capability`]
+      : s.params != null && !isObj(s.params) ? [`stations[${i}] (${s.id}): params must be an object`] : []));
+  if (doc.edges !== undefined && !(Array.isArray(doc.edges) && doc.edges.every(isObj))) shape.push('edges must be an array of objects');
+  if (shape.length) return bad('malformed factory document', shape);
   const ids = doc.stations.map((s) => s.id);
   const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
   if (dup.length) return bad(`duplicate station ids: ${[...new Set(dup)].join(', ')}`, { duplicates: [...new Set(dup)] });
@@ -48,7 +55,8 @@ export function planFactory(doc, { registry, gateway, mode, approvals = [], maxC
     const name = `${s.machine.service}.${s.machine.capability}`;
     const r = registry.resolve(name, { routes });
     if (r.error) return { ...row, runnable: false, verdict: { allow: false, code: r.error.error.code, message: r.error.error.message } };
-    const inputErrors = validate(r.capability.inputSchema, s.params ?? {});
+    const hostile = inputProblem(s.params ?? {});
+    const inputErrors = hostile ? [`${hostile.path}: ${hostile.message}`] : validate(r.capability.inputSchema, s.params ?? {});
     const v = gateway.policy.evaluate({ service: r.service, capability: r.capability, input: s.params ?? {}, mode, surface, approvals, maxCostUsd, depth: 0 });
     return { ...row, resolved: `${r.service.id}.${r.capability.name}`, via: r.via, runnable: v.allow && !inputErrors.length, risk: v.effective.risk, mode: v.effective.mode, billable: v.effective.billable, approvalRequired: v.effective.approvalRequired && !v.effective.approved,
       estimatedUsd: r.capability.cost?.model === 'fixed' && v.effective.billable ? r.capability.cost.fixedUsd : null,

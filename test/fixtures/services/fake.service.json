@@ -86,6 +86,14 @@
     {
       "name": "big", "summary": "oversized output", "risk": "read",
       "inputSchema": { "type": "object", "properties": {} }, "argv": ["big"]
+    },
+    {
+      "name": "json", "summary": "one input field as a JSON positional", "risk": "read",
+      "inputSchema": { "type": "object", "properties": { "doc": {} } }, "argv": ["echo", { "json": "doc" }]
+    },
+    {
+      "name": "json-all", "summary": "the whole input as a JSON positional", "risk": "read",
+      "inputSchema": { "type": "object" }, "argv": ["echo", { "jsonInput": true }]
     }
   ]
 }

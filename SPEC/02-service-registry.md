@@ -106,7 +106,9 @@ The capability's argv is the service command followed by the rendered template. 
 
 Safety rules (tests GW-ARG-001..005): a string value beginning with `-` is rejected unless the element sets
 `allowDash` or uses `join:"="` (so a value can never become an option); NUL bytes and values over 32 KiB are
-rejected; shell metacharacters are passed verbatim because no shell is involved.
+rejected; shell metacharacters are passed verbatim because no shell is involved. The rendered argv may hold at most
+4096 arguments and 1 MiB in total (else `BAD_INPUT` before spawn). Before validation every input passes the hostile
+input guard (no `__proto__` or `constructor.prototype` keys, at most 64 levels deep and 100 000 values; GW-SEC-002).
 
 ### `cost`
 

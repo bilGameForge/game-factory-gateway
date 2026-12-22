@@ -2,11 +2,12 @@
 // Surfaces (CLI, HTTP in http.mjs, MCP in mcp.mjs) are thin wrappers over createGateway().
 import { join } from 'node:path';
 import { validate } from './schema.mjs';
+import { inputProblem } from './input-guard.mjs';
 import { ok, fail, result, exitCodeFor } from './envelope.mjs';
 import { GW_ROOT, resolveCommand } from './registry.mjs';
 import { createPolicy, spendFromEvents, utcDayStart } from './policy.mjs';
 import { renderArgv, ArgvError } from './argv.mjs';
-import { runCommand, scrubEnv } from './run.mjs';
+import { runCommand, scrubEnv, argvProblem } from './run.mjs';
 import { normalise } from './dialects/index.mjs';
 import { createEmitter } from './flx-emit.mjs';
 import { ulid } from './ulid.mjs';
@@ -51,6 +52,8 @@ export function createGateway({ registry, policyDoc = {}, cwd = process.cwd(), e
     const own = o.station && o.stationState !== false;
     const ev = (f) => { if (!o.internal) emitter.emit({ run: o.run, line: o.line, station: o.station, refs: [`gw:cap.${qn}`], ...f, ...(o.stationState === false ? { state: undefined } : {}), data: { correlationId: corr, service: service.id, capability: cap.name, ...(o.eventData ?? {}), ...(f.data ?? {}) } }); };
     if (cap.availability === 'proposed') return result(fail('UNSUPPORTED', `${qn} is a proposed capability (not available yet)`, { availability: 'proposed' }, ['gw describe ' + qn]));
+    const hostile = inputProblem(input);
+    if (hostile) return result(fail('BAD_INPUT', `invalid input for ${qn}: ${hostile.message}`, { path: hostile.path }, [`gw describe ${qn}`]));
     const errs = validate(cap.inputSchema, input);
     if (errs.length) return result(fail('BAD_INPUT', `invalid input for ${qn}`, errs, [`gw describe ${qn}`]));
     const mode = cap.modes ? (o.mode ?? policy.doc.defaultMode) : undefined;
@@ -80,6 +83,8 @@ export function createGateway({ registry, policyDoc = {}, cwd = process.cwd(), e
       if (e instanceof ArgvError) return result(fail('BAD_INPUT', e.message, e.details));
       throw e;
     }
+    const tooBig = argvProblem(argv);
+    if (tooBig) return result(fail('BAD_INPUT', `input for ${qn} does not fit a command line: ${tooBig}`));
     const sec = service.env?.secretsModes ?? ['real'];
     const childEnv = scrubEnv(env, {
       pass: service.env?.pass ?? [], secrets: service.env?.secrets ?? [], allowSecrets: sec.includes(mode ?? ''),

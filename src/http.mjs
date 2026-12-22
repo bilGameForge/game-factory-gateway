@@ -6,6 +6,7 @@ import { statSync, openSync, readSync, closeSync } from 'node:fs';
 import { ok, fail, result } from './envelope.mjs';
 import { servicesOp, describeOp, mechanicsOp, planOp, callOptions, surfaceAllows } from './surface.mjs';
 import { startRun, cancelRun, runStatus } from './orchestrate.mjs';
+import { MAX_INPUT_BYTES } from './input-guard.mjs';
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 export const isLoopback = (addr) => addr === 'localhost' || addr === '::1' || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(addr);
@@ -62,7 +63,7 @@ export function openapi(gw, { version = '0.0.0' } = {}) {
   };
 }
 
-export function createHttpHandler({ gw, token, bind = '127.0.0.1', maxBodyBytes = 1 << 20, version, warnings = [], pollMs = 250, keepaliveMs = 15000 }) {
+export function createHttpHandler({ gw, token, bind = '127.0.0.1', maxBodyBytes = MAX_INPUT_BYTES, version, warnings = [], pollMs = 250, keepaliveMs = 15000 }) {
   const allowedHosts = new Set([...LOOPBACK_HOSTS, ...(isLoopback(bind) ? [] : [bind.toLowerCase(), `[${bind.toLowerCase()}]`])]);
   const tokenDigest = token ? digest(token) : null;
   const streams = new Set();
