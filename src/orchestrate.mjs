@@ -182,7 +182,10 @@ export async function startRun(gw0, doc, o = {}) {
   const requestHash = sha({ factory: doc, mode: mode ?? null, maxCostUsd: maxCostUsd ?? null });
   let prior = null;
   if (resume) {
-    prior = deriveRun(readRunEvents(file, resume));
+    const priorEvents = readRunEvents(file, resume);
+    prior = deriveRun(priorEvents);
+    // those events may come from another process or generator: new ids must sort after them even in the same ms
+    for (const e of priorEvents) gw.emitter.ulid.advancePast?.(e.id);
     if (!prior) return { error: result(fail('NOT_FOUND', `no events for run "${resume}" in ${file}`, undefined, ['gw run <factory.json>']), 3) };
     if (prior.factory !== gw.factory) return bad(`run ${resume} belongs to factory "${prior.factory}", not "${gw.factory}"`);
   }

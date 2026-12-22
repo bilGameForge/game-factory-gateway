@@ -16,11 +16,11 @@ import { redactDeep } from './redact.mjs';
 const dig = (obj, path) => path.split('.').reduce((a, k) => (a && typeof a === 'object' ? a[k] : undefined), obj);
 const SAFE_FACTORY = /^[a-z][a-z0-9_.-]{0,127}$/;
 
-export function createGateway({ registry, policyDoc = {}, cwd = process.cwd(), env = process.env, flxDir, events = true, factory, now = Date.now, root = GW_ROOT, surface = 'cli', approvals = [], depth, keepEvents = true } = {}) {
+export function createGateway({ registry, policyDoc = {}, cwd = process.cwd(), env = process.env, flxDir, events = true, factory, now = Date.now, root = GW_ROOT, surface = 'cli', approvals = [], depth, keepEvents = true, idGen } = {}) {
   const policy = createPolicy(policyDoc, { cwd });
   const fx = flxDir ?? join(cwd, '.flx');
   const factoryId = SAFE_FACTORY.test(factory ?? env.GW_FACTORY ?? '') ? (factory ?? env.GW_FACTORY) : 'adhoc';
-  const emitter = createEmitter({ dir: fx, factory: factoryId, enabled: events, now, memory: keepEvents, redactOpts: { env } });
+  const emitter = createEmitter({ dir: fx, factory: factoryId, enabled: events, now, memory: keepEvents, redactOpts: { env }, ...(idGen ? { ulid: idGen } : {}) });
   const hop = depth ?? (Number.parseInt(env.GW_DEPTH ?? '0', 10) || 0);
   const routes = policy.doc.routes ?? {};
 
@@ -113,7 +113,7 @@ export function createGateway({ registry, policyDoc = {}, cwd = process.cwd(), e
   return {
     policy, emitter, registry, cwd, factory: factoryId, surface, approvals: [...approvals], flxDir: fx,
     /** Same gateway (registry, policy, grants, surface) writing events for another factory id; `gw run` uses the factory document's id. */
-    fork: (over = {}) => createGateway({ registry, policyDoc, cwd, env, flxDir: fx, events, factory: factoryId, now, root, surface, approvals, depth, keepEvents, ...over }),
+    fork: (over = {}) => createGateway({ registry, policyDoc, cwd, env, flxDir: fx, events, factory: factoryId, now, root, surface, approvals, depth, keepEvents, idGen: emitter.ulid, ...over }), // one id generator per log: forked emitters stay ordered
     async call(name, input = {}, o = {}) {
       const r = registry.resolve(name, { routes });
       if (r.error) return result(r.error);

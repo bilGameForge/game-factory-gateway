@@ -48,7 +48,7 @@ export function checkEventShape(ev) {
 export function createEmitter({ dir = '.flx', writer = 'gateway', enabled = true, factory = 'adhoc', actor = { kind: 'service', id: 'gateway' }, now = Date.now, ulid = createUlid({ now }), redactOpts, memory = false } = {}) {
   if (!WRITER_RE.test(writer)) throw new TypeError(`invalid writer id "${writer}"`);
   const file = join(dir, 'events', `${writer}.jsonl`);
-  const emitter = { file, writer, enabled, events: [], errors: [] };
+  const emitter = { file, writer, enabled, events: [], errors: [], ulid };
   emitter.emit = (f) => {
     const ev = redactDeep({
       flx: FLX_VERSION, kind: 'flx.event', id: ulid(), t: new Date(now()).toISOString(), factory: f.factory ?? factory,

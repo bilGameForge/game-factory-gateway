@@ -193,6 +193,10 @@ remaining budget. Resuming never re-runs a `succeeded` station.
 
 * Events from one run are written by one process in causal order; the FLX validator's per-station transition check
   is the test oracle.
+* Readers order events by `(t, id)`, and `t` has millisecond resolution, so ids must agree with write order inside a
+  millisecond. One ULID generator serves every emitter of a log (`createGateway`'s `fork` shares it), and a resume
+  first advances the generator past every id the run already has (`advancePast`), so the resumed run's events sort
+  after the earlier ones even when that run was written by another process in the same millisecond (GW-ORC-018).
 * Two simultaneous `gw run` processes on one factory are serialised by a lock file in `.flx/` (`LOCKED`, exit 4).
   The lock is created exclusively (`O_EXCL`); a lock whose process is gone or was reused is taken over; one that
   cannot be verified is left alone (`LOCKED`, with the lock path to remove by hand). Add `.flx/*.lock` to the

@@ -243,6 +243,8 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 | GW-ORC-015 | denied stations refuse the run unless `--keep-going`, which blocks them and their dependants and runs the rest | done | `test/orchestrate.test.mjs` |
 | GW-ORC-016 | `gw run --dry-run` agrees with `gw plan` (order, waves, verdicts, totals) and executes and writes nothing | done | `test/orchestrate.test.mjs` |
 | GW-ORC-017 | `kill -9` mid-run then `--resume`: stale lock taken over, orphan failed, the rest completes, log validates | done | `test/orchestrate.test.mjs` |
+| GW-ORC-018 | resumed events sort after the prior run's in the same millisecond (forked gateway and separate gateway, frozen clock) | done | `test/orchestrate.test.mjs` |
+| GW-ORC-019 | ULID generator: `advancePast` a foreign id; overflow moves to the next ms instead of wrapping; a fork shares its parent's generator | done | `test/orchestrate.test.mjs` |
 
 ## HTTP surface (`gw serve`)
 

@@ -62,6 +62,13 @@ All notable changes to this project are documented here. The format follows
   and books no `flx:cost.incurred` when the subsystem reports a cache hit (`cached`). `createGateway` gains `fork()` and `flxDir`.
 - `gw plan` `next` now reads `gw run <factory.json> executes this plan`.
 
+### Fixed
+- `gw run --resume` could record the resumed run's first events before the earlier run's last ones when both fell in
+  the same millisecond: each forked gateway had its own ULID generator, and readers break `t` ties by id. The event
+  log then broke the canonical state rules (`station "b": failed -> succeeded`); GW-ORC-008 failed this way about one
+  run in ten. Forks now share one generator, a resume advances it past the run's existing ids, and the generator moves
+  to the next millisecond on overflow instead of wrapping. GW-ORC-018, GW-ORC-019.
+
 ### Removed
 - The `NOT_IMPLEMENTED` error code is no longer produced.
 
