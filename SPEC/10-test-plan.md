@@ -129,6 +129,7 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 | GW-POL-014 | hop depth limit prevents gateway loops | done | `test/policy.test.mjs` |
 | GW-POL-015 | generic game-factory call always needs approval | done | `test/policy.test.mjs` |
 | GW-POL-016 | spendFromEvents sums cost events by scope; policy files are validated | done | `test/policy.test.mjs` |
+| GW-POL-017 | `tightenOnly`: an untrusted project policy keeps only settings at least as strict as the defaults (per field; roots realpath-inside the project; `budgets.perCallUsd` ignored) | done | `test/policy.test.mjs` |
 
 ## End-to-end call pipeline (fake subsystem)
 
@@ -195,6 +196,7 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 | GW-CLI-013 | project descriptors are skipped unless --trust-project; skipped ones produce a warning | done | `test/cli.test.mjs` |
 | GW-CLI-014 | events are written under --flx-dir; --no-events writes nothing | done | `test/cli.test.mjs` |
 | GW-CLI-015 | bin/gw as a real process: exit code and stdout JSON | done | `test/cli.test.mjs` |
+| GW-CLI-018 | a project `gw.policy.json` may only tighten (widening ignored with a warning) unless `--trust-project` or named by `--policy` / `GW_POLICY` | done | `test/cli.test.mjs` |
 | GW-CLI-016 | `gw run` / `gw cancel` usage errors: exit 2 for bad usage, 3 for unknown files, runs and resume ids | done | `test/orchestrate.test.mjs` |
 | GW-CLI-017 | `gw run` executes a three-station factory end to end; envelope carries run id, per-station state, attempts, totals, cost | done | `test/orchestrate.test.mjs` |
 

@@ -37,6 +37,10 @@ All notable changes to this project are documented here. The format follows
 - GW-SEC-003 (`test/project-trust.test.mjs`): hostile `.gw/services` descriptors (a new service claiming builtin
   logical names at priority 1000, and a `game-factory` impostor) are shown to be skipped end to end through `gw call`,
   `gw plan`, `gw run`, `gw mcp` and `gw serve`, and the impostor cannot replace the builtin even with `--trust-project`.
+- A `gw.policy.json` found in the project is now untrusted like `.gw/services` (threat T-22): it may only tighten
+  the defaults (`tightenOnly` in `src/policy.mjs`); widening fields (`roots` outside the project, dropped approvals,
+  `exec`/`net` on HTTP/MCP, `defaultMode` other than `fake`, `maxDepth` > 3, `allowRemoteHttp`, `budgets.perCallUsd`)
+  are ignored with a warning unless `--trust-project`, `--policy` or `GW_POLICY`. GW-POL-017, GW-CLI-018.
 - Hostile-input guard (`src/input-guard.mjs`, threat T-17): every capability input, and every `gw plan` station's
   params, is refused with `BAD_INPUT` when it holds a `__proto__` or `constructor.prototype` key, nests deeper than 64
   levels or has more than 100 000 values. Before, `{jsonInput}`/`{json}` argv passed `__proto__` keys to the subsystem.

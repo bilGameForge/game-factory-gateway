@@ -64,6 +64,8 @@ runs.
 
 Validated by [`schemas/policy.v1.json`](../schemas/policy.v1.json). Defaults shown.
 
+A `gw.policy.json` found in the project (not named by `--policy` / `GW_POLICY`) is untrusted like `.gw/services`: it may only tighten the defaults, and widening fields are ignored with a warning unless `--trust-project` (threat T-22 in [09](09-security.md)). "At least as strict": `defaultMode` only `fake`; `allowModes`, `allowRisks`, `surfaceRisks.*` subsets of the default; `approval.*` supersets; `roots` realpath-inside the project; `allowRemoteHttp` only `false`; `maxDepth` at most 3; `budgets.perCallUsd` never (it would waive `--max-cost`); other budgets, `unknownCost`, `allowServices`, the deny lists and `routes` as given.
+
 | Field | Default | Meaning |
 |---|---|---|
 | `defaultMode` | `fake` | mode used when the caller gives none and the capability declares modes |

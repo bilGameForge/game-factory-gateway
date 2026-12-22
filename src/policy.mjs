@@ -21,6 +21,31 @@ export function loadPolicyFile(file) {
   if (errs.length) throw Object.assign(new Error(`invalid policy ${file}: ${errs.join('; ')}`), { problems: errs });
   return doc;
 }
+/**
+ * An untrusted policy (gw.policy.json found in the project, not named by --policy / GW_POLICY) may only tighten
+ * DEFAULT_POLICY. Returns {doc, ignored:[{field, reason}]}; ignored fields fall back to the default.
+ * budgets.perCallUsd is ignored because setting it waives the --max-cost requirement for billable calls.
+ */
+export function tightenOnly(doc, { cwd = process.cwd() } = {}) {
+  const D = DEFAULT_POLICY, out = { gw: doc.gw }, ignored = [];
+  const within = (a, b) => a.every((x) => b.includes(x));
+  const keep = (field, value, okay, reason, set) => { if (value === undefined) return; if (okay) set(value); else ignored.push({ field, reason }); };
+  const put = (k) => (v) => { out[k] = v; };
+  const sub = (k) => (sk) => (v) => { (out[k] ??= {})[sk] = v; };
+  keep('defaultMode', doc.defaultMode, doc.defaultMode === D.defaultMode, `only "${D.defaultMode}"`, put('defaultMode'));
+  keep('allowModes', doc.allowModes, within(doc.allowModes ?? [], D.allowModes), 'subset only', put('allowModes'));
+  keep('allowRisks', doc.allowRisks, within(doc.allowRisks ?? [], D.allowRisks), 'subset only', put('allowRisks'));
+  for (const [s, v] of Object.entries(doc.surfaceRisks ?? {})) keep(`surfaceRisks.${s}`, v, within(v, D.surfaceRisks[s] ?? []), `subset of ${JSON.stringify(D.surfaceRisks[s] ?? [])} only`, sub('surfaceRisks')(s));
+  for (const [a, v] of Object.entries(doc.approval ?? {})) keep(`approval.${a}`, v, within(D.approval[a], v), `must keep ${JSON.stringify(D.approval[a])}`, sub('approval')(a));
+  const base = realPath(cwd);
+  keep('roots', doc.roots, (doc.roots ?? []).every((r) => inside(realPath(resolve(cwd, r)), [base])), 'roots must stay inside the project', put('roots'));
+  for (const [b, v] of Object.entries(doc.budgets ?? {})) keep(`budgets.${b}`, v, b !== 'perCallUsd', 'would waive --max-cost for billable calls', sub('budgets')(b));
+  keep('allowRemoteHttp', doc.allowRemoteHttp, doc.allowRemoteHttp === false, 'only false', put('allowRemoteHttp'));
+  keep('maxDepth', doc.maxDepth, doc.maxDepth <= D.maxDepth, `at most ${D.maxDepth}`, put('maxDepth'));
+  for (const k of ['unknownCost', 'allowServices', 'denyServices', 'denyCapabilities', 'routes']) keep(k, doc[k], true, '', put(k));
+  return { doc: out, ignored };
+}
+
 export const mergePolicy = (doc = {}) => ({
   ...DEFAULT_POLICY, ...doc,
   surfaceRisks: { ...DEFAULT_POLICY.surfaceRisks, ...(doc.surfaceRisks ?? {}) },

@@ -98,7 +98,7 @@ and risk, so the caller chooses.
 | Format | Where | Notes |
 |---|---|---|
 | Service descriptor `gw/1` | `services/*.service.json`, schema `schemas/service.v1.json` | capabilities, `risk`, `modes`, `cost`, `argv`, `implements`, `exitCodes`, `env` |
-| Policy `gw.policy.json` | project root, `$GW_POLICY`, `--policy`; schema `schemas/policy.v1.json` | modes, risks, approvals, roots, budgets, routes |
+| Policy `gw.policy.json` | project root (untrusted: tighten-only unless `--trust-project`), `$GW_POLICY`, `--policy`; schema `schemas/policy.v1.json` | modes, risks, approvals, roots, budgets, routes |
 | Envelope | stdout of every `--json` command | `{ok, data, error:{code,message,details?}\|null, next[]}` |
 | Factory graph | input of `gw plan` | `flx.factory`: lines, stations (`machine`, `params`), edges |
 | FLX event | `.flx/events/gateway.jsonl` | `flx.event` JSONL, types `gw:*`, `flx:station.state`, `flx:cost.incurred` |

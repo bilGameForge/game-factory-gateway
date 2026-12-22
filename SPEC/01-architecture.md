@@ -121,7 +121,8 @@ sequenceDiagram
 | `services/*.service.json` | maintainers | builtin descriptors (trust `builtin`) |
 | `$GW_SERVICES_DIR/*.service.json` | the user | user descriptors (trust `user`) |
 | `<cwd>/.gw/services/*.service.json` | a project | project descriptors (trust `project`, **ignored** unless `--trust-project`) |
-| `gw.policy.json` / `$GW_POLICY` | the user | policy document ([04](04-routing-and-policy.md)) |
+| `$GW_POLICY` / `--policy FILE` | the user | policy document ([04](04-routing-and-policy.md)) |
+| `<cwd>/gw.policy.json` | a project | policy document; untrusted: may only tighten the defaults unless `--trust-project` |
 | `.flx/events/gateway.jsonl` | gateway | FLX events, append-only, one writer (`gateway`) |
 | `vendor/flx/` | `scripts/sync-flx.mjs` | pinned copy of lines' schemas, vocab packs and validator |
 

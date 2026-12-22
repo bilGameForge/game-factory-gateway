@@ -72,7 +72,7 @@ estimate is over the cap or the remaining run/factory/day budget; the same cap i
 
 ## Set budgets and approvals for a project
 
-Create `gw.policy.json` in the project root (picked up automatically, or pass `--policy FILE`):
+Create `gw.policy.json` in the project root (picked up automatically, or pass `--policy FILE`). Found automatically, it may only tighten the defaults; settings that widen them (for example `roots` outside the project or `budgets.perCallUsd`) apply only with `--trust-project` or when you name the file with `--policy` / `GW_POLICY`:
 
 ```json
 {
