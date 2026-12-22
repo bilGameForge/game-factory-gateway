@@ -9,6 +9,8 @@ import { planOp } from '../src/surface.mjs';
 import { startHttp } from '../src/http.mjs';
 import { main } from '../src/cli.mjs';
 import { ROOT, FIXTURE_DIR, fakeEnv, fakeGateway, fakeRegistry, tmp } from './helpers.mjs';
+import { createGateway } from '../src/gateway.mjs';
+import { createUlid } from '../src/ulid.mjs';
 
 const SERVICES = join(FIXTURE_DIR, 'services');
 const vmod = join(ROOT, 'vendor', 'flx', 'src', 'validate.mjs');
@@ -422,4 +424,41 @@ test('GW-HTTP-009 /v1/runs starts a run in the background, reports state from ev
   assert.equal((await req(s, `/v1/runs/${sl.json.data.run}`)).json.data.state, 'cancelled');
   const spec = (await req(s, '/openapi.json')).json;
   assert.ok(spec.paths['/v1/runs'].post && spec.paths['/v1/runs/{id}'].get && spec.paths['/v1/runs/{id}'].delete);
+});
+
+test('GW-ORC-018 resume events sort after the prior run even in the same millisecond (forked or separate gateway)', async () => {
+  const T = 1766400000000; // frozen clock: every event shares one ms, so order rests on the id tiebreak alone
+  const chain = (dir) => fac([st('a', 'echo', { text: 'a' }), st('b', 'flaky', { counter: join(dir, 'ctr'), failures: '1' }, { retry: { max: 0 } }), st('c', 'echo', { text: 'c' })], [edge('a', 'b'), edge('b', 'c')]);
+  const expectB = ['planned', 'queued', 'running', 'failed', 'queued', 'running', 'succeeded'];
+  for (let i = 0; i < 10; i++) {
+    // same process: runFactory forks the gateway for the factory id on every call
+    const { gw, dir } = fakeGateway({ now: () => T });
+    const r1 = await go(gw, chain(dir));
+    assert.equal(r1.exit, 1);
+    assert.equal((await go(gw, chain(dir), { resume: data(r1).run })).exit, 0);
+    assert.deepEqual(states(events(gw), 'b'), expectB, `forked, try ${i}`);
+    assertValid(events(gw));
+    // separate gateway (as a new `gw run --resume` process would be): its own generator, same log
+    const { gw: g1, dir: d1 } = fakeGateway({ now: () => T });
+    const s1 = await go(g1, chain(d1));
+    const g2 = createGateway({ registry: fakeRegistry(), policyDoc: { gw: 1 }, cwd: d1, env: fakeEnv({}), now: () => T });
+    assert.equal((await go(g2, chain(d1), { resume: data(s1).run })).exit, 0);
+    assert.deepEqual(states(events(g2), 'b'), expectB, `separate gateway, try ${i}`);
+    assertValid(events(g2));
+  }
+});
+
+test('GW-ORC-019 ulid generator: advancePast moves past a foreign id, overflow moves to the next ms instead of wrapping, forks share it', () => {
+  const g = createUlid({ now: () => 5, random: () => 0n });
+  const foreign = createUlid({ now: () => 5, random: () => (1n << 79n) })();
+  g.advancePast(foreign);
+  assert.ok(g() > foreign, 'next id sorts after the foreign id in the same ms');
+  g.advancePast('not-a-ulid'); g.advancePast(createUlid({ now: () => 1 })()); // ignored: invalid, or older
+  const a = g(); assert.ok(g() > a);
+  const max = createUlid({ now: () => 7, random: () => (1n << 80n) - 1n });
+  const x = max(), y = max();
+  assert.ok(y > x, 'no wrap to 0 in the same ms');
+  assert.equal(y.slice(0, 10) > x.slice(0, 10), true, 'time part advanced');
+  const { gw } = fakeGateway();
+  assert.equal(gw.fork({ factory: 'other' }).emitter.ulid, gw.emitter.ulid, 'a fork shares its parent\'s id generator');
 });
