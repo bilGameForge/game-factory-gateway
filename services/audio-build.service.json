@@ -3,7 +3,7 @@
   "id": "audio-build",
   "title": "audio-build-subsys: multi-provider audio toolkit (manifest builds)",
   "description": "Python/uv CLI. With --json: bare payload on stdout (no envelope); failures are a bare error.v1 object {code,message,hint,provider} on stdout; exits 0..7 and 130 (3 = missing credential, 7 = budget). Command: $AUDIO_BUILD_CMD, else a sibling checkout via uv, else `audio-build` on PATH.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "kind": "cli",
   "prefix": "ab",
   "dialect": "ab",
@@ -109,7 +109,7 @@
     },
     {
       "name": "gen",
-      "summary": "Generate one audio asset. Modes map to providers: fake -> fake provider, offline -> procedural (sfx only), real -> router's choice (paid).",
+      "summary": "Generate one audio asset. Modes map to providers: fake -> fake provider (a test double that audio-build keeps off until [providers.fake] enabled = true in ~/.config/audio-build/config.toml; otherwise UNSUPPORTED), offline -> procedural (sfx only), real -> router's choice (paid).",
       "risk": "write",
       "riskByMode": { "real": "net" },
       "approval": "real",

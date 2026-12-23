@@ -146,6 +146,6 @@ the event log and the descriptors, which the lines exporter can render (services
 ## Order of work
 
 1. (done) descriptors for the four subsystems; dialect tests against fixtures.
-2. Contract tests against the **live** subsystems in `fake` mode (P1).
+2. (done) Contract tests against the **live** subsystems in `fake` mode (P1, `npm run verify:live`).
 3. (done) `sync-capabilities`; `mechanics.catalog` (P3).
 4. game-factory calls the gateway for `pipeline.*` (P4).

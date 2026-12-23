@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `npm run verify:live` (P1, `test-live/`): contract tests that call the real game-pipeline, audio-build, ai-audio
+  and game-factory CLIs through the gateway in free modes, and skip each service that is not checked out or whose
+  launcher is missing. They cover envelopes, exit codes, station states, cost parsing and budget preflight, the
+  audio-build `BUILD_PARTIAL` and exit-3/4 mappings, ai-audio's stderr error JSON, and compare both Python CLIs'
+  native error tables with the dialect and descriptor exit tables. Children get a scratch `HOME` and no provider
+  keys, so nothing can bill. GW-INT-002..005.
 - `gw sync-capabilities <svc> [--from FILE] [--write [--prune]] [--check]` (P2, `src/sync.mjs`): diffs a descriptor
   against the subsystem's own capability listing (live through the descriptor's new optional `sync` block, or a
   recorded listing with `--from`) and reports added, removed, changed, newly available and still-proposed
@@ -68,6 +74,11 @@ All notable changes to this project are documented here. The format follows
   log then broke the canonical state rules (`station "b": failed -> succeeded`); GW-ORC-008 failed this way about one
   run in ten. Forks now share one generator, a resume advances it past the run's existing ids, and the generator moves
   to the next millisecond on overflow instead of wrapping. GW-ORC-018, GW-ORC-019.
+- The `ab` dialect reported no station states for audio-build `build`: it looked for an `outcomes` key, but the
+  build report lists `assets[].status`. Plan and build states (and `BUILD_PARTIAL`'s `failed` state) now come from
+  `assets`. The dialect fixtures used the same wrong shape and are corrected (GW-DLG-AB-002, GW-DLG-AB-008).
+- audio-build descriptor 0.1.1: `gen` documents that mode `fake` needs audio-build's fake provider enabled in the
+  user's audio-build config; without it the CLI answers `UNSUPPORTED`.
 
 ### Removed
 - The `NOT_IMPLEMENTED` error code is no longer produced.

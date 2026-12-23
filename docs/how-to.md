@@ -182,6 +182,22 @@ FAILED BAD_INPUT: word: value may not start with "-" (option injection guard)   
 For a real subsystem copy `services/ai-audio.service.json`, pick or write the dialect, give billable capabilities
 `cost` and `modes`, and tag gameplay capabilities with `implements: ["gm:..."]`. Rules: [SPEC/02](../SPEC/02-service-registry.md).
 
+## Run the live contract tests
+
+`npm run verify:live` runs `test-live/` (GW-INT-002..005): the real game-pipeline, audio-build, ai-audio and
+game-factory CLIs, called through the gateway in free modes. Each service is found the same way `gw` finds it
+(`<SERVICE>_CMD`, then a sibling checkout, then `PATH`); a service that is not found is skipped with the reason, so
+the script exits 0 on a machine with no siblings. The children get a scratch `HOME` and no provider keys: billable
+paths either use a free provider or fail on the missing credential, which is what the tests expect.
+
+```sh
+npm run verify:live
+GAME_PIPELINE_CMD='["uv","run","--project","/path/to/game-pipeline","game-pipeline"]' npm run verify:live
+```
+
+Fixtures come from the siblings (game-pipeline `examples/canyon`, game-factory `spec/v4/examples`); uv projects reuse
+your uv cache.
+
 ## Refresh the vendored FLX copy
 
 ```sh

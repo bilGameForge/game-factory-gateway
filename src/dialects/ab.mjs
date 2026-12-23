@@ -45,7 +45,7 @@ export function parse(raw) {
   if (isObj(body) && typeof body.code === 'string' && typeof body.message === 'string') {
     return { ok: false, nativeOk: false, next: [], nativeError: { code: body.code, message: body.message, hint: body.hint ?? undefined, provider: body.provider ?? undefined } };
   }
-  // `build` with failed assets: exit 5 and a normal report (schema/failed/outcomes) on stdout
+  // `build` with failed assets: exit 5 and a normal report (schema/failed/assets) on stdout
   if (raw.exitCode === 5 && isObj(body) && typeof body.failed === 'number') {
     return { ok: false, nativeOk: false, next: [], data: body, nativeError: { code: 'build_partial', message: `${body.failed} asset(s) failed to build`, report: true } };
   }
@@ -57,7 +57,8 @@ export function parse(raw) {
 export const BUILD_PARTIAL = { code: 'BUILD_PARTIAL', retryable: false };
 
 export function summarize(data) {
-  const rows = Array.isArray(data?.outcomes) ? data.outcomes.map((o) => [o.id, o.status]) : Array.isArray(data?.assets) ? data.assets.map((a) => [a.id, a.action]) : [];
+  // plan assets carry `action`, build report assets carry `status`
+  const rows = Array.isArray(data?.assets) ? data.assets.map((a) => [a.id, a.status ?? a.action]) : [];
   const states = rows.filter(([, s]) => typeof s === 'string').map(([station, native]) => ({ station, native, state: stateOf(stateTable, native) }));
   let state;
   if (states.length) state = states.some((s) => s.state === 'failed') ? 'failed' : states.every((s) => s.state === 'cached') ? 'cached' : 'succeeded';
