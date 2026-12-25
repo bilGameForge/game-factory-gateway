@@ -4,7 +4,7 @@
   "id": "game-mechanics",
   "title": "Game mechanics ontology",
   "description": "Cross-genre game mechanics ontology and taxonomies used to describe and track a game (flx.game). Concepts carry implementedBy refs to game-factory primitives.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "prefix": "gm",
   "iri": "https://bsommers.github.io/game-factory-lines/vocab/gm#",
   "extends": [
@@ -206,6 +206,24 @@
         "bfo:BFO_0000015"
       ],
       "description": "A telemetry-worthy happening during play: hit, blocked, detected, mission_won. Reported as flx.event with type gm:<id>."
+    },
+    {
+      "id": "StoryBeat",
+      "label": "Story beat",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "An authored narrative decision or encounter. May branch or revisit another beat."
+    },
+    {
+      "id": "GameplayLoop",
+      "label": "Gameplay loop",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "A repeatable goal, action, feedback and progression sequence in a design."
     }
   ],
   "properties": [
@@ -264,6 +282,34 @@
       "domain": "gm:Ability",
       "range": "flx:Machine",
       "description": "Primitive module or code that implements the mechanic (gf:combat3d#block)."
+    },
+    {
+      "id": "nextBeat",
+      "label": "next beat",
+      "domain": "gm:StoryBeat",
+      "range": "gm:StoryBeat",
+      "description": "gm:StoryBeat next beat (gm:StoryBeat) in the project design."
+    },
+    {
+      "id": "featuresCharacter",
+      "label": "features character",
+      "domain": "gm:StoryBeat",
+      "range": "gm:Character",
+      "description": "gm:StoryBeat features character (gm:Character) in the project design."
+    },
+    {
+      "id": "occursInLevel",
+      "label": "occurs in level",
+      "domain": "gm:StoryBeat",
+      "range": "gm:Level",
+      "description": "gm:StoryBeat occurs in level (gm:Level) in the project design."
+    },
+    {
+      "id": "usesAction",
+      "label": "uses action",
+      "domain": "gm:GameplayLoop",
+      "range": "gm:Action",
+      "description": "gm:GameplayLoop uses action (gm:Action) in the project design."
     }
   ],
   "schemes": [

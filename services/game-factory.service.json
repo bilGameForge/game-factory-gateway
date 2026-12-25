@@ -5903,6 +5903,31 @@
       ]
     },
     {
+      "name": "design.validate",
+      "summary": "Check a design/project.json plan, ontology links, FLX task bindings and target profiles without reading project files.",
+      "risk": "read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "plan"
+        ],
+        "properties": {
+          "plan": {
+            "type": "object"
+          }
+        }
+      },
+      "argv": [
+        "call",
+        "design.validate",
+        {
+          "jsonInput": true
+        },
+        "--json"
+      ]
+    },
+    {
       "name": "ontology.actions",
       "summary": "Return the game-agnostic action catalog (spec/ontology/actions.json): categories and actions with status implemented|partial|gap and the modules that implement each. Filter by category and/or status.",
       "risk": "read",

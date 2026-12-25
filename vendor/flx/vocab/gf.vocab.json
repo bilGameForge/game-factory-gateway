@@ -4,7 +4,7 @@
   "id": "game-factory",
   "title": "game-factory vocabulary",
   "description": "Terms for the game-factory repo: capability registry, swarm tracker, skills, kits, risk classes, and the .tracker / Plane state mappings.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "prefix": "gf",
   "iri": "https://bsommers.github.io/game-factory-lines/vocab/gf#",
   "extends": [
@@ -49,6 +49,33 @@
         "flx:Actor"
       ],
       "description": "An agent in a .tracker/plan.json roster."
+    },
+    {
+      "id": "DesignTask",
+      "label": "Design task",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "Planned work linked to a station. Execution state comes from FLX events."
+    },
+    {
+      "id": "BuildTarget",
+      "label": "Build target",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "Platform and artifact constraints selected by a game project."
+    },
+    {
+      "id": "LaunchProfile",
+      "label": "Launch profile",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "A named way to test an artifact on a target."
     }
   ],
   "properties": [
@@ -58,6 +85,20 @@
       "domain": "flx:Machine",
       "range": "gf:RiskClass",
       "description": "Declared risk class of a capability."
+    },
+    {
+      "id": "tracksStation",
+      "label": "tracks station",
+      "domain": "gf:DesignTask",
+      "range": "flx:Station",
+      "description": "gf:DesignTask tracks station (flx:Station) in the project design."
+    },
+    {
+      "id": "hasLaunchProfile",
+      "label": "has launch profile",
+      "domain": "gf:BuildTarget",
+      "range": "gf:LaunchProfile",
+      "description": "gf:BuildTarget has launch profile (gf:LaunchProfile) in the project design."
     }
   ],
   "schemes": [
