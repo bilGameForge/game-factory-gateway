@@ -7,13 +7,15 @@ Instructions for agents working in this repository. Overview for humans: [README
 
 ```bash
 npm run verify                     # scripts/check.mjs (static checks) + node --test; must pass before every commit
+npm run verify:live                # check + test-live/: the real sibling CLIs (GW-INT-*); skips what is not checked out
 npm test                           # tests only
 node bin/gw services --json        # try the CLI
 node scripts/sync-flx.mjs --check  # vendored FLX drift (exit 0 if never synced or lines is absent)
 node scripts/sync-flx.mjs          # re-vendor from ../game-factory-lines after lines changes
 ```
 
-Tests need no network and no Python. Put scratch output outside the repository.
+Tests need no network and no Python. Put scratch output outside the repository. The live tests in `test-live/` run
+the real subsystem CLIs with a scratch `HOME` and no provider keys, so they never spend; keep it that way.
 
 ## Rules that are easy to break
 

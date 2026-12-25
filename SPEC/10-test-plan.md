@@ -214,10 +214,10 @@ All tests are zero-dependency `node --test` files under `test/`. `npm run verify
 | ID | Case | Status | File |
 |---|---|---|---|
 | GW-INT-001 | game-factory descriptor capabilities equal the live `game-factory capabilities` listing (drift) | P2 | |
-| GW-INT-002 | game-pipeline `plan` and `run` in fake mode through the gateway against the real CLI; envelope, states and cost parsed | P1 | |
-| GW-INT-003 | audio-build `plan` / `build` against the real CLI in fake provider mode; exit 3 and 4 are not misread; `BUILD_PARTIAL` on a failing asset | P1 | |
-| GW-INT-004 | ai-audio `generate-music` in fake mode; error JSON on stderr parsed; exit table verified | P1 | |
-| GW-INT-005 | game-factory primitives (`combat3d.validate`, `fighter.simulate`) through the gateway with a spec fixture | P1 | |
+| GW-INT-002 | game-pipeline `plan` and `run` in fake mode through the gateway against the real CLI; envelope, states and cost parsed; a real-mode run over its cap is refused from the priced plan before it starts | done | `test-live/game-pipeline.test.mjs` |
+| GW-INT-003 | audio-build `plan` and a free procedural `build` against the real CLI; exit 3 and 4 are not misread; `BUILD_PARTIAL` (with states) on a failing asset; `gen` fake needs the opt-in fake provider; native error classes match the `ab` and descriptor exit tables | done | `test-live/audio-build.test.mjs` |
+| GW-INT-004 | ai-audio `generate-music` in fake mode; error JSON on stderr parsed; `EXIT_CODES` match the `aa` and descriptor exit tables | done | `test-live/ai-audio.test.mjs` |
+| GW-INT-005 | game-factory primitives (`combat3d.validate`, `fighter.simulate`) through the gateway with the spec fixtures | done | `test-live/game-factory.test.mjs` |
 | GW-INT-006 | loop guard: game-factory calling the gateway calling game-factory stops at `maxDepth` | P4 | |
 | GW-INT-007 | `mechanics.catalog` live output equals the descriptor `implements[]` index | P3 | |
 | GW-INT-008 | `mechanics.check` on `examples/shinobi-rx/game.json` from lines reports expected gaps | P3 | |

@@ -13,6 +13,7 @@
     "test": "node --test test/",
     "check": "node scripts/check.mjs",
     "verify": "node scripts/check.mjs && node --test test/",
+    "verify:live": "node scripts/check.mjs && node --test test-live/",
     "sync-flx": "node scripts/sync-flx.mjs",
     "sync-flx:check": "node scripts/sync-flx.mjs --check"
   }

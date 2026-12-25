@@ -36,6 +36,7 @@ health checks, `gw plan`, FLX event emission, routing by gameplay concept. The l
 ```sh
 git clone https://github.com/bsommers/game-factory-gateway && cd game-factory-gateway
 npm run verify                 # static checks + node --test (no network, no Python, no money)
+npm run verify:live            # also run the real sibling CLIs in free modes; skips those not checked out
 node bin/gw services           # or: npm link   to get `gw` on your PATH
 ```
 

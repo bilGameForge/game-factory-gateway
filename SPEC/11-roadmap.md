@@ -21,6 +21,11 @@ Exit criteria (all true now):
 
 ## P1: contract tests against the real subsystems
 
+Status: **`npm run verify:live` and GW-INT-002..005 delivered** (`test-live/`). They disproved two details, both
+fixed: the `ab` dialect read build station states from an `outcomes` key audio-build never emits (the report lists
+`assets[].status`), and audio-build `gen` mode `fake` needs the fake provider enabled in the user's audio-build
+config. Still open: the FLX validator in `emit()`, the schema module, and the proposals as issues.
+
 * Integration tests (GW-INT-002..005) that start the **real** subsystem CLIs in `fake` mode (skipped when the
   sibling repo or its toolchain is missing) and assert the normalised envelope, exit code and states.
 * Run the canonical FLX validator inside `emit()` when `vendor/flx` is present (today only tests use it) and drop the

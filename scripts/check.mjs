@@ -71,7 +71,7 @@ for (const f of published) {
 const plan = existsSync(join(ROOT, 'SPEC', '10-test-plan.md')) ? readFileSync(join(ROOT, 'SPEC', '10-test-plan.md'), 'utf8') : '';
 const ID = /GW-[A-Z]+-\d{3}/g;
 const used = new Set();
-for (const f of all.filter((p) => /^test\/.*\.test\.mjs$/.test(rel(p)))) for (const m of readFileSync(f, 'utf8').matchAll(ID)) used.add(m[0]);
+for (const f of all.filter((p) => /^test(-live)?\/.*\.test\.mjs$/.test(rel(p)))) for (const m of readFileSync(f, 'utf8').matchAll(ID)) used.add(m[0]);
 const planned = new Map();
 for (const line of plan.split('\n')) {
   const m = /^\|\s*(GW-[A-Z]+-\d{3})\s*\|[^|]*\|\s*([a-z0-9-]+)\s*\|/.exec(line);
