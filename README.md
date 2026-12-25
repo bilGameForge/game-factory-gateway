@@ -106,3 +106,13 @@ siblings [game-factory](https://github.com/bilGameForge/game-factory), [game-fac
 ## License
 
 Apache-2.0. Copyright 2026 Bill Sommers.
+
+## Check a game design
+
+With the sibling game-factory checkout available, run the read-only plan validator on the sample. Inspect `data.result.valid` as well as the outer call result. A successful call can return design errors.
+
+```sh
+bin/gw call game-factory.design.validate --input "$(jq -c '{plan:.}' ../game-factory/examples/console/design/project.json)" --no-events --json
+```
+
+For large plans use the factory's file-based `bin/gf design validate --project GAME`. Gateway CLI arguments have a 32 KiB limit.

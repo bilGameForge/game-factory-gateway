@@ -151,3 +151,11 @@ test('GW-REG-014 input validation enforces exclusiveMinimum/exclusiveMaximum (sy
   const users = starter().get('game-factory').capabilities.filter((c) => JSON.stringify(c.inputSchema ?? {}).includes('"exclusiveMinimum"'));
   assert.ok(users.length >= 1, 'expected a game-factory capability using exclusiveMinimum');
 });
+
+test('Console plans use the read-only factory validator and a single JSON argument', () => {
+  const file = JSON.parse(readFileSync(join(GW_ROOT, 'services/game-factory.service.json'), 'utf8'));
+  const cap = file.capabilities.find(c => c.name === 'design.validate');
+  assert.equal(cap.risk, 'read');
+  assert.deepEqual(cap.inputSchema.required, ['plan']);
+  assert.deepEqual(cap.argv, ['call','design.validate',{jsonInput:true},'--json']);
+});
