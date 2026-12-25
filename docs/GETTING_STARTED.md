@@ -16,7 +16,7 @@ Tests need no network, no Python and no money.
 ## Install
 
 ```sh
-git clone https://github.com/bsommers/game-factory-gateway
+git clone https://github.com/bilGameForge/game-factory-gateway
 cd game-factory-gateway
 ```
 

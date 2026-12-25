@@ -1,5 +1,7 @@
 # AGENTS.md
 
+> **Bootstrap first.** Before using Game Factory tools in any game, read the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook#readme) and its [agent instructions](https://github.com/bilGameForge/game-factory-handbook/blob/main/AGENTS.md). Use its catalog to select tools, then follow the local setup instructions.
+
 Instructions for agents working in this repository. Overview for humans: [README.md](README.md). Specification:
 [SPEC/README.md](SPEC/README.md).
 

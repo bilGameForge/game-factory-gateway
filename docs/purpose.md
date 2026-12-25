@@ -4,7 +4,7 @@ Back to the [root README](../README.md) · [docs index](README.md)
 
 ## The problem
 
-The game factory is several subsystems that each grew their own CLI: [game-factory](https://github.com/bsommers/game-factory)
+The game factory is several subsystems that each grew their own CLI: [game-factory](https://github.com/bilGameForge/game-factory)
 (capability registry), game-pipeline (content-addressed asset builds), audio-build and ai-audio. They disagree on
 output format, error codes and even what exit code 3 and 4 mean. Some of them spend real money. A person or an AI
 agent driving all of them needs to learn four dialects, remember four sets of safety flags, and has no single place

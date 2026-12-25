@@ -2,13 +2,15 @@
 
 # game-factory-gateway
 
+> **Bootstrap first.** Before using Game Factory tools in any game, read the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook#readme) and its [agent instructions](https://github.com/bilGameForge/game-factory-handbook/blob/main/AGENTS.md). Use its catalog to select tools, then follow the local setup instructions.
+
 The **pipeline manager** for the game factory: an API gateway (and a very small, local service mesh) in front of
-the factory's subsystems: [game-factory](https://github.com/bsommers/game-factory),
-[game-pipeline](https://github.com/bsommers/game-pipeline), audio-build-subsys and ai-audio-pipeline.
+the factory's subsystems: [game-factory](https://github.com/bilGameForge/game-factory),
+[game-pipeline](https://github.com/bilGameForge/game-pipeline), audio-build-subsys and ai-audio-pipeline.
 
 Each subsystem keeps its own CLI. `gw` gives them one registry, one result envelope, one set of exit codes, one
 policy engine (risk classes, approvals, cost caps and budgets, path confinement, secret handling) and one event
-stream ([FLX](https://github.com/bsommers/game-factory-lines) `flx.event` JSONL).
+stream ([FLX](https://github.com/bilGameForge/game-factory-lines) `flx.event` JSONL).
 
 ```
 $ gw services
@@ -34,7 +36,7 @@ health checks, `gw plan`, FLX event emission, routing by gameplay concept. The l
 ## Getting Started
 
 ```sh
-git clone https://github.com/bsommers/game-factory-gateway && cd game-factory-gateway
+git clone https://github.com/bilGameForge/game-factory-gateway && cd game-factory-gateway
 npm run verify                 # static checks + node --test (no network, no Python, no money)
 npm run verify:live            # also run the real sibling CLIs in free modes; skips those not checked out
 node bin/gw services           # or: npm link   to get `gw` on your PATH
@@ -97,9 +99,9 @@ Step by step, with expected output: [docs/GETTING_STARTED.md](docs/GETTING_START
 | [docs/diagrams/](docs/diagrams/README.md) | gallery of every figure (diagrams as code) |
 | [SPEC/README.md](SPEC/README.md) | the full specification |
 
-Part of the game-factory family: handbook [game-factory-handbook](https://github.com/bsommers/game-factory-handbook),
-siblings [game-factory](https://github.com/bsommers/game-factory), [game-factory-lines](https://github.com/bsommers/game-factory-lines),
-[game-factory-foreman](https://github.com/bsommers/game-factory-foreman).
+Part of the game-factory family: handbook [game-factory-handbook](https://github.com/bilGameForge/game-factory-handbook),
+siblings [game-factory](https://github.com/bilGameForge/game-factory), [game-factory-lines](https://github.com/bilGameForge/game-factory-lines),
+[game-factory-foreman](https://github.com/bilGameForge/game-factory-foreman).
 
 ## License
 
