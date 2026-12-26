@@ -4,7 +4,7 @@
   "id": "game-mechanics",
   "title": "Game mechanics ontology",
   "description": "Cross-genre game mechanics ontology and taxonomies used to describe and track a game (flx.game). Concepts carry implementedBy refs to game-factory primitives.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "prefix": "gm",
   "iri": "https://bsommers.github.io/game-factory-lines/vocab/gm#",
   "extends": [
@@ -224,6 +224,133 @@
         "bfo:BFO_0000031"
       ],
       "description": "A repeatable goal, action, feedback and progression sequence in a design."
+    },
+    {
+      "id": "Scene",
+      "label": "Scene",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "A playable stretch of a gm:Level with its own layout, setting and backdrop; a level is one or more scenes."
+    },
+    {
+      "id": "Biome",
+      "label": "Biome",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "The setting of a scene (bog, cave, rooftops, space station) that groups its look and typical contents."
+    },
+    {
+      "id": "WalkableSurface",
+      "label": "Walkable surface",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Prop"
+      ],
+      "description": "Ground a character can stand and move on: the ground line of a 2D scene, a floor or navigable mesh in 3D."
+    },
+    {
+      "id": "Gap",
+      "label": "Gap",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Hazard"
+      ],
+      "description": "A break in the walkable surface: a drop that must be crossed."
+    },
+    {
+      "id": "UnstablePlatform",
+      "label": "Unstable platform",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:WalkableSurface",
+        "gm:Hazard"
+      ],
+      "description": "A walkable surface that falls or breaks after bearing weight."
+    },
+    {
+      "id": "Entrance",
+      "label": "Entrance",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Prop"
+      ],
+      "description": "Where a character comes into a scene or level."
+    },
+    {
+      "id": "Exit",
+      "label": "Exit",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Prop"
+      ],
+      "description": "Where a character leaves a scene or level (see gm:objective.extract)."
+    },
+    {
+      "id": "Backdrop",
+      "label": "Backdrop",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "The scenery presented behind and around play, built from layers: painted planes in 2D, skybox and distant geometry in 3D."
+    },
+    {
+      "id": "BackdropLayer",
+      "label": "Backdrop layer",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "One depth layer of a backdrop, typed by gm:BackdropLayerType."
+    },
+    {
+      "id": "LightingVariant",
+      "label": "Lighting variant",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "A time-of-day or lighting version of a backdrop (dawn, night, storm) that keeps its layout."
+    },
+    {
+      "id": "SetPiece",
+      "label": "Set piece",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "An authored, one-off sequence inside a scene that departs from its usual danger pacing."
+    },
+    {
+      "id": "PlayabilityCheck",
+      "label": "Playability check",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000015"
+      ],
+      "description": "A repeatable check that a scene or level can be completed with the abilities its player has."
+    },
+    {
+      "id": "FairnessRule",
+      "label": "Fairness rule",
+      "tier": "domain",
+      "subClassOf": [
+        "gm:Rule"
+      ],
+      "description": "A rule a level must satisfy to treat the player fairly (every danger is signalled, every gap is crossable)."
+    },
+    {
+      "id": "BotPlayer",
+      "label": "Bot player",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Machine"
+      ],
+      "description": "An automated player that plays a scene or level to check or measure it."
     }
   ],
   "properties": [
@@ -310,6 +437,76 @@
       "domain": "gm:GameplayLoop",
       "range": "gm:Action",
       "description": "gm:GameplayLoop uses action (gm:Action) in the project design."
+    },
+    {
+      "id": "hasScene",
+      "label": "has scene",
+      "domain": "gm:Level",
+      "range": "gm:Scene",
+      "description": "A level is made of scenes."
+    },
+    {
+      "id": "inBiome",
+      "label": "in biome",
+      "domain": "gm:Scene",
+      "range": "gm:Biome",
+      "description": "Setting of the scene."
+    },
+    {
+      "id": "hasBackdrop",
+      "label": "has backdrop",
+      "domain": "gm:Scene",
+      "range": "gm:Backdrop",
+      "description": "Scenery used by the scene."
+    },
+    {
+      "id": "hasLayer",
+      "label": "has layer",
+      "domain": "gm:Backdrop",
+      "range": "gm:BackdropLayer",
+      "description": "Depth layer of the backdrop."
+    },
+    {
+      "id": "layerType",
+      "label": "layer type",
+      "domain": "gm:BackdropLayer",
+      "range": "gm:BackdropLayerType",
+      "description": "Depth of the layer."
+    },
+    {
+      "id": "hasLightingVariant",
+      "label": "has lighting variant",
+      "domain": "gm:Backdrop",
+      "range": "gm:LightingVariant",
+      "description": "Alternative lighting of the backdrop."
+    },
+    {
+      "id": "hasHazard",
+      "label": "has hazard",
+      "domain": "gm:Scene",
+      "range": "gm:Hazard",
+      "description": "Danger present in the scene."
+    },
+    {
+      "id": "hazardType",
+      "label": "hazard type",
+      "domain": "gm:Hazard",
+      "range": "gm:HazardType",
+      "description": "Kind of danger."
+    },
+    {
+      "id": "hasDangerPhase",
+      "label": "has danger phase",
+      "domain": "gm:Scene",
+      "range": "gm:DangerPhase",
+      "description": "A pacing phase the scene contains."
+    },
+    {
+      "id": "checksScene",
+      "label": "checks scene",
+      "domain": "gm:PlayabilityCheck",
+      "range": "gm:Scene",
+      "description": "The scene a playability check covers."
     }
   ],
   "schemes": [
@@ -1635,6 +1832,130 @@
           "id": "objective.solve",
           "label": "Solve",
           "definition": "Resolve a puzzle or case."
+        }
+      ]
+    },
+    {
+      "id": "BackdropLayerType",
+      "label": "Backdrop layer type",
+      "description": "Depth order of backdrop layers, farthest first.",
+      "concepts": [
+        {
+          "id": "layer.sky",
+          "label": "Sky",
+          "definition": "The farthest layer: sky or enclosing background."
+        },
+        {
+          "id": "layer.far",
+          "label": "Far",
+          "definition": "Distant scenery."
+        },
+        {
+          "id": "layer.middle",
+          "label": "Middle",
+          "definition": "Scenery between the distance and the play space."
+        },
+        {
+          "id": "layer.front",
+          "label": "Front",
+          "definition": "The layer at play depth, where characters walk.",
+          "aliases": [
+            "walking"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HazardType",
+      "label": "Hazard type",
+      "description": "How a gm:Hazard endangers or hinders.",
+      "concepts": [
+        {
+          "id": "hazard.slowing_terrain",
+          "label": "Slowing terrain",
+          "definition": "Ground that slows movement (mud, deep water, sand)."
+        },
+        {
+          "id": "hazard.visibility",
+          "label": "Visibility",
+          "definition": "Limits what the player can see."
+        },
+        {
+          "id": "hazard.fog",
+          "label": "Fog",
+          "definition": "Fog, mist or smoke that hides what is ahead.",
+          "broader": [
+            "gm:hazard.visibility"
+          ]
+        },
+        {
+          "id": "hazard.darkness",
+          "label": "Darkness",
+          "definition": "Too little light to see by.",
+          "broader": [
+            "gm:hazard.visibility"
+          ]
+        },
+        {
+          "id": "hazard.force",
+          "label": "Wind or push",
+          "definition": "An external force that moves characters.",
+          "aliases": [
+            "wind",
+            "push"
+          ]
+        },
+        {
+          "id": "hazard.drop",
+          "label": "Drop",
+          "definition": "A fall from height or into a gm:Gap."
+        },
+        {
+          "id": "hazard.crumbling",
+          "label": "Crumbling",
+          "definition": "Support that gives way, as in a gm:UnstablePlatform."
+        },
+        {
+          "id": "hazard.hostile_creature",
+          "label": "Hostile creature",
+          "definition": "A creature that attacks, typically a gm:Enemy."
+        },
+        {
+          "id": "hazard.contact",
+          "label": "Contact",
+          "definition": "Harms on touch (spikes, fire, thorns)."
+        },
+        {
+          "id": "hazard.projectile",
+          "label": "Projectile",
+          "definition": "Harms by a flying or falling gm:Projectile."
+        }
+      ]
+    },
+    {
+      "id": "DangerPhase",
+      "label": "Danger phase",
+      "description": "Pacing of danger through a scene or level.",
+      "concepts": [
+        {
+          "id": "pacing.quiet",
+          "label": "Quiet",
+          "definition": "No danger; room to look and move."
+        },
+        {
+          "id": "pacing.warning",
+          "label": "Warning",
+          "definition": "Danger is signalled but cannot yet harm."
+        },
+        {
+          "id": "pacing.threat",
+          "label": "Threat",
+          "definition": "Danger can harm."
+        },
+        {
+          "id": "pacing.rest",
+          "label": "Rest",
+          "definition": "Safe recovery after a threat."
         }
       ]
     }

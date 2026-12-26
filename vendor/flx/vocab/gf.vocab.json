@@ -3,8 +3,8 @@
   "kind": "flx.vocab",
   "id": "game-factory",
   "title": "game-factory vocabulary",
-  "description": "Terms for the game-factory repo: capability registry, swarm tracker, skills, kits, risk classes, and the .tracker / Plane state mappings.",
-  "version": "1.1.0",
+  "description": "Terms for the game-factory repo: capability registry, swarm tracker, skills, kits, risk classes, forges and their drafts, approvals and generation origin, and the .tracker / Plane state mappings.",
+  "version": "1.2.0",
   "prefix": "gf",
   "iri": "https://bsommers.github.io/game-factory-lines/vocab/gf#",
   "extends": [
@@ -76,6 +76,49 @@
         "bfo:BFO_0000031"
       ],
       "description": "A named way to test an artifact on a target."
+    },
+    {
+      "id": "Forge",
+      "label": "Forge",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Machine"
+      ],
+      "description": "A factory component that turns a declared spec into a new part, by fixed rules or a model, accepts it only after checks the generator cannot alter, and leaves release to a person."
+    },
+    {
+      "id": "ForgeDraft",
+      "label": "Forge draft",
+      "tier": "domain",
+      "subClassOf": [
+        "flx:Artifact"
+      ],
+      "description": "A part a forge has produced that no person has yet released."
+    },
+    {
+      "id": "HumanApproval",
+      "label": "Human approval",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "A decision by a person, never an agent or automated policy, to release a part. Narrower than a gateway approval record (gw:Approval)."
+    },
+    {
+      "id": "GenerationOrigin",
+      "label": "Generation origin",
+      "tier": "domain",
+      "subClassOf": [
+        "bfo:BFO_0000031"
+      ],
+      "description": "How a generated part came to be: author, prompt, seed and model. Maps to PROV-O generation.",
+      "mappings": [
+        {
+          "rel": "closeMatch",
+          "term": "prov:Generation",
+          "note": "author: prov:wasAttributedTo; prompt: prov:used"
+        }
+      ]
     }
   ],
   "properties": [
@@ -99,6 +142,55 @@
       "domain": "gf:BuildTarget",
       "range": "gf:LaunchProfile",
       "description": "gf:BuildTarget has launch profile (gf:LaunchProfile) in the project design."
+    },
+    {
+      "id": "producedByForge",
+      "label": "produced by forge",
+      "domain": "flx:Artifact",
+      "range": "gf:Forge",
+      "description": "The forge that made the part (narrows prov:wasAttributedTo)."
+    },
+    {
+      "id": "releaseApproval",
+      "label": "release approval",
+      "domain": "gf:ForgeDraft",
+      "range": "gf:HumanApproval",
+      "description": "The human decision that released the draft."
+    },
+    {
+      "id": "hasOrigin",
+      "label": "has origin",
+      "domain": "flx:Artifact",
+      "range": "gf:GenerationOrigin",
+      "description": "Generation origin of a part."
+    },
+    {
+      "id": "originAuthor",
+      "label": "origin author",
+      "domain": "gf:GenerationOrigin",
+      "range": "flx:Actor",
+      "description": "Who asked for or wrote the part (prov:wasAttributedTo)."
+    },
+    {
+      "id": "originPrompt",
+      "label": "origin prompt",
+      "domain": "gf:GenerationOrigin",
+      "range": "xsd:string",
+      "description": "Prompt or spec text given to the generator (prov:used)."
+    },
+    {
+      "id": "originSeed",
+      "label": "origin seed",
+      "domain": "gf:GenerationOrigin",
+      "range": "xsd:string",
+      "description": "Random seed, when the generator takes one."
+    },
+    {
+      "id": "originModel",
+      "label": "origin model",
+      "domain": "gf:GenerationOrigin",
+      "range": "xsd:string",
+      "description": "Model identifier; absent for fixed rules."
     }
   ],
   "schemes": [

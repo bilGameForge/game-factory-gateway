@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Refresh the vendored gm and gf vocabularies to 1.2.0 (scenes, backdrops, hazards, forges).
 - Register `game-factory.design.validate` and refresh the Console vocabulary packs from Lines.
 - `npm run verify:live` (P1, `test-live/`): contract tests that call the real game-pipeline, audio-build, ai-audio
   and game-factory CLIs through the gateway in free modes, and skip each service that is not checked out or whose
